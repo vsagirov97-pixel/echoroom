@@ -22,14 +22,14 @@ export default async function AboutPage() {
 
       <Section>
         <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-          <h2 className="text-3xl font-semibold md:text-4xl">{dict.about.approachTitle}</h2>
+          <h2 className="text-4xl md:text-6xl">{dict.about.approachTitle}</h2>
           <p className="text-lg text-muted md:text-xl">{dict.about.approachText}</p>
         </Container>
       </Section>
 
       <Section className="pt-0">
         <Container>
-          <h2 className="mb-8 text-3xl font-semibold md:text-4xl">{dict.about.galleryTitle}</h2>
+          <h2 className="mb-8 text-4xl md:text-6xl">{dict.about.galleryTitle}</h2>
           {studioPhotos.length ? (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {studioPhotos.map((p, i) => (
@@ -56,7 +56,7 @@ export default async function AboutPage() {
 
       <Section className="pt-0">
         <Container>
-          <h2 className="mb-8 text-3xl font-semibold md:text-4xl">{dict.about.equipmentTitle}</h2>
+          <h2 className="mb-8 text-4xl md:text-6xl">{dict.about.equipmentTitle}</h2>
           {equipment.length ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {equipment.map((g) => (

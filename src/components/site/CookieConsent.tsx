@@ -84,7 +84,7 @@ export function CookieConsent({ labels, policyHref }: { labels: Labels; policyHr
         </h2>
         <p className="mt-2 text-sm text-muted">
           {labels.text}{" "}
-          <Link href={policyHref} className="text-blue-soft underline-offset-2 hover:underline">
+          <Link href={policyHref} className="text-accent-ink underline-offset-2 hover:underline">
             {labels.policy}
           </Link>
         </p>
@@ -92,7 +92,7 @@ export function CookieConsent({ labels, policyHref }: { labels: Labels; policyHr
         {custom && (
           <div className="mt-4 flex flex-col gap-3">
             <label className="flex items-start gap-3 rounded-xl border border-line p-3">
-              <input type="checkbox" checked disabled className="mt-1 accent-violet" />
+              <input type="checkbox" checked disabled className="mt-1 accent-accent" />
               <span>
                 <span className="block text-sm font-medium">{labels.necessary}</span>
                 <span className="block text-xs text-muted">{labels.necessaryText}</span>
@@ -103,7 +103,7 @@ export function CookieConsent({ labels, policyHref }: { labels: Labels; policyHr
                 type="checkbox"
                 checked={analytics}
                 onChange={(e) => setAnalytics(e.target.checked)}
-                className="mt-1 accent-violet"
+                className="mt-1 accent-accent"
               />
               <span>
                 <span className="block text-sm font-medium">{labels.analytics}</span>

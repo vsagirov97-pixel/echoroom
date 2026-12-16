@@ -41,8 +41,8 @@ export function PortfolioGrid({ tracks, categoryLabels, playerLabels, emptyText,
               aria-selected={filter === c}
               onClick={() => setFilter(c)}
               className={clsx(
-                "shrink-0 rounded-full border px-4 py-2 text-sm transition-colors",
-                filter === c ? "border-violet/50 bg-violet/10 text-fg" : "border-line text-muted hover:text-fg",
+                "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                filter === c ? "border-fg bg-fg text-canvas" : "border-line text-muted hover:text-fg",
               )}
             >
               {categoryLabels[c]}

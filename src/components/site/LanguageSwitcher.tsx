@@ -52,7 +52,7 @@ export function LanguageSwitcher({
             aria-current={l === locale ? "true" : undefined}
             className={clsx(
               "flex-1 rounded-full border py-2.5 text-center text-sm font-medium uppercase",
-              l === locale ? "border-violet/60 bg-violet/10 text-fg" : "border-line text-muted",
+              l === locale ? "border-accent/60 bg-accent/10 text-fg" : "border-line text-muted",
             )}
           >
             {l}
@@ -70,7 +70,7 @@ export function LanguageSwitcher({
         aria-expanded={open}
         aria-label={`${label}: ${localeNames[locale]}`}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium uppercase text-muted hover:bg-white/5 hover:text-fg"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium uppercase text-muted hover:bg-fg/5 hover:text-fg"
       >
         <Globe className="size-4" aria-hidden />
         {locale}
@@ -91,7 +91,7 @@ export function LanguageSwitcher({
                 aria-current={l === locale ? "true" : undefined}
                 className={clsx(
                   "flex items-center justify-between rounded-lg px-3 py-2 text-sm",
-                  l === locale ? "bg-white/5 text-fg" : "text-muted hover:bg-white/5 hover:text-fg",
+                  l === locale ? "bg-fg/5 text-fg" : "text-muted hover:bg-fg/5 hover:text-fg",
                 )}
               >
                 {localeNames[l]}

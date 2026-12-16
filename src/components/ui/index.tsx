@@ -3,20 +3,22 @@ import clsx from "clsx";
 import type { ComponentProps, ReactNode } from "react";
 
 /* ───────────── Button ───────────── */
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "light" | "outline-light";
 type Size = "md" | "lg" | "sm";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background,box-shadow,transform,color,border-color] duration-200 select-none disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2.5 rounded-full font-semibold whitespace-nowrap transition-[background,transform,color,border-color] duration-200 select-none disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]";
 const variants: Record<Variant, string> = {
-  primary: "bg-accent-gradient text-white shadow-[var(--shadow-glow)] hover:brightness-110",
-  secondary: "border border-line-strong bg-white/[0.03] text-fg hover:bg-white/[0.07] hover:border-subtle",
-  ghost: "text-muted hover:text-fg hover:bg-white/[0.05]",
+  primary: "bg-accent text-white hover:bg-accent-ink",
+  secondary: "border border-fg text-fg hover:bg-fg hover:text-canvas",
+  ghost: "text-muted hover:text-fg hover:bg-fg/5",
+  light: "bg-canvas text-fg hover:bg-elevated",
+  "outline-light": "border border-canvas/50 text-canvas hover:border-canvas hover:bg-canvas/10",
 };
 const sizes: Record<Size, string> = {
   sm: "h-9 px-4 text-sm",
   md: "h-11 px-5 text-[15px]",
-  lg: "h-13 px-7 text-base",
+  lg: "h-14 px-7 text-[15px]",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
@@ -50,9 +52,10 @@ export function Section({ className, ...props }: ComponentProps<"section">) {
   return <section className={clsx("py-16 md:py-24", className)} {...props} />;
 }
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+export function Eyebrow({ children, index, className }: { children: ReactNode; index?: number; className?: string }) {
   return (
-    <p className={clsx("mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-violet-soft", className)}>
+    <p className={clsx("kicker mb-5 flex items-center gap-3", !className?.includes("text-") && "text-accent-ink", className)}>
+      {index != null && <span className="tabular-nums">({String(index).padStart(2, "0")})</span>}
       {children}
     </p>
   );
@@ -60,6 +63,7 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 
 export function SectionHeading({
   eyebrow,
+  index,
   title,
   subtitle,
   align = "left",
@@ -67,6 +71,7 @@ export function SectionHeading({
   as: As = "h2",
 }: {
   eyebrow?: string;
+  index?: number;
   title: string;
   subtitle?: string;
   align?: "left" | "center";
@@ -76,30 +81,33 @@ export function SectionHeading({
   return (
     <div
       className={clsx(
-        "mb-10 flex flex-col gap-4 md:mb-14",
-        align === "center" ? "items-center text-center" : "md:flex-row md:items-end md:justify-between",
+        "mb-12 flex flex-col gap-6 md:mb-16",
+        align === "center" ? "items-center text-center" : "lg:grid lg:grid-cols-12 lg:items-end lg:gap-8",
       )}
     >
-      <div className={clsx(align === "center" && "max-w-2xl")}>
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <As className={clsx("font-semibold text-fg", As === "h1" ? "text-4xl md:text-6xl" : "text-3xl md:text-5xl")}>
+      <div className={clsx(align === "center" ? "max-w-2xl" : "lg:col-span-7")}>
+        {eyebrow && <Eyebrow index={index}>{eyebrow}</Eyebrow>}
+        <As className={clsx("text-fg", As === "h1" ? "text-5xl md:text-7xl" : "text-[2.75rem] md:text-7xl lg:text-[5.5rem]")}>
           {title}
         </As>
-        {subtitle && <p className="mt-4 max-w-2xl text-base text-muted md:text-lg">{subtitle}</p>}
       </div>
-      {action}
+      {(subtitle || action) && (
+        <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5 lg:pb-3")}>
+          {subtitle && <p className="max-w-md text-base text-muted md:text-lg">{subtitle}</p>}
+          {action}
+        </div>
+      )}
     </div>
   );
 }
 
 export function PageHeader({ title, subtitle, eyebrow }: { title: string; subtitle?: string; eyebrow?: string }) {
   return (
-    <div className="relative overflow-hidden border-b border-line">
-      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-violet/15 blur-3xl" />
-      <Container className="relative pt-32 pb-12 md:pt-40 md:pb-16">
+    <div className="border-b border-line">
+      <Container className="pt-32 pb-14 md:pt-44 md:pb-20">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="text-4xl font-semibold md:text-6xl">{title}</h1>
-        {subtitle && <p className="mt-5 max-w-2xl text-lg text-muted">{subtitle}</p>}
+        <h1 className="max-w-5xl text-5xl md:text-8xl">{title}</h1>
+        {subtitle && <p className="mt-8 max-w-2xl text-lg text-muted">{subtitle}</p>}
       </Container>
     </div>
   );
@@ -110,10 +118,10 @@ export function Badge({ children, tone = "neutral", className }: { children: Rea
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
-        tone === "neutral" && "border-line-strong text-muted",
-        tone === "accent" && "border-violet/40 bg-violet/10 text-violet-soft",
-        tone === "warning" && "border-warning/30 bg-warning/10 text-warning",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]",
+        tone === "neutral" && "border border-line-strong text-muted",
+        tone === "accent" && "bg-accent-tint text-accent-ink",
+        tone === "warning" && "bg-accent-tint text-accent-ink",
         className,
       )}
     >

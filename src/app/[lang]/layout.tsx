@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
 import "../globals.css";
 import { locales, localizedPath } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -9,9 +8,6 @@ import { Footer } from "@/components/site/Footer";
 import { MobileCtaBar } from "@/components/site/MobileCtaBar";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { SinglePlayback } from "@/components/audio/SinglePlayback";
-
-const inter = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-inter", display: "swap" });
-const manrope = Manrope({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-manrope", display: "swap" });
 
 export async function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -29,8 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0c",
-  colorScheme: "dark",
+  themeColor: "#f4eee4",
+  colorScheme: "light",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
@@ -38,7 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const dict = await getDictionary(locale);
 
   return (
-    <html lang={locale} className={`${inter.variable} ${manrope.variable}`}>
+    <html lang={locale}>
       <body className="min-h-dvh">
         <a
           href="#main"

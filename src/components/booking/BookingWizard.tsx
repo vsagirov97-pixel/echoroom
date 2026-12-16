@@ -121,7 +121,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
       <ol className="mb-8 flex gap-1.5" aria-label="Progress">
         {stepLabels.map((label, i) => (
           <li key={label} className="flex-1">
-            <div className={clsx("h-1 rounded-full transition-colors", i <= stepIndex ? "bg-accent-gradient" : "bg-line")} />
+            <div className={clsx("h-1 rounded-full transition-colors", i <= stepIndex ? "bg-accent" : "bg-line")} />
             <span className={clsx("mt-2 hidden text-xs sm:block", i === stepIndex ? "text-fg" : "text-subtle")}>
               {label}
             </span>
@@ -150,7 +150,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
                         key={s.id}
                         className={clsx(
                           "flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors",
-                          serviceId === s.id ? "border-violet/60 bg-violet/10" : "border-line hover:border-line-strong",
+                          serviceId === s.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-line-strong",
                         )}
                       >
                         <input
@@ -162,7 +162,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
                             setServiceId(s.id);
                             setSlot(null);
                           }}
-                          className="accent-violet"
+                          className="accent-accent"
                         />
                         <span className="text-sm">{s.title}</span>
                       </label>
@@ -240,7 +240,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
                       {stages.map((st, i) => {
                         const selected = ((answers.stages as number[]) ?? []).includes(i);
                         return (
-                          <label key={st} className={clsx("flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm", selected ? "border-violet/60 bg-violet/10" : "border-line")}>
+                          <label key={st} className={clsx("flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm", selected ? "border-accent/60 bg-accent/10" : "border-line")}>
                             <input
                               type="checkbox"
                               checked={selected}
@@ -248,7 +248,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
                                 const cur = (answers.stages as number[]) ?? [];
                                 set("stages", selected ? cur.filter((x) => x !== i) : [...cur, i].sort((a, b) => a - b));
                               }}
-                              className="accent-violet"
+                              className="accent-accent"
                             />
                             {st}
                           </label>
@@ -293,7 +293,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
                       setDuration(d);
                       setSlot(null);
                     }}
-                    className={clsx("rounded-full border px-4 py-2 text-sm", duration === d ? "border-violet/60 bg-violet/10" : "border-line text-muted")}
+                    className={clsx("rounded-full border px-4 py-2 text-sm", duration === d ? "border-accent/60 bg-accent/10" : "border-line text-muted")}
                   >
                     {d / 60} {t.hours}
                   </button>
@@ -319,7 +319,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
                       }}
                       className={clsx(
                         "flex w-16 shrink-0 flex-col items-center rounded-2xl border py-3 transition-colors",
-                        active ? "border-transparent bg-accent-gradient text-white" : "border-line hover:border-line-strong",
+                        active ? "border-transparent bg-accent text-white" : "border-line hover:border-line-strong",
                       )}
                     >
                       <span className={clsx("text-xs uppercase", active ? "text-white/80" : "text-subtle")}>{f.wd}</span>
@@ -346,7 +346,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
                           onClick={() => setSlot(iso)}
                           className={clsx(
                             "rounded-xl border py-2.5 text-sm tabular-nums transition-colors",
-                            slot === iso ? "border-violet/60 bg-violet/15 text-fg" : "border-line text-muted hover:border-line-strong hover:text-fg",
+                            slot === iso ? "border-accent/60 bg-accent/15 text-fg" : "border-line text-muted hover:border-line-strong hover:text-fg",
                           )}
                         >
                           {fmtTime(s.start)}
@@ -397,10 +397,10 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
               </label>
             </div>
             <label className={clsx("flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm", err("consent") ? "border-danger/60" : "border-line")}>
-              <input type="checkbox" checked={contact.consent} onChange={(e) => setContact({ ...contact, consent: e.target.checked })} className="mt-0.5 accent-violet" />
+              <input type="checkbox" checked={contact.consent} onChange={(e) => setContact({ ...contact, consent: e.target.checked })} className="mt-0.5 accent-accent" />
               <span className="text-muted">
                 {t.fields.consent}{" "}
-                <Link href={privacyHref} className="text-blue-soft underline-offset-2 hover:underline" target="_blank">
+                <Link href={privacyHref} className="text-accent-ink underline-offset-2 hover:underline" target="_blank">
                   ↗
                 </Link>
               </span>
@@ -459,7 +459,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
 
 const inputCls = (invalid: boolean) =>
   clsx(
-    "w-full rounded-xl border bg-surface px-4 py-3 text-base text-fg placeholder:text-subtle transition-colors focus:border-violet/70 focus:outline-none",
+    "w-full rounded-xl border bg-surface px-4 py-3 text-base text-fg placeholder:text-subtle transition-colors focus:border-accent/70 focus:outline-none",
     invalid ? "border-danger/70" : "border-line",
   );
 
@@ -476,7 +476,7 @@ function Field({ label, required, error, children }: { label: string; required?:
     <label className="flex flex-col gap-2">
       <span className="text-sm font-medium">
         {label}
-        {required && <span className="text-violet-soft"> *</span>}
+        {required && <span className="text-accent-ink"> *</span>}
       </span>
       {children}
       {error && <ErrorText>{error}</ErrorText>}
@@ -507,8 +507,8 @@ function Choice({
           <label
             key={o.v}
             className={clsx(
-              "cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-soft",
-              value === o.v ? "border-violet/60 bg-violet/10 text-fg" : error ? "border-danger/60 text-muted" : "border-line text-muted hover:text-fg",
+              "cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-ink",
+              value === o.v ? "border-accent/60 bg-accent/10 text-fg" : error ? "border-danger/60 text-muted" : "border-line text-muted hover:text-fg",
             )}
           >
             <input type="radio" name={name} value={o.v} checked={value === o.v} onChange={() => onChange(o.v)} className="sr-only" />

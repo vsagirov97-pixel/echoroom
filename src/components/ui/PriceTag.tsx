@@ -29,7 +29,7 @@ export function PriceTag({ price, dict, locale, size = "md" }: { price: Price; d
   return (
     <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
       {price.type === "from" && <span className="text-sm text-muted">{dict.common.from}</span>}
-      <span className={clsx("font-display font-semibold text-fg", size === "lg" ? "text-3xl" : "text-xl")}>
+      <span className={clsx("font-display text-fg", size === "lg" ? "text-4xl" : "text-2xl")}>
         {formatEuro(price.amount!, locale)}
       </span>
       {unit && <span className="text-sm text-muted">{unit}</span>}

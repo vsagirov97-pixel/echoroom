@@ -71,7 +71,6 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/servic
       />
 
       <div className="relative overflow-hidden border-b border-line">
-        <div aria-hidden className="pointer-events-none absolute -top-40 right-0 h-96 w-[50rem] rounded-full bg-violet/15 blur-3xl" />
         <Container className="relative pt-28 pb-12 md:pt-36 md:pb-16">
           <nav aria-label="Breadcrumb" className="mb-8 text-sm text-subtle">
             <Link href={localizedPath(locale, "services")} className="hover:text-fg">
@@ -80,10 +79,10 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/servic
             <span aria-hidden> / </span>
             <span className="text-muted">{category.title[locale]}</span>
           </nav>
-          <span className="mb-6 inline-flex size-14 items-center justify-center rounded-2xl border border-line bg-surface text-violet-soft">
+          <span className="mb-6 inline-flex size-14 items-center justify-center rounded-2xl border border-line bg-surface text-accent-ink">
             <CategoryIcon name={category.icon} className="size-6" />
           </span>
-          <h1 className="max-w-4xl text-4xl font-semibold md:text-6xl">{category.title[locale]}</h1>
+          <h1 className="max-w-4xl text-5xl md:text-8xl">{category.title[locale]}</h1>
           <p className="mt-5 max-w-3xl text-lg text-muted md:text-xl">{category.intro[locale]}</p>
           <ButtonLink
             href={localizedPath(locale, "booking", { query: { service: items[0]?.id ?? "" } })}
@@ -98,8 +97,8 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/servic
 
       {category.note && (
         <Container className="pt-10">
-          <div className="flex gap-4 rounded-2xl border border-blue/30 bg-blue/5 p-5 md:p-6">
-            <Info className="mt-0.5 size-5 shrink-0 text-blue-soft" aria-hidden />
+          <div className="flex gap-4 rounded-2xl border border-accent/30 bg-accent/5 p-5 md:p-6">
+            <Info className="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden />
             <p className="text-fg/90">{category.note[locale]}</p>
           </div>
         </Container>
@@ -112,7 +111,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/servic
             <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {productionStages.map((st, i) => (
                 <li key={i} className="card flex items-center gap-4 p-4">
-                  <span className="font-display text-lg font-semibold text-violet-soft tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display text-lg font-semibold text-accent-ink tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                   <span>{st.title[locale]}</span>
                 </li>
               ))}
@@ -140,12 +139,12 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/servic
 
       <Section>
         <Container>
-          <h2 className="mb-8 text-2xl font-semibold md:text-3xl">{dict.services.servicesInCategory}</h2>
+          <h2 className="mb-8 text-4xl md:text-5xl">{dict.services.servicesInCategory}</h2>
           <div className="grid gap-4 lg:grid-cols-2">
             {items.map((s) => (
               <article key={s.id} id={s.id} className="card flex scroll-mt-28 flex-col p-6 md:p-8">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <h3 className="text-xl font-semibold">{s.title[locale]}</h3>
+                  <h3 className="text-2xl">{s.title[locale]}</h3>
                   <div className="shrink-0">
                     <PriceTag price={s.price} dict={dict} locale={locale} />
                   </div>
@@ -174,7 +173,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/servic
       {(works.length > 0 || showBeforeAfter) && (
         <Section className="pt-0">
           <Container>
-            <h2 className="mb-8 text-2xl font-semibold md:text-3xl">
+            <h2 className="mb-8 text-4xl md:text-5xl">
               {showBeforeAfter ? dict.services.beforeAfterTitle : dict.home.worksTitle}
             </h2>
             <PortfolioGrid

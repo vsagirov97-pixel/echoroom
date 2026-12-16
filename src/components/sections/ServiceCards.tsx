@@ -13,14 +13,13 @@ export function CategoryCard({ category, locale, dict, minPrice }: { category: S
       href={localizedPath(locale, "services", { slug: categorySlug(category.id, locale) })}
       className="card group relative flex h-full flex-col overflow-hidden p-6 transition-colors hover:border-line-strong hover:bg-surface md:p-7"
     >
-      <div aria-hidden className="absolute -top-16 -right-16 size-40 rounded-full bg-violet/10 opacity-0 blur-2xl transition-opacity group-hover:opacity-100" />
       <div className="mb-6 flex items-start justify-between">
-        <span className="inline-flex size-12 items-center justify-center rounded-2xl border border-line bg-surface text-violet-soft">
+        <span className="inline-flex size-12 items-center justify-center rounded-full border border-line text-accent-ink">
           <CategoryIcon name={category.icon} className="size-5" />
         </span>
         <ArrowUpRight className="size-5 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
       </div>
-      <h3 className="text-xl font-semibold">{category.title[locale]}</h3>
+      <h3 className="text-3xl">{category.title[locale]}</h3>
       <p className="mt-2 flex-1 text-sm text-muted">{category.tagline[locale]}</p>
       {minPrice && (
         <div className="mt-6 border-t border-line pt-4">
@@ -38,11 +37,11 @@ export function ServicePreviewCard({ service, locale, dict }: { service: Service
       href={localizedPath(locale, "services", { slug: categorySlug(service.categoryId, locale), hash: service.id })}
       className="card group flex h-full flex-col p-6 transition-colors hover:border-line-strong hover:bg-surface"
     >
-      <div className="mb-5 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-violet-soft">
+      <div className="mb-5 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-accent-ink">
         <CategoryIcon name={category.icon} className="size-4" />
         {category.title[locale]}
       </div>
-      <h3 className="text-lg font-semibold">{service.title[locale]}</h3>
+      <h3 className="text-2xl">{service.title[locale]}</h3>
       <p className="mt-2 flex-1 text-sm text-muted">{service.description[locale]}</p>
       <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
         <PriceTag price={service.price} dict={dict} locale={locale} />

@@ -110,27 +110,27 @@ export function TrackPlayer({ title, artist, category, coverUrl, src, compareSrc
   const progress = duration ? (time / duration) * 100 : 0;
 
   return (
-    <div className={clsx("card group flex flex-col gap-4 p-4 transition-shadow sm:p-5", playing && "shadow-[var(--shadow-glow)]")}>
+    <div className={clsx("card group flex flex-col gap-4 p-4 transition-shadow sm:p-5", playing && "border-accent/60")}>
       <div className="flex items-center gap-4">
-        <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-surface sm:size-20">
+        <div className="relative size-16 shrink-0 overflow-hidden rounded-md bg-surface sm:size-20">
           {coverUrl ? (
             <Image src={coverUrl} alt="" fill sizes="80px" className="object-cover" />
           ) : (
-            <div className="flex size-full items-center justify-center bg-gradient-to-br from-violet/30 to-blue/20">
-              <Music2 className="size-7 text-fg/70" aria-hidden />
+            <div className="flex size-full items-center justify-center photo-placeholder">
+              <Music2 className="size-7 text-canvas/80" aria-hidden />
             </div>
           )}
         </div>
         <div className="min-w-0 flex-1">
-          {category && <p className="mb-1 text-xs font-medium uppercase tracking-wider text-violet-soft">{category}</p>}
-          <h3 className="truncate font-display text-base font-semibold sm:text-lg">{title}</h3>
+          {category && <p className="mb-1 text-xs font-medium uppercase tracking-wider text-accent-ink">{category}</p>}
+          <h3 className="truncate text-lg sm:text-xl">{title}</h3>
           {artist && <p className="truncate text-sm text-muted">{artist}</p>}
         </div>
         <button
           type="button"
           onClick={toggle}
           aria-label={`${playing ? labels.pause : labels.play}: ${title}`}
-          className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-gradient text-white shadow-lg transition-transform hover:scale-105 active:scale-95"
+          className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-transform hover:scale-105 active:scale-95"
         >
           {playing ? <Pause className="size-5" fill="currentColor" /> : <Play className="size-5 translate-x-px" fill="currentColor" />}
         </button>
@@ -164,7 +164,7 @@ export function TrackPlayer({ title, artist, category, coverUrl, src, compareSrc
               onClick={() => switchTo(v)}
               className={clsx(
                 "rounded-full py-1.5 text-sm font-medium transition-colors",
-                version === v ? "bg-white/10 text-fg" : "text-muted hover:text-fg",
+                version === v ? "bg-fg text-canvas" : "text-muted hover:text-fg",
               )}
             >
               {v === "before" ? labels.before : labels.after}

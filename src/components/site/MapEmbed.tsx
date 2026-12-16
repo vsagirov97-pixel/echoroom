@@ -40,7 +40,7 @@ export function MapEmbed({
     <iframe title={title} src={src} loading="lazy" className="size-full min-h-80 rounded-[20px] border border-line grayscale invert-[0.9] hue-rotate-180" />
   ) : (
     <div className="card flex size-full min-h-80 flex-col items-center justify-center gap-4 p-8 text-center">
-      <MapPin className="size-8 text-violet-soft" aria-hidden />
+      <MapPin className="size-8 text-accent-ink" aria-hidden />
       <p className="max-w-xs text-sm text-muted">{consentText}</p>
       <Button variant="secondary" size="sm" onClick={() => setLoad(true)}>
         {showLabel}

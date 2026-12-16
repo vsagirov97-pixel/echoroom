@@ -1,20 +1,20 @@
-import { Check, ChevronDown, Clock, MapPin } from "lucide-react";
-import { ButtonLink, Container, Section, SectionHeading } from "@/components/ui";
+import { ArrowRight, Check, Clock, MapPin, Plus } from "lucide-react";
+import { ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/components/ui";
 import { ContactLinks } from "@/components/site/ContactLinks";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { hasAnyContact, siteSettings } from "@/content/site";
 
-export function Steps({ dict }: { dict: Dictionary }) {
+export function Steps({ dict, index }: { dict: Dictionary; index?: number }) {
   return (
     <Section>
       <Container>
-        <SectionHeading title={dict.home.stepsTitle} />
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <SectionHeading eyebrow={dict.home.stepsEyebrow} index={index} title={dict.home.stepsTitle} />
+        <ol className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-5">
           {dict.home.steps.map((s, i) => (
-            <li key={s.title} className="card relative p-6">
-              <span className="font-display text-sm font-semibold text-violet-soft tabular-nums">0{i + 1}</span>
-              <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
+            <li key={s.title} className="border-b border-line py-8 sm:pr-8 lg:border-b-0 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0">
+              <span className="font-display text-6xl leading-none text-accent tabular-nums">0{i + 1}</span>
+              <h3 className="mt-6 font-sans text-lg font-semibold">{s.title}</h3>
               <p className="mt-2 text-sm text-muted">{s.text}</p>
             </li>
           ))}
@@ -24,19 +24,22 @@ export function Steps({ dict }: { dict: Dictionary }) {
   );
 }
 
-export function Faq({ dict, title }: { dict: Dictionary; title?: string }) {
+export function Faq({ dict, title, index }: { dict: Dictionary; title?: string; index?: number }) {
   return (
     <Section>
-      <Container className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-        <SectionHeading title={title ?? dict.home.faqTitle} />
-        <div className="flex flex-col gap-3">
+      <Container className="grid gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <Eyebrow index={index}>{dict.home.faqEyebrow}</Eyebrow>
+          <h2 className="text-[2.75rem] md:text-6xl">{title ?? dict.home.faqTitle}</h2>
+        </div>
+        <div className="border-t border-line lg:col-span-8">
           {dict.faq.map((item) => (
-            <details key={item.q} className="card group p-0 open:bg-surface/60">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-left font-medium md:p-6 [&::-webkit-details-marker]:hidden">
+            <details key={item.q} className="group border-b border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left text-lg font-medium md:text-xl [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <ChevronDown className="size-5 shrink-0 text-subtle transition-transform group-open:rotate-180" aria-hidden />
+                <Plus className="size-5 shrink-0 text-accent-ink transition-transform group-open:rotate-45" aria-hidden />
               </summary>
-              <p className="px-5 pb-5 text-muted md:px-6 md:pb-6">{item.a}</p>
+              <p className="max-w-2xl pb-6 text-muted">{item.a}</p>
             </details>
           ))}
         </div>
@@ -54,33 +57,35 @@ export function FaqJsonLd({ dict }: { dict: Dictionary }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-export function ContactsBlock({ dict, locale }: { dict: Dictionary; locale: Locale }) {
+export function ContactsBlock({ dict, locale, index }: { dict: Dictionary; locale: Locale; index?: number }) {
   const s = siteSettings;
   return (
-    <Section>
+    <Section className="pt-0">
       <Container>
         <SectionHeading
+          eyebrow={dict.home.contactsEyebrow}
+          index={index}
           title={dict.home.contactsTitle}
           action={<ButtonLink href={localizedPath(locale, "contact")} variant="secondary">{dict.nav.contact}</ButtonLink>}
         />
         {hasAnyContact() ? (
-          <div className="card grid gap-6 p-6 md:grid-cols-3 md:p-8">
+          <div className="grid gap-6 border-t border-line pt-8 md:grid-cols-3">
             {s.address && (
               <p className="flex gap-3">
-                <MapPin className="size-5 shrink-0 text-violet-soft" aria-hidden />
+                <MapPin className="size-5 shrink-0 text-accent-ink" aria-hidden />
                 <span>{s.address[locale]}</span>
               </p>
             )}
             {s.openingHours && (
               <p className="flex gap-3">
-                <Clock className="size-5 shrink-0 text-violet-soft" aria-hidden />
+                <Clock className="size-5 shrink-0 text-accent-ink" aria-hidden />
                 <span className="whitespace-pre-line">{s.openingHours[locale]}</span>
               </p>
             )}
             <ContactLinks />
           </div>
         ) : (
-          <p className="card p-6 text-muted md:p-8">{dict.contact.pending}</p>
+          <p className="border-t border-line pt-8 text-muted">{dict.contact.pending}</p>
         )}
       </Container>
     </Section>
@@ -89,18 +94,26 @@ export function ContactsBlock({ dict, locale }: { dict: Dictionary; locale: Loca
 
 export function FinalCta({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   return (
-    <Section className="pt-0">
-      <Container>
-        <div className="relative overflow-hidden rounded-[28px] border border-violet/30 px-6 py-16 text-center md:px-16 md:py-24">
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgb(139_92_246/0.35),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgb(59_130_246/0.25),transparent_60%)]" />
-          <h2 className="mx-auto max-w-3xl text-3xl font-semibold md:text-5xl">{dict.home.finalTitle}</h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-muted">{dict.home.finalText}</p>
-          <ButtonLink href={localizedPath(locale, "booking")} size="lg" className="mt-8" data-analytics="cta_booking_final">
-            {dict.home.finalCta}
-          </ButtonLink>
+    <section className="inverse py-24 md:py-36">
+      <Container className="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-8">
+          <Eyebrow className="text-accent-soft">{dict.home.finalEyebrow}</Eyebrow>
+          <h2 className="text-5xl md:text-8xl">{dict.home.finalTitle}</h2>
+        </div>
+        <div className="lg:col-span-4">
+          <p className="text-lg text-muted">{dict.home.finalText}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+            <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
+              {dict.home.finalCta}
+              <ArrowRight className="size-4" aria-hidden />
+            </ButtonLink>
+            <ButtonLink href={localizedPath(locale, "contact")} size="lg" variant="outline-light">
+              {dict.home.finalSecondary}
+            </ButtonLink>
+          </div>
         </div>
       </Container>
-    </Section>
+    </section>
   );
 }
 
@@ -109,7 +122,7 @@ export function CheckList({ items }: { items: string[] }) {
     <ul className="flex flex-col gap-3">
       {items.map((t) => (
         <li key={t} className="flex gap-3 text-muted">
-          <Check className="mt-0.5 size-5 shrink-0 text-violet-soft" aria-hidden />
+          <Check className="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden />
           <span>{t}</span>
         </li>
       ))}

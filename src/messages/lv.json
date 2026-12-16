@@ -46,61 +46,131 @@
     "price": "Cena",
     "draftPrice": "Provizoriska cena",
     "notSet": "Tiks pievienots",
-    "priceDisclaimer": "Gala cena ir atkarīga no projekta sarežģītības, darba apjoma un papildu vēlmēm. Precīza cena tiek saskaņota pirms darba sākuma."
+    "priceDisclaimer": "Gala cena ir atkarīga no projekta sarežģītības, darba apjoma un papildu vēlmēm. Precīza cena tiek saskaņota pirms darba sākuma.",
+    "preliminary": "Provizoriski"
   },
   "hero": {
     "eyebrow": "Skaņu ierakstu studija · Rīga",
     "title": "Tava mūzika sākas šeit",
-    "subtitle": "Vokāla ieraksts, mūzikas radīšana, aranžējumi un profesionāla mūzikas producēšana Rīgā.",
+    "subtitle": "Vokāla ierakstīšana, miksēšana, māsterings un dziesmas pēc pasūtījuma. Rūpīgi vedam no pirmā demo līdz gatavam izdevumam.",
     "primary": "Pieteikties studijā",
-    "secondary": "Mūsu darbi"
+    "secondary": "Mūsu darbi",
+    "titleLead": "Skaņa, kurā dzirdams",
+    "titleAccent": "tu.",
+    "location": "Rīga, Latvija",
+    "languages": "RU · LV · EN"
   },
   "home": {
     "advantagesTitle": "Kāpēc ar mums ir ērti",
     "advantages": [
-      { "title": "No idejas līdz gatavai dziesmai", "text": "Ieraksts, mūzika, teksti, aranžējums, miksēšana un masterings — viss ceļš ar vienu komandu." },
-      { "title": "Pieredze nav obligāta", "text": "Palīdzēsim justies brīvi pie mikrofona. Daudzi pie mums ieraksta pirmo reizi." },
-      { "title": "Saprotamas cenas", "text": "Sākuma cenas ir publicētas. Precīzu cenu saskaņojam pirms darba sākuma — bez pārsteigumiem." },
-      { "title": "Personīga uzmanība", "text": "Katru pieteikumu un rezervāciju izskatām un apstiprinām personīgi, nevis automātiski." }
+      {
+        "title": "No idejas līdz gatavai dziesmai",
+        "text": "Ieraksts, mūzika, teksti, aranžējums, miksēšana un masterings — viss ceļš ar vienu komandu."
+      },
+      {
+        "title": "Pieredze nav obligāta",
+        "text": "Palīdzēsim justies brīvi pie mikrofona. Daudzi pie mums ieraksta pirmo reizi."
+      },
+      {
+        "title": "Saprotamas cenas",
+        "text": "Sākuma cenas ir publicētas. Precīzu cenu saskaņojam pirms darba sākuma — bez pārsteigumiem."
+      },
+      {
+        "title": "Personīga uzmanība",
+        "text": "Katru pieteikumu un rezervāciju izskatām un apstiprinām personīgi, nevis automātiski."
+      }
     ],
     "popularTitle": "Populārākie pakalpojumi",
     "popularSubtitle": "Ar ko visbiežāk sāk mūsu klienti",
     "fromScratchEyebrow": "Dziesma no idejas",
-    "fromScratchTitle": "Radīsim dziesmu no nulles",
-    "fromScratchText": "Ir tikai ideja, iemesls vai noskaņa? Palīdzēsim iziet visu ceļu: no virziena izvēles un mūzikas ar tekstu rakstīšanas līdz ierakstam, miksēšanai un masteringam.",
+    "fromScratchTitle": "No idejas līdz izdevumam — vienās rokās.",
+    "fromScratchText": "Jūs atnākat ar melodiju galvā, rindu piezīmēs vai vienkārši ar vēlmi. Mēs izveidojam visu dziesmu un parādām katru posmu.",
     "vocalEyebrow": "Vokāla ieraksts",
     "vocalTitle": "Ierakstiet savu balsi profesionālā studijā",
     "vocalText": "Ar gatavu minusu, kaverversija, duets vai dziesma dāvanā. Pielāgosim mikrofonu jūsu balsij, ieteiksim izpildījumā un ierakstīsim tik dubļu, cik vajag.",
-    "vocalPoints": ["Var nākt bez pieredzes", "Palīdzēsim izvēlēties dziesmu", "Apstrāde un miksēšana pēc ieraksta"],
-    "worksTitle": "Darbu piemēri",
-    "worksSubtitle": "Noklausieties, kā skan mūsu ieraksti",
+    "vocalPoints": [
+      "Var nākt bez pieredzes",
+      "Palīdzēsim izvēlēties dziesmu",
+      "Apstrāde un miksēšana pēc ieraksta"
+    ],
+    "worksTitle": "Klausīties",
+    "worksSubtitle": "Studijas darbi ar pārslēgu «pirms / pēc». Vienlaikus skan tikai viens ieraksts.",
     "worksEmpty": "Drīzumā šeit parādīsies mūsu darbu piemēri.",
-    "pricesTitle": "Cenas",
-    "pricesSubtitle": "Sākuma cenas galvenajiem pakalpojumiem",
+    "pricesTitle": "Caurskatāmi",
+    "pricesSubtitle": "Pamata likmes. Gala cena ir atkarīga no uzdevuma un tiek saskaņota ar jums pirms darba sākuma.",
     "pricesAll": "Visas cenas",
     "stepsTitle": "Kā mēs strādājam",
     "steps": [
-      { "title": "Pieteikums", "text": "Izvēlieties pakalpojumu un aprakstiet uzdevumu vietnē vai saziņas lietotnē." },
-      { "title": "Pārrunas", "text": "Precizējam detaļas, termiņus un cenu. Apstiprinām sesijas laiku." },
-      { "title": "Darbs studijā", "text": "Ieraksts, mūzikas vai aranžējuma radīšana — atkarībā no projekta." },
-      { "title": "Apstrāde", "text": "Apstrāde, miksēšana un masterings. Rezultātu saskaņojam ar jums." },
-      { "title": "Gatavs materiāls", "text": "Nododam gatavos failus vajadzīgajos formātos." }
+      {
+        "title": "Pieteikums",
+        "text": "Izvēlieties pakalpojumu un aprakstiet uzdevumu vietnē vai saziņas lietotnē."
+      },
+      {
+        "title": "Pārrunas",
+        "text": "Precizējam detaļas, termiņus un cenu. Apstiprinām sesijas laiku."
+      },
+      {
+        "title": "Darbs studijā",
+        "text": "Ieraksts, mūzikas vai aranžējuma radīšana — atkarībā no projekta."
+      },
+      {
+        "title": "Apstrāde",
+        "text": "Apstrāde, miksēšana un masterings. Rezultātu saskaņojam ar jums."
+      },
+      {
+        "title": "Gatavs materiāls",
+        "text": "Nododam gatavos failus vajadzīgajos formātos."
+      }
     ],
     "reviewsTitle": "Klientu atsauksmes",
     "faqTitle": "Biežāk uzdotie jautājumi",
     "contactsTitle": "Kā mūs atrast",
     "finalTitle": "Gatavi ierakstīt savu dziesmu?",
-    "finalText": "Atstājiet pieteikumu — mēs sazināsimies, precizēsim detaļas un apstiprināsim laiku.",
-    "finalCta": "Pieteikties studijā"
+    "finalText": "Izvēlieties pakalpojumu un laiku. Pieteikums nonāks studijā — mēs pārbaudīsim grafiku un apstiprināsim laiku personīgi.",
+    "finalCta": "Pieteikties studijā",
+    "servicesEyebrow": "Pakalpojumi",
+    "servicesTitle": "Ko mēs darām",
+    "servicesText": "Septiņi virzieni — no vienas vokāla partijas līdz pilnībā producētai dziesmai. Cenas ir provizoriskas un tiek precizētas pirms darba sākuma.",
+    "worksEyebrow": "Portfolio",
+    "pricesEyebrow": "Cenas",
+    "stepsEyebrow": "Kā tas notiek",
+    "aboutEyebrow": "Par studiju",
+    "aboutTitle": "Mājīgi. Uzmanīgi. Bez steigas.",
+    "aboutText": "EchoRoom ir studija vokālistiem, autoriem un māksliniekiem Rīgā. Šeit nesteidzina: sesijā ir laiks iesildīties, izmēģināt un atrast savu skanējumu.",
+    "faqEyebrow": "Jautājumi",
+    "contactsEyebrow": "Kontakti",
+    "finalEyebrow": "Rezervācija",
+    "finalSecondary": "Uzdot jautājumu"
   },
   "faq": [
-    { "q": "Vai ierakstam vajadzīga dziedāšanas pieredze?", "a": "Nē. Mēs strādājam arī ar iesācējiem: ieteiksim, kā sagatavoties un kā justies pie mikrofona, un nesteidzināsim." },
-    { "q": "Vai var nākt bez minusa?", "a": "Jā. Palīdzēsim izvēlēties dziesmu un atrast piemērotu minusu, un vajadzības gadījumā izveidosim aranžējumu vai oriģinālu mūziku." },
-    { "q": "Vai var atsūtīt jau ierakstītu vokālu miksēšanai?", "a": "Jā. Apstrādei, miksēšanai un masteringam kalendārs nav vajadzīgs — noformējiet pasūtījumu rezervācijas lapā un atsūtiet saiti uz failiem." },
-    { "q": "Cik maksā ieraksts?", "a": "Sākuma cenas ir norādītas lapā “Cenas”. Gala cena ir atkarīga no darba apjoma un tiek saskaņota pirms sākuma." },
-    { "q": "Vai rezervācija tiek apstiprināta uzreiz?", "a": "Nē, katru pieteikumu apstiprinām personīgi. Pēc apstiprināšanas saņemsiet e-pastu ar datumu, laiku un detaļām." },
-    { "q": "Vai drīkstu publicēt kaverversijas ierakstu?", "a": "Ieraksts sev vai dāvanai — bez problēmām. Publicēšanai vai komerciālai izmantošanai nepieciešamas tiesību īpašnieku atļaujas, šis jautājums tiek risināts atsevišķi." },
-    { "q": "Ko paņemt līdzi uz ierakstu?", "a": "Minusu (ja jums tāds ir), dziesmas tekstu un ūdeni. Pirms ieraksta labāk izgulēties un nepārslogot balsi." }
+    {
+      "q": "Vai ierakstam vajadzīga dziedāšanas pieredze?",
+      "a": "Nē. Mēs strādājam arī ar iesācējiem: ieteiksim, kā sagatavoties un kā justies pie mikrofona, un nesteidzināsim."
+    },
+    {
+      "q": "Vai var nākt bez minusa?",
+      "a": "Jā. Palīdzēsim izvēlēties dziesmu un atrast piemērotu minusu, un vajadzības gadījumā izveidosim aranžējumu vai oriģinālu mūziku."
+    },
+    {
+      "q": "Vai var atsūtīt jau ierakstītu vokālu miksēšanai?",
+      "a": "Jā. Apstrādei, miksēšanai un masteringam kalendārs nav vajadzīgs — noformējiet pasūtījumu rezervācijas lapā un atsūtiet saiti uz failiem."
+    },
+    {
+      "q": "Cik maksā ieraksts?",
+      "a": "Sākuma cenas ir norādītas lapā “Cenas”. Gala cena ir atkarīga no darba apjoma un tiek saskaņota pirms sākuma."
+    },
+    {
+      "q": "Vai rezervācija tiek apstiprināta uzreiz?",
+      "a": "Nē, katru pieteikumu apstiprinām personīgi. Pēc apstiprināšanas saņemsiet e-pastu ar datumu, laiku un detaļām."
+    },
+    {
+      "q": "Vai drīkstu publicēt kaverversijas ierakstu?",
+      "a": "Ieraksts sev vai dāvanai — bez problēmām. Publicēšanai vai komerciālai izmantošanai nepieciešamas tiesību īpašnieku atļaujas, šis jautājums tiek risināts atsevišķi."
+    },
+    {
+      "q": "Ko paņemt līdzi uz ierakstu?",
+      "a": "Minusu (ja jums tāds ir), dziesmas tekstu un ūdeni. Pirms ieraksta labāk izgulēties un nepārslogot balsi."
+    }
   ],
   "services": {
     "title": "Pakalpojumi",
@@ -157,7 +227,12 @@
     "equipmentEmpty": "Aprīkojuma sarakstu publicēs studijas īpašnieks.",
     "galleryTitle": "Studija",
     "galleryEmpty": "Studijas fotogrāfijas drīzumā parādīsies.",
-    "galleryLabels": ["Studija", "Ierakstu telpa", "Darba vieta", "Aprīkojums"]
+    "galleryLabels": [
+      "Studija",
+      "Ierakstu telpa",
+      "Darba vieta",
+      "Aprīkojums"
+    ]
   },
   "contact": {
     "title": "Kontakti",
@@ -175,8 +250,19 @@
   "booking": {
     "title": "Pieteikšanās un rezervācija",
     "subtitle": "Daži soļi — un mums būs viss, lai sagatavotos. Rezervācija tiek apstiprināta personīgi.",
-    "steps": ["Pakalpojums", "Uzdevums", "Laiks", "Kontakti", "Nosūtīšana"],
-    "stepsNoCalendar": ["Pakalpojums", "Uzdevums", "Kontakti", "Nosūtīšana"],
+    "steps": [
+      "Pakalpojums",
+      "Uzdevums",
+      "Laiks",
+      "Kontakti",
+      "Nosūtīšana"
+    ],
+    "stepsNoCalendar": [
+      "Pakalpojums",
+      "Uzdevums",
+      "Kontakti",
+      "Nosūtīšana"
+    ],
     "chooseService": "Ko vēlaties darīt?",
     "back": "Atpakaļ",
     "next": "Tālāk",
@@ -216,7 +302,12 @@
     "yes": "Jā",
     "no": "Nē",
     "notSure": "Neesmu pārliecināts(-a)",
-    "contactMethods": { "phone": "Tālrunis", "email": "E-pasts", "telegram": "Telegram", "whatsapp": "WhatsApp" },
+    "contactMethods": {
+      "phone": "Tālrunis",
+      "email": "E-pasts",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
+    },
     "required": "Obligāts lauks",
     "pendingBackend": "Pieteikumu nosūtīšana tiek pievienota servera daļas izstrādes posmā. Pašlaik veidlapa darbojas priekšskatījuma režīmā un neko nenosūta.",
     "successTitle": "Pieteikums saņemts",

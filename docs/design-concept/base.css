@@ -1,0 +1,51 @@
+/* EchoRoom — Contemporary Music Editorial. Shared tokens for concept files. */
+@font-face{font-family:"DM Serif Display";src:url(fonts/dm-serif-display-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212}
+@font-face{font-family:"DM Serif Display";src:url(fonts/dm-serif-display-latin-ext-400-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"DM Serif Display";font-style:italic;src:url(fonts/dm-serif-display-latin-400-italic.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:"DM Serif Display";font-style:italic;src:url(fonts/dm-serif-display-latin-ext-400-italic.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Prata";src:url(fonts/prata-cyrillic-400-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Prata";src:url(fonts/prata-cyrillic-ext-400-normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:"Prata";src:url(fonts/prata-latin-400-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:"Manrope";font-weight:400;src:url(fonts/manrope-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2199}
+@font-face{font-family:"Manrope";font-weight:400;src:url(fonts/manrope-latin-ext-400-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Manrope";font-weight:400;src:url(fonts/manrope-cyrillic-400-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Manrope";font-weight:500;src:url(fonts/manrope-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2199}
+@font-face{font-family:"Manrope";font-weight:500;src:url(fonts/manrope-latin-ext-500-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Manrope";font-weight:500;src:url(fonts/manrope-cyrillic-500-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Manrope";font-weight:600;src:url(fonts/manrope-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2199}
+@font-face{font-family:"Manrope";font-weight:600;src:url(fonts/manrope-latin-ext-600-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Manrope";font-weight:600;src:url(fonts/manrope-cyrillic-600-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Manrope";font-weight:700;src:url(fonts/manrope-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2199}
+@font-face{font-family:"Manrope";font-weight:700;src:url(fonts/manrope-cyrillic-700-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+
+:root{
+  --ivory:#F4EEE4; --ivory-2:#FBF8F3; --sand:#D8CBB8; --sand-2:#E8DFD2;
+  --black:#1C1917; --black-2:#2A2522; --ink-2:#4A433D; --muted:#6B625A;
+  --terra:#B4532F; --terra-deep:#9A4426; --terra-soft:#E9B49B; --line:rgba(28,25,23,.14);
+  --serif:"DM Serif Display","Prata",Georgia,serif; --sans:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--ivory);color:var(--black);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.serif{font-family:var(--serif);font-weight:400;letter-spacing:-.02em}
+.over{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.muted{color:var(--muted)} .terra{color:var(--terra)}
+.rule{height:1px;background:var(--line)}
+.btn{display:inline-flex;align-items:center;gap:12px;border-radius:999px;font-weight:600;font-size:15px;padding:17px 28px;white-space:nowrap}
+.btn.primary{background:var(--terra);color:#fff}
+.btn.secondary{border:1px solid var(--black);color:var(--black)}
+.btn.light{background:var(--ivory);color:var(--black)}
+.btn.ghost-light{border:1px solid rgba(244,238,228,.5);color:var(--ivory)}
+.btn svg{width:16px;height:16px}
+.photo{position:relative;overflow:hidden;background:
+  radial-gradient(120% 80% at 70% 20%, rgba(233,180,155,.55), transparent 55%),
+  radial-gradient(90% 70% at 20% 90%, rgba(180,83,47,.55), transparent 60%),
+  linear-gradient(160deg,#3a2c24 0%,#1C1917 70%)}
+.photo .cap{position:absolute;left:20px;bottom:18px;right:20px;color:rgba(244,238,228,.85);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1.5}
+.photo .cap b{display:block;color:#F4EEE4;font-size:13px;letter-spacing:.02em;text-transform:none;font-weight:500;margin-top:4px}
+.photo .tag{position:absolute;left:20px;top:18px;color:rgba(244,238,228,.7);font-size:11px;letter-spacing:.14em;font-weight:600}
+.chip{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500}
+.chip.on{background:var(--black);color:var(--ivory);border-color:var(--black)}
+.badge{display:inline-flex;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:#EFD9CB;color:var(--terra-deep)}
+.wave{display:flex;align-items:center;gap:3px;height:44px}
+.wave i{display:block;width:3px;border-radius:2px;background:var(--sand)}
+.wave i.pl{background:var(--terra)}

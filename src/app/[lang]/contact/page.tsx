@@ -55,7 +55,7 @@ export default async function ContactPage() {
                 {...(i.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className="card flex items-center gap-4 p-5 transition-colors hover:border-line-strong"
               >
-                <span className="inline-flex size-11 items-center justify-center rounded-xl bg-surface text-violet-soft">{i.icon}</span>
+                <span className="inline-flex size-11 items-center justify-center rounded-xl bg-surface text-accent-ink">{i.icon}</span>
                 <span className="font-medium">{i.label}</span>
               </a>
             ))}
@@ -78,7 +78,7 @@ export default async function ContactPage() {
 function InfoRow({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <div className="card flex gap-4 p-5">
-      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface text-violet-soft">{icon}</span>
+      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface text-accent-ink">{icon}</span>
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-subtle">{title}</p>
         <p className="mt-1">{children}</p>

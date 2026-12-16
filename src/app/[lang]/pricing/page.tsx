@@ -27,21 +27,21 @@ export default async function PricingPage() {
       <PageHeader title={dict.pricing.title} subtitle={dict.pricing.subtitle} />
 
       <Container className="pt-10">
-        <div role="note" className="flex gap-4 rounded-2xl border border-violet/30 bg-violet/5 p-5 md:p-6">
-          <Info className="mt-0.5 size-5 shrink-0 text-violet-soft" aria-hidden />
+        <div role="note" className="flex gap-4 rounded-2xl border border-accent/30 bg-accent/5 p-5 md:p-6">
+          <Info className="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden />
           <p className="text-fg/90">{dict.common.priceDisclaimer}</p>
         </div>
       </Container>
 
       <Section className="pt-12">
         <Container>
-          <h2 className="mb-8 text-2xl font-semibold md:text-3xl">{dict.pricing.fixedTitle}</h2>
+          <h2 className="mb-8 text-4xl md:text-5xl">{dict.pricing.fixedTitle}</h2>
           <div className="grid gap-6 lg:grid-cols-2">
             {pricedCats.map((c) => (
               <div key={c.id} className="card overflow-hidden">
                 <div className="flex items-center gap-3 border-b border-line px-6 py-5">
-                  <CategoryIcon name={c.icon} className="size-5 text-violet-soft" />
-                  <h3 className="text-lg font-semibold">{c.title[locale]}</h3>
+                  <CategoryIcon name={c.icon} className="size-5 text-accent-ink" />
+                  <h3 className="text-2xl">{c.title[locale]}</h3>
                 </div>
                 <ul className="divide-y divide-line">
                   {services
@@ -50,7 +50,7 @@ export default async function PricingPage() {
                       <li key={s.id}>
                         <Link
                           href={localizedPath(locale, "services", { slug: categorySlug(c.id, locale), hash: s.id })}
-                          className="flex flex-col gap-1 px-6 py-4 transition-colors hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                          className="flex flex-col gap-1 px-6 py-4 transition-colors hover:bg-fg/[0.02] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                         >
                           <span>{s.title[locale]}</span>
                           <PriceTag price={s.price} dict={dict} locale={locale} />
@@ -67,15 +67,15 @@ export default async function PricingPage() {
 
       <Section className="pt-0">
         <Container>
-          <h2 className="text-2xl font-semibold md:text-3xl">{dict.pricing.individualTitle}</h2>
+          <h2 className="text-4xl md:text-5xl">{dict.pricing.individualTitle}</h2>
           <p className="mt-3 mb-8 max-w-2xl text-muted">{dict.pricing.individualText}</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {individualCats.map((c) => {
               const first = services.find((s) => s.categoryId === c.id);
               return (
                 <div key={c.id} className="card flex flex-col p-6">
-                  <CategoryIcon name={c.icon} className="size-6 text-violet-soft" />
-                  <h3 className="mt-5 text-lg font-semibold">{c.title[locale]}</h3>
+                  <CategoryIcon name={c.icon} className="size-6 text-accent-ink" />
+                  <h3 className="mt-5 text-2xl">{c.title[locale]}</h3>
                   <p className="mt-2 flex-1 text-sm text-muted">{c.tagline[locale]}</p>
                   <p className="mt-5 text-sm font-medium text-muted">{dict.common.individual}</p>
                   <ButtonLink

@@ -46,61 +46,131 @@
     "price": "Price",
     "draftPrice": "Preliminary price",
     "notSet": "Coming soon",
-    "priceDisclaimer": "The final price depends on the complexity of the project, the amount of work and any additional requests. The exact price is agreed before work begins."
+    "priceDisclaimer": "The final price depends on the complexity of the project, the amount of work and any additional requests. The exact price is agreed before work begins.",
+    "preliminary": "Preliminary"
   },
   "hero": {
     "eyebrow": "Recording studio · Riga",
     "title": "Your music starts here",
-    "subtitle": "Vocal recording, music creation, arrangements and professional music production in Riga.",
+    "subtitle": "Vocal recording, mixing, mastering and songs made from scratch. We guide you carefully from the first demo to a finished release.",
     "primary": "Book a session",
-    "secondary": "Our work"
+    "secondary": "Our work",
+    "titleLead": "Sound that lets you hear",
+    "titleAccent": "yourself.",
+    "location": "Riga, Latvia",
+    "languages": "RU · LV · EN"
   },
   "home": {
     "advantagesTitle": "Why work with us",
     "advantages": [
-      { "title": "From idea to finished song", "text": "Recording, music, lyrics, arrangement, mixing and mastering — the whole journey with one team." },
-      { "title": "No experience needed", "text": "We'll help you feel at ease at the mic. Many people record with us for the first time." },
-      { "title": "Clear pricing", "text": "Starting prices are published. We agree the exact price before work starts — no surprises." },
-      { "title": "Personal attention", "text": "Every request and booking is reviewed and confirmed by a person, not automatically." }
+      {
+        "title": "From idea to finished song",
+        "text": "Recording, music, lyrics, arrangement, mixing and mastering — the whole journey with one team."
+      },
+      {
+        "title": "No experience needed",
+        "text": "We'll help you feel at ease at the mic. Many people record with us for the first time."
+      },
+      {
+        "title": "Clear pricing",
+        "text": "Starting prices are published. We agree the exact price before work starts — no surprises."
+      },
+      {
+        "title": "Personal attention",
+        "text": "Every request and booking is reviewed and confirmed by a person, not automatically."
+      }
     ],
     "popularTitle": "Popular services",
     "popularSubtitle": "Where most of our clients start",
     "fromScratchEyebrow": "Full song production",
-    "fromScratchTitle": "Let's create a song from scratch",
-    "fromScratchText": "Just an idea, an occasion or a mood? We'll guide you through the whole journey: choosing a direction, writing music and lyrics, recording, mixing and mastering.",
+    "fromScratchTitle": "From idea to release — in one pair of hands.",
+    "fromScratchText": "Come with a melody in your head, a line in your notes or just the wish to make something. We build the whole song and show you every stage.",
     "vocalEyebrow": "Vocal recording",
     "vocalTitle": "Record your voice in a professional studio",
     "vocalText": "Over a backing track, a cover, a duet or a song as a gift. We'll set up the mic for your voice, guide your delivery and record as many takes as needed.",
-    "vocalPoints": ["No experience required", "We'll help you choose a song", "Processing and mixing after recording"],
-    "worksTitle": "Our work",
-    "worksSubtitle": "Hear how our recordings sound",
+    "vocalPoints": [
+      "No experience required",
+      "We'll help you choose a song",
+      "Processing and mixing after recording"
+    ],
+    "worksTitle": "Listen",
+    "worksSubtitle": "Studio work with a before / after switch. Only one track plays at a time.",
     "worksEmpty": "Examples of our work will appear here soon.",
-    "pricesTitle": "Pricing",
-    "pricesSubtitle": "Starting prices for our core services",
+    "pricesTitle": "Transparent",
+    "pricesSubtitle": "Base rates. The final price depends on the task and is agreed with you before work begins.",
     "pricesAll": "All prices",
     "stepsTitle": "How we work",
     "steps": [
-      { "title": "Request", "text": "Pick a service and describe your task on the site or in a messenger." },
-      { "title": "Consultation", "text": "We clarify details, timeline and price, and confirm your session time." },
-      { "title": "Studio work", "text": "Recording, composing or arranging — depending on the project." },
-      { "title": "Processing", "text": "Processing, mixing and mastering, with your approval along the way." },
-      { "title": "Delivery", "text": "We hand over the finished files in the formats you need." }
+      {
+        "title": "Request",
+        "text": "Pick a service and describe your task on the site or in a messenger."
+      },
+      {
+        "title": "Consultation",
+        "text": "We clarify details, timeline and price, and confirm your session time."
+      },
+      {
+        "title": "Studio work",
+        "text": "Recording, composing or arranging — depending on the project."
+      },
+      {
+        "title": "Processing",
+        "text": "Processing, mixing and mastering, with your approval along the way."
+      },
+      {
+        "title": "Delivery",
+        "text": "We hand over the finished files in the formats you need."
+      }
     ],
     "reviewsTitle": "Client reviews",
     "faqTitle": "FAQ",
     "contactsTitle": "Find us",
     "finalTitle": "Ready to record your song?",
-    "finalText": "Send a request — we'll get in touch, clarify the details and confirm the time.",
-    "finalCta": "Book a session"
+    "finalText": "Choose a service and a time. Your request goes to the studio — we check the schedule and confirm the time personally.",
+    "finalCta": "Book a session",
+    "servicesEyebrow": "Services",
+    "servicesTitle": "What we do",
+    "servicesText": "Seven directions — from a single vocal part to a fully produced song. Prices are preliminary and confirmed before work begins.",
+    "worksEyebrow": "Portfolio",
+    "pricesEyebrow": "Prices",
+    "stepsEyebrow": "How it works",
+    "aboutEyebrow": "About",
+    "aboutTitle": "Intimate. Attentive. Unhurried.",
+    "aboutText": "EchoRoom is a studio for singers, songwriters and artists in Riga. Nobody rushes you here: a session leaves time to warm up, experiment and find your sound.",
+    "faqEyebrow": "Questions",
+    "contactsEyebrow": "Contacts",
+    "finalEyebrow": "Booking",
+    "finalSecondary": "Ask a question"
   },
   "faq": [
-    { "q": "Do I need singing experience to record?", "a": "No. We work with beginners too: we'll help you prepare, get comfortable at the mic, and never rush you." },
-    { "q": "Can I come without a backing track?", "a": "Yes. We'll help you choose a song and find a suitable backing track, or create an arrangement or original music if needed." },
-    { "q": "Can I send vocals I've already recorded for mixing?", "a": "Yes. Processing, mixing and mastering don't need a calendar slot — place an order on the booking page and send a link to your files." },
-    { "q": "How much does recording cost?", "a": "Starting prices are listed on the Pricing page. The final price depends on the scope and is agreed before we start." },
-    { "q": "Is my booking confirmed immediately?", "a": "No, we confirm every request personally. Once confirmed, you'll receive an email with the date, time and details." },
-    { "q": "Can I publish my cover recording?", "a": "Recording a cover for yourself or as a gift is fine. Publishing or commercial use requires permission from the rights holders, which is arranged separately." },
-    { "q": "What should I bring to the session?", "a": "Your backing track (if you have one), the lyrics and some water. Get a good night's sleep and try not to strain your voice beforehand." }
+    {
+      "q": "Do I need singing experience to record?",
+      "a": "No. We work with beginners too: we'll help you prepare, get comfortable at the mic, and never rush you."
+    },
+    {
+      "q": "Can I come without a backing track?",
+      "a": "Yes. We'll help you choose a song and find a suitable backing track, or create an arrangement or original music if needed."
+    },
+    {
+      "q": "Can I send vocals I've already recorded for mixing?",
+      "a": "Yes. Processing, mixing and mastering don't need a calendar slot — place an order on the booking page and send a link to your files."
+    },
+    {
+      "q": "How much does recording cost?",
+      "a": "Starting prices are listed on the Pricing page. The final price depends on the scope and is agreed before we start."
+    },
+    {
+      "q": "Is my booking confirmed immediately?",
+      "a": "No, we confirm every request personally. Once confirmed, you'll receive an email with the date, time and details."
+    },
+    {
+      "q": "Can I publish my cover recording?",
+      "a": "Recording a cover for yourself or as a gift is fine. Publishing or commercial use requires permission from the rights holders, which is arranged separately."
+    },
+    {
+      "q": "What should I bring to the session?",
+      "a": "Your backing track (if you have one), the lyrics and some water. Get a good night's sleep and try not to strain your voice beforehand."
+    }
   ],
   "services": {
     "title": "Services",
@@ -157,7 +227,12 @@
     "equipmentEmpty": "The equipment list will be published by the studio owner.",
     "galleryTitle": "The studio",
     "galleryEmpty": "Photos of the studio are coming soon.",
-    "galleryLabels": ["Studio", "Live room", "Workstation", "Equipment"]
+    "galleryLabels": [
+      "Studio",
+      "Live room",
+      "Workstation",
+      "Equipment"
+    ]
   },
   "contact": {
     "title": "Contact",
@@ -175,8 +250,19 @@
   "booking": {
     "title": "Bookings and requests",
     "subtitle": "A few steps and we'll have everything we need to prepare. Bookings are confirmed personally.",
-    "steps": ["Service", "Task", "Time", "Contacts", "Submit"],
-    "stepsNoCalendar": ["Service", "Task", "Contacts", "Submit"],
+    "steps": [
+      "Service",
+      "Task",
+      "Time",
+      "Contacts",
+      "Submit"
+    ],
+    "stepsNoCalendar": [
+      "Service",
+      "Task",
+      "Contacts",
+      "Submit"
+    ],
     "chooseService": "What would you like to do?",
     "back": "Back",
     "next": "Next",
@@ -216,7 +302,12 @@
     "yes": "Yes",
     "no": "No",
     "notSure": "Not sure",
-    "contactMethods": { "phone": "Phone", "email": "Email", "telegram": "Telegram", "whatsapp": "WhatsApp" },
+    "contactMethods": {
+      "phone": "Phone",
+      "email": "Email",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
+    },
     "required": "Required field",
     "pendingBackend": "Request submission is connected during the backend stage. The form currently works in preview mode and does not send anything.",
     "successTitle": "Request received",

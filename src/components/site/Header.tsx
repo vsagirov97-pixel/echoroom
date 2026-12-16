@@ -61,7 +61,7 @@ export function Header({ locale, labels, siteName }: { locale: Locale; labels: N
     <header
       className={clsx(
         "fixed inset-x-0 top-0 z-40 transition-[background,border-color,backdrop-filter] duration-300",
-        scrolled || open ? "border-b border-line bg-canvas/80 backdrop-blur-xl" : "border-b border-transparent",
+        scrolled || open ? "border-b border-line bg-canvas/90 backdrop-blur-md" : "border-b border-transparent",
       )}
     >
       <div className="container-page flex h-16 items-center justify-between gap-6 md:h-20">
@@ -77,8 +77,8 @@ export function Header({ locale, labels, siteName }: { locale: Locale; labels: N
                   href={localizedPath(locale, route)}
                   aria-current={isActive(route) ? "page" : undefined}
                   className={clsx(
-                    "rounded-full px-4 py-2 text-[15px] transition-colors",
-                    isActive(route) ? "text-fg" : "text-muted hover:text-fg",
+                    "px-3 py-2 text-[15px] font-medium transition-colors",
+                    isActive(route) ? "text-fg underline decoration-accent decoration-2 underline-offset-8" : "text-muted hover:text-fg",
                   )}
                 >
                   {labels[route as keyof NavLabels]}
@@ -95,7 +95,7 @@ export function Header({ locale, labels, siteName }: { locale: Locale; labels: N
           </Link>
           <button
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full text-fg hover:bg-white/5 lg:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-full text-fg hover:bg-fg/5 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? labels.close : labels.menu}
@@ -119,7 +119,7 @@ export function Header({ locale, labels, siteName }: { locale: Locale; labels: N
                 <Link
                   href={localizedPath(locale, route)}
                   aria-current={isActive(route) ? "page" : undefined}
-                  className={clsx("flex py-4 font-display text-2xl", isActive(route) ? "text-fg" : "text-muted")}
+                  className={clsx("flex py-4 font-display text-4xl", isActive(route) ? "text-fg" : "text-muted")}
                 >
                   {labels[route as keyof NavLabels]}
                 </Link>

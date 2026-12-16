@@ -9,10 +9,10 @@ import { CookieSettingsButton } from "./CookieConsent";
 
 export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
-    <footer className="border-t border-line bg-elevated/40 pb-24 lg:pb-0">
+    <footer className="inverse pb-24 lg:pb-0">
       <div className="container-page grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
-          <Logo name={siteSettings.siteName} />
+          <Logo name={siteSettings.siteName} className="font-display text-5xl leading-none tracking-tight" />
           <p className="mt-4 text-sm text-muted">{dict.footer.tagline}</p>
           <ContactLinks className="mt-6" compact />
         </div>

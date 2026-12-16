@@ -1,0 +1,147 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>EchoRoom — Mobile Homepage 390</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{width:390px}
+.p{padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 20px;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:24px;letter-spacing:-.02em}.logo span{color:var(--terra)}
+.hr{display:flex;align-items:center;gap:16px;font-size:12px;font-weight:700;letter-spacing:.08em}
+.hero{padding:28px 20px 0}
+.hero .meta{display:flex;justify-content:space-between}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:64px;line-height:.92;letter-spacing:-.04em;margin:22px 0 0}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .ph{height:420px;margin:28px -20px 0 64px}
+.hero .lead{font-size:16px;line-height:1.55;color:var(--ink-2);margin:24px 0}
+.hero .btn{width:100%;justify-content:center;margin-bottom:10px}
+.band{background:var(--black);color:var(--ivory);height:76px;display:flex;align-items:center;gap:18px;padding:0 20px;white-space:nowrap;overflow:hidden;margin-top:36px}
+.band span{font-family:var(--serif);font-size:30px}.band i{width:7px;height:7px;border-radius:50%;background:var(--terra);flex:none}
+.sh{padding:64px 20px 24px}
+.sh .num{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.sh h2{font-family:var(--serif);font-weight:400;font-size:52px;line-height:.98;letter-spacing:-.035em;margin:14px 0 14px}
+.sh p{font-size:15px;line-height:1.55;color:var(--ink-2)}
+.svc{margin:0 20px;border-top:1px solid var(--black)}
+.svc .row{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--line)}
+.svc .n{font-size:12px;font-weight:700;color:var(--muted)}
+.svc h3{font-family:var(--serif);font-weight:400;font-size:25px;letter-spacing:-.01em;line-height:1.1}
+.svc .pr{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.svc .row.hl h3{color:var(--terra)}
+.feat{padding:64px 20px 0}
+.feat .ph{height:300px;margin:0 0 0 -20px}
+.feat h2{font-family:var(--serif);font-weight:400;font-size:42px;line-height:1;letter-spacing:-.03em;margin:28px 0 14px}
+.feat p{font-size:15px;line-height:1.6;color:var(--ink-2);margin-bottom:20px}
+.steps div{display:flex;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;font-weight:500}.steps span{color:var(--terra);font-weight:700;width:22px}
+.chips{display:flex;gap:8px;padding:0 20px 18px;flex-wrap:nowrap;overflow:hidden}.chips .chip{font-size:13px;padding:8px 14px}
+.player{margin:0 20px;padding:16px 0;border-top:1px solid var(--line)}
+.player .top{display:flex;gap:14px;align-items:center}
+.player .cov{width:64px;height:64px;flex:none}
+.player .t{font-family:var(--serif);font-size:21px}.player .s{font-size:12px;color:var(--muted);margin-top:3px}
+.player .bot{display:flex;align-items:center;gap:12px;margin-top:14px}
+.play{width:44px;height:44px;border-radius:50%;border:1px solid var(--black);display:flex;align-items:center;justify-content:center;flex:none}.play.on{background:var(--terra);border-color:var(--terra)}
+.wave{height:34px;gap:2px;flex:1;overflow:hidden}.wave i{width:2px}
+.ab{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;font-size:12px;font-weight:700}.ab span{padding:7px 11px;border-radius:999px}.ab span.on{background:var(--black);color:var(--ivory)}
+.note{font-size:12px;color:var(--muted);margin:16px 20px 0;line-height:1.5}
+.price{margin:0 20px;border-top:1px solid var(--black);display:grid;grid-template-columns:1fr 1fr}
+.price>div{padding:20px 0 22px;border-bottom:1px solid var(--line)}
+.price>div:nth-child(odd){padding-right:14px;border-right:1px solid var(--line)}.price>div:nth-child(even){padding-left:16px}
+.price .cat{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.price .v{font-family:var(--serif);font-size:52px;letter-spacing:-.04em;line-height:1;margin:16px 0 4px}.price .v small{font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:0;margin-right:4px;vertical-align:top;line-height:2.4}
+.price .u{font-size:13px;color:var(--ink-2)}
+.pn{margin:16px 20px 0;font-size:12px;color:var(--muted);line-height:1.5}
+.proc{padding:0 20px}.proc div{display:grid;grid-template-columns:56px 1fr;gap:0 8px;border-top:1px solid var(--line);padding:16px 0}
+.proc .n{font-family:var(--serif);font-size:34px;color:var(--terra);line-height:1;grid-row:span 2}.proc h4{font-size:16px;font-weight:700}.proc p{font-size:14px;line-height:1.5;color:var(--muted);margin-top:4px}
+.about{padding:64px 20px 0}.about .ph{height:240px;margin:0 -20px 24px 0}
+.about h2{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.02;letter-spacing:-.03em;margin:12px 0 14px}.about p{font-size:15px;line-height:1.6;color:var(--ink-2);margin-bottom:12px}
+.cta{margin:64px 20px 0;background:var(--black);color:var(--ivory);padding:40px 24px 28px}
+.cta h2{font-family:var(--serif);font-weight:400;font-size:40px;line-height:.98;letter-spacing:-.03em;margin:14px 0 16px}.cta h2 em{font-style:normal;color:var(--terra-soft)}
+.cta p{font-size:15px;line-height:1.55;color:rgba(244,238,228,.75);margin-bottom:22px}.cta .btn{width:100%;justify-content:center;margin-bottom:10px}
+.faq{padding:64px 20px 0}.faq h2{font-family:var(--serif);font-weight:400;font-size:40px;letter-spacing:-.03em;margin:12px 0 20px}
+.faq .q{display:flex;justify-content:space-between;gap:16px;padding:18px 0;border-top:1px solid var(--line);font-size:16px;font-weight:600}.faq .q.open{border-top-color:var(--black)}
+.faq .a{font-size:14px;line-height:1.6;color:var(--muted);padding-bottom:16px;margin-top:-6px}
+footer{margin-top:64px;background:var(--black);color:var(--ivory);padding:44px 20px 28px}
+footer .big{font-family:var(--serif);font-size:78px;letter-spacing:-.05em;line-height:.9;margin-bottom:32px}footer .big span{color:var(--terra)}
+footer h5{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,238,228,.55);font-weight:700;margin:22px 0 10px}
+footer li{list-style:none;font-size:14px;line-height:1.9;color:rgba(244,238,228,.88)}footer .ph-t{color:rgba(244,238,228,.5)}
+footer .g{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;border-top:1px solid rgba(244,238,228,.18);margin-top:8px}
+footer .bot{font-size:12px;color:rgba(244,238,228,.5);margin-top:32px;line-height:1.7}
+.sticky{position:relative;margin:0;background:var(--ivory-2);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px}
+.sticky .btn{flex:1;justify-content:center;padding:14px 10px;font-size:14px}
+</style></head><body>
+<header><div class="logo">EchoRoom<span>.</span></div><div class="hr"><span>RU</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1917" stroke-width="1.7" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg></div></header>
+<section class="hero">
+  <div class="meta over muted" style="font-size:10px"><span>Студия звукозаписи</span><span>Рига</span></div>
+  <h1>Звук, в&nbsp;котором слышно <em>тебя.</em></h1>
+  <div class="photo ph"><span class="tag">01 / ФОТО</span><div class="cap">Вокалист у микрофона<b>AI-мудборд · заменить на фото</b></div></div>
+  <p class="lead">Запись вокала, сведение, мастеринг и&nbsp;песни под ключ. Бережно ведём от&nbsp;первой демки до&nbsp;релиза.</p>
+  <a class="btn primary">Забронировать время <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="btn secondary">Обсудить проект</a>
+</section>
+<div class="band"><span>Запись</span><i></i><span>Сведение</span><i></i><span>Мастеринг</span><i></i><span>Тексты</span></div>
+
+<div class="sh"><div class="num">(01) Услуги</div><h2>Что мы делаем</h2><p>Семь направлений — от вокальной партии до готовой песни.</p></div>
+<div class="svc">
+  <div class="row"><span class="n">01</span><h3>Запись вокала</h3><span class="pr">от 30 €/ч</span></div>
+  <div class="row"><span class="n">02</span><h3>Обработка, сведение, мастеринг</h3><span class="pr">от 30 €</span></div>
+  <div class="row"><span class="n">03</span><h3>Подбор репертуара</h3><span class="pr">по запросу</span></div>
+  <div class="row"><span class="n">04</span><h3>Написание музыки</h3><span class="pr">по запросу</span></div>
+  <div class="row"><span class="n">05</span><h3>Аранжировки</h3><span class="pr">по запросу</span></div>
+  <div class="row"><span class="n">06</span><h3>Тексты песен</h3><span class="pr">по запросу</span></div>
+  <div class="row hl"><span class="n">07</span><h3>Песня под ключ</h3><span class="pr">индивидуально</span></div>
+</div>
+
+<section class="feat">
+  <div class="photo ph"><span class="tag">03 / ФОТО</span><div class="cap">Продюсер за пультом<b>AI-мудборд · заменить на фото</b></div></div>
+  <span class="over terra" style="display:block;margin-top:28px;font-size:11px">Песня под ключ</span>
+  <h2 style="margin-top:12px">От идеи до&nbsp;релиза — в&nbsp;одних руках.</h2>
+  <p>Приходите с мелодией, строчкой в заметках или просто с желанием — соберём песню целиком.</p>
+  <div class="steps"><div><span>01</span>Бриф и референсы</div><div><span>02</span>Демо и тональность</div><div><span>03</span>Текст и аранжировка</div><div><span>04</span>Запись вокала</div><div><span>05</span>Сведение и мастеринг</div></div>
+</section>
+
+<div class="sh"><div class="num">(02) Портфолио</div><h2>Слушать</h2><p>До / после. Одновременно играет один трек.</p></div>
+<div class="chips"><span class="chip on">Все</span><span class="chip">Вокал</span><span class="chip">Сведение</span><span class="chip">Под ключ</span></div>
+<div class="player"><div class="top"><div class="photo cov"></div><div><div class="t">Название трека</div><div class="s">Исполнитель · Поп · Сведение</div></div></div><div class="bot"><div class="play on"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="#fff"/></svg></div><div class="wave" data-n="44" data-p="16"></div><div class="ab"><span>До</span><span class="on">После</span></div></div></div>
+<div class="player" style="border-bottom:1px solid var(--line)"><div class="top"><div class="photo cov"></div><div><div class="t">Название трека</div><div class="s">Исполнитель · Баллада · Вокал</div></div></div><div class="bot"><div class="play"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#1C1917"/></svg></div><div class="wave" data-n="44" data-p="0"></div><div class="ab"><span class="on">До</span><span>После</span></div></div></div>
+<p class="note"><span class="badge">Макет</span> Реальные треки добавляет владелец студии.</p>
+
+<div class="sh"><div class="num">(03) Цены</div><h2>Прозрачно</h2></div>
+<div class="price">
+  <div><div class="cat">Запись вокала</div><div class="v"><small>от</small>30 €</div><div class="u">за час</div></div>
+  <div><div class="cat">Обработка</div><div class="v"><small>от</small>30 €</div><div class="u">за трек</div></div>
+  <div><div class="cat">Сведение</div><div class="v"><small>от</small>50 €</div><div class="u">за трек</div></div>
+  <div><div class="cat">Мастеринг</div><div class="v"><small>от</small>50 €</div><div class="u">за трек</div></div>
+</div>
+<p class="pn"><span class="badge">Предварительно</span> Итог согласуется до начала работы.</p>
+
+<div class="sh"><div class="num">(04) Как это работает</div><h2>Четыре шага</h2></div>
+<div class="proc">
+  <div><span class="n">01</span><h4>Заявка</h4><p>Услуга, дата и время онлайн.</p></div>
+  <div><span class="n">02</span><h4>Подтверждение</h4><p>Студия проверяет расписание и подтверждает лично.</p></div>
+  <div><span class="n">03</span><h4>Сессия</h4><p>Приходите — всё готово к записи.</p></div>
+  <div style="border-bottom:1px solid var(--line)"><span class="n">04</span><h4>Результат</h4><p>Готовые файлы и правки по договорённости.</p></div>
+</div>
+
+<section class="about">
+  <div class="photo ph"><span class="tag">04 / ФОТО</span><div class="cap">Пространство студии<b>AI-мудборд · заменить на фото</b></div></div>
+  <span class="over muted" style="font-size:11px">(05) О студии</span>
+  <h2>Камерно. Внимательно. Без спешки.</h2>
+  <p>Студия для вокалистов, авторов и артистов в Риге. На сессии есть время разогреться и найти своё звучание.</p>
+</section>
+
+<section class="cta"><span class="over" style="color:var(--terra-soft);font-size:11px">Бронирование</span><h2>Готовы <em>записываться?</em></h2><p>Выберите услугу и время — студия подтвердит заявку лично.</p><a class="btn light">Выбрать время</a><a class="btn ghost-light">Задать вопрос</a></section>
+
+<section class="faq"><span class="over muted" style="font-size:11px">(06) Вопросы</span><h2>Частые вопросы</h2>
+  <div class="q open"><span>Как забронировать время?</span><span>—</span></div><div class="a">Выберите услугу и свободный слот. Заявка не подтверждается автоматически — студия ответит лично.</div>
+  <div class="q"><span>Можно без готовой песни?</span><span>+</span></div>
+  <div class="q"><span>Сколько длится сессия?</span><span>+</span></div>
+  <div class="q" style="border-bottom:1px solid var(--line)"><span>Как формируется цена?</span><span>+</span></div>
+</section>
+
+<footer><div class="big">EchoRoom<span>.</span></div>
+  <h5>Контакты</h5><ul><li class="ph-t">Адрес — заполняется в настройках</li><li class="ph-t">Телефон / e-mail — в настройках</li></ul>
+  <div class="g"><div><h5>Студия</h5><ul><li>Услуги</li><li>Портфолио</li><li>Цены</li><li>О студии</li></ul></div><div><h5>Язык</h5><ul><li>Русский</li><li>Latviešu</li><li>English</li></ul></div></div>
+  <div class="bot">© EchoRoom<br>Политика конфиденциальности · Cookies</div>
+</footer>
+<div class="sticky"><a class="btn primary">Забронировать</a><a class="btn secondary">Написать</a></div>
+<script>
+document.querySelectorAll('.wave').forEach(w=>{const n=+w.dataset.n,p=+w.dataset.p;let s=7;for(let i=0;i<n;i++){s=(s*9301+49297)%233280;const h=6+Math.round((s/233280)*26*(0.55+0.45*Math.sin(i/5)));const e=document.createElement('i');e.style.height=h+'px';if(i<p)e.className='pl';w.appendChild(e);}});
+</script>
+</body></html>
