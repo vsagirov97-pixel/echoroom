@@ -34,7 +34,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
   }
   const now = new Date();
   const week = new Date(now.getTime() + 7 * 86_400_000);
-  const [counts, upcoming, recent, schedule, failed, draftPrices, settings] = await Promise.all([
+  const [counts, upcoming, recent, schedule, failed, draftPrices, settings, gdpr] = await Promise.all([
     db.booking.groupBy({ by: ["status"], _count: true }),
     db.booking.findMany({ where: { status: "CONFIRMED", startsAt: { gte: now, lt: week } }, orderBy: { startsAt: "asc" }, take: 10 }),
     db.booking.findMany({ where: { status: { in: ["NEW", "IN_REVIEW"] } }, orderBy: { createdAt: "desc" }, take: 10 }),
@@ -42,6 +42,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
     db.outboxMessage.count({ where: { status: "FAILED" } }),
     db.service.count({ where: { isActive: true, priceDraft: true, priceType: { not: "INDIVIDUAL" } } }),
     db.siteSettings.findUnique({ where: { id: 1 } }),
+    db.dataRequest.count({ where: { status: "VERIFIED" } }),
   ]);
   const hasContacts = Boolean(settings && (settings.phone || settings.email) && settings.address);
   const count = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
@@ -52,6 +53,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
     { ok: hasContacts, href: "/admin/settings", text: hasContacts ? "Контакты студии заполнены" : "Заполните контакты и адрес студии" },
     { ok: Boolean(ownerEmail()) && channels.email(), href: "/admin/notifications", text: "Email-уведомления владельцу (SMTP_HOST, MAIL_FROM, OWNER_NOTIFY_EMAIL)" },
     { ok: channels.telegram(), href: "/admin/notifications", text: "Telegram-уведомления (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) — необязательно" },
+    { ok: gdpr === 0, href: "/admin/privacy", text: gdpr ? `Запросы о персональных данных ждут ответа: ${gdpr}` : "Нет открытых запросов о персональных данных" },
     { ok: failed === 0, href: "/admin/notifications", text: failed ? `Есть неотправленные уведомления: ${failed}` : "Все уведомления доставлены или в очереди" },
   ];
 

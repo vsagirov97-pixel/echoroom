@@ -8,7 +8,7 @@ const absAll = (rec: Record<string, string>) => Object.fromEntries(Object.entrie
 
 /** All public pages in all languages, with hreflang alternates. Draft legal pages are excluded (noindex). */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = (Object.keys(pathnames) as RouteKey[]).filter((r) => r !== "privacy" && r !== "cookies");
+  const routes = (Object.keys(pathnames) as RouteKey[]).filter((r) => r !== "privacy" && r !== "cookies" && r !== "dataRequest");
   const entries: MetadataRoute.Sitemap = [];
   for (const route of routes) {
     for (const l of locales) {

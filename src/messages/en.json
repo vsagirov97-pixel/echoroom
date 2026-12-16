@@ -321,5 +321,26 @@
     "title": "Page not found",
     "text": "It may have been moved or deleted.",
     "home": "Go home"
+  },
+  "dataRequest": {
+    "title": "Personal data request",
+    "subtitle": "You can get a copy of the data the studio holds about you, or ask for it to be deleted.",
+    "email": "Email you used in your requests",
+    "kind": "What would you like to do?",
+    "access": "Get a copy of my data",
+    "delete": "Delete my data",
+    "submit": "Send request",
+    "sent": "Check your inbox. If we hold data for this address, you'll get an email with a link to confirm the request. The link is valid for 48 hours.",
+    "confirmTitle": "Confirm your request",
+    "confirmText": "Press the button to confirm the request. The studio will then handle it within one month, as GDPR requires.",
+    "confirm": "Confirm",
+    "confirmed": "Request confirmed. We'll reply to the email given in the request.",
+    "invalid": "This link is not valid. Please send the request again.",
+    "expired": "This link has expired. Please send the request again.",
+    "done": "This request has already been confirmed.",
+    "error": "Couldn't send. Please try again.",
+    "rateLimited": "Too many requests. Please try later.",
+    "privacyLink": "Request about your data",
+    "note": "We only match the email address. Confirming by link makes sure nobody can request someone else's data."
   }
 }

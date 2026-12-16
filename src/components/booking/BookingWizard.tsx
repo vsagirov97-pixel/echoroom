@@ -154,6 +154,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
     const [y, m, d] = iso.split("-").map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d, 12));
     return {
+      full: new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(dt),
       wd: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(dt),
       day: d,
       mon: new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(dt),
@@ -413,6 +414,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                       type="button"
                       role="option"
                       aria-selected={active}
+                      aria-label={f.full}
                       onClick={() => {
                         setDate(d);
                         setSlot(null);

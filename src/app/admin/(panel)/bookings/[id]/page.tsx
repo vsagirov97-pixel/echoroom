@@ -9,6 +9,8 @@ import { zonedDateISO } from "@/domain/availability";
 import { productionStages } from "@/content/services";
 import ru from "@/messages/ru.json";
 import { changeStatusAction, saveNotesAction } from "../../../actions";
+import { anonymizeBookingAction } from "../../../privacy-actions";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { ActionForm, inputCls } from "@/components/admin/Forms";
 import { Loading, PageTitle, Panel, StatusBadge } from "@/components/admin/ui";
 import { contactLabel, fmtDateTime, fmtRange, outboxLabel, statusAction, statusLabel, typeLabel, TZ } from "@/components/admin/labels";
@@ -173,6 +175,18 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             </Panel>
           )}
           <p className="text-xs text-subtle">Получена {fmtDateTime(b.createdAt)}. Заявки никогда не подтверждаются автоматически.</p>
+          {b.anonymizedAt ? (
+            <p className="text-sm text-muted">Персональные данные анонимизированы {fmtDateTime(b.anonymizedAt)}.</p>
+          ) : (
+            canEdit && (
+              <form action={anonymizeBookingAction}>
+                <input type="hidden" name="id" value={b.id} />
+                <ConfirmButton message="Стереть имя, контакты и ответы клиента в этой заявке? Отменить нельзя." className="rounded-full border border-danger/40 px-4 py-1.5 text-sm font-semibold text-danger hover:bg-danger/5">
+                  Анонимизировать заявку
+                </ConfirmButton>
+              </form>
+            )
+          )}
         </div>
       </div>
     </>

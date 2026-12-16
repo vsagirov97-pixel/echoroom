@@ -1,8 +1,8 @@
 import { TriangleAlert } from "lucide-react";
-import { Container, PageHeader, Section } from "@/components/ui";
+import { ButtonLink, Container, PageHeader, Section } from "@/components/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-export function LegalPage({ title, sections, dict }: { title: string; sections: { h: string; p: string[] }[]; dict: Dictionary }) {
+export function LegalPage({ title, sections, dict, cta }: { title: string; sections: { h: string; p: string[] }[]; dict: Dictionary; cta?: { href: string; label: string } }) {
   return (
     <>
       <PageHeader title={title} />
@@ -20,6 +20,11 @@ export function LegalPage({ title, sections, dict }: { title: string; sections: 
               ))}
             </section>
           ))}
+          {cta && (
+            <ButtonLink href={cta.href} variant="secondary">
+              {cta.label}
+            </ButtonLink>
+          )}
         </Container>
       </Section>
     </>

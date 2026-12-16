@@ -19,6 +19,7 @@ const nav: { href: string; label: string; roles: Role[] }[] = [
   { href: "/admin/faq", label: "FAQ", roles: ALL },
   { href: "/admin/settings", label: "Настройки", roles: MANAGERS },
   { href: "/admin/notifications", label: "Уведомления", roles: MANAGERS },
+  { href: "/admin/privacy", label: "GDPR", roles: MANAGERS },
   { href: "/admin/users", label: "Пользователи", roles: ["OWNER"] },
   { href: "/admin/audit", label: "Журнал", roles: ["OWNER"] },
 ];

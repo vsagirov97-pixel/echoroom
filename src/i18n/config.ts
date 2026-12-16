@@ -36,6 +36,7 @@ export const pathnames = {
   contact: { ru: "kontakty", lv: "kontakti", en: "contact" },
   privacy: { ru: "konfidencialnost", lv: "privatums", en: "privacy" },
   cookies: { ru: "cookies", lv: "sikdatnes", en: "cookies" },
+  dataRequest: { ru: "zapros-dannyh", lv: "datu-pieprasijums", en: "data-request" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type RouteKey = keyof typeof pathnames;
@@ -51,6 +52,7 @@ export const internalSegment: Record<RouteKey, string> = {
   contact: "contact",
   privacy: "privacy",
   cookies: "cookies",
+  dataRequest: "data-request",
 };
 
 /** Build a public, localized path. */

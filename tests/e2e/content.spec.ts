@@ -5,6 +5,8 @@ import type { Page } from "@playwright/test";
 import { adminLogin, createBookingViaApi } from "./api";
 import { restore, snapshot, withDb } from "./db";
 import { makeWav, pngCover } from "./media-files";
+import { waitForMail } from "./mailbox";
+import { readFileSync } from "node:fs";
 import { categorySlug, localizedPath } from "@/i18n/config";
 import ru from "@/messages/ru.json";
 
@@ -17,11 +19,13 @@ test.describe.configure({ mode: "serial" });
 let services: Record<string, unknown>[] = [];
 let settings: Record<string, unknown>[] = [];
 let schedule: Record<string, unknown>[] = [];
+let privacy: Record<string, unknown>[] = [];
 
 test.beforeAll(async () => {
   services = await snapshot("Service", "true");
   settings = await snapshot("SiteSettings", "id = 1");
   schedule = await snapshot("ScheduleSettings", "id = 1");
+  privacy = await snapshot("PrivacySettings", "id = 1");
   await withDb(async (c) => {
     await c.query(`DELETE FROM "Service" WHERE id LIKE 'e2e-%'`);
     await c.query(`DELETE FROM "BlockedPeriod" WHERE reason LIKE 'e2e%'`);
@@ -39,6 +43,7 @@ test.afterAll(async () => {
   await restore("Service", services);
   await restore("SiteSettings", settings);
   await restore("ScheduleSettings", schedule);
+  await restore("PrivacySettings", privacy);
   await withDb(async (c) => {
     await c.query(`DELETE FROM "Service" WHERE id LIKE 'e2e-%'`);
     await c.query(`DELETE FROM "BlockedPeriod" WHERE reason LIKE 'e2e%'`);
@@ -505,6 +510,91 @@ test("about: real photos replace placeholders, equipment list, both hidden while
   await expect(page.getByRole("heading", { name: ru.about.equipmentTitle, level: 2 })).toHaveCount(0);
 });
 
+test("GDPR: request by email link, owner exports, anonymizes and closes it; client is told in their language", async ({ page, request, browser }) => {
+  const email = `gdpr-${Date.now()}@example.com`;
+  const booked = await createBookingViaApi(request, { serviceId: "lyrics", locale: "lv", email, answers: { task: "Dziesma draugam" } });
+  expect(booked.status).toBe(201);
+  const ref: string = booked.body.ref;
+
+  // Visitor sends a deletion request from the Latvian site.
+  const visitor = await browser.newContext();
+  const v = await visitor.newPage();
+  await v.goto(localizedPath("lv", "privacy"));
+  await v.getByRole("link", { name: "Pieprasījums par saviem datiem" }).click();
+  await expect(v).toHaveURL(localizedPath("lv", "dataRequest"));
+  const opened = Date.now();
+  await v.getByLabel("E-pasts, ko norādījāt pieteikumos").fill(email);
+  await v.getByRole("radio", { name: "Dzēst manus datus" }).check();
+  await v.waitForTimeout(Math.max(0, 2500 - (Date.now() - opened)));
+  await v.getByRole("button", { name: "Nosūtīt pieprasījumu" }).click();
+  await expect(v.getByRole("status")).toContainText("Pārbaudiet e-pastu");
+
+  // Confirmation link from the real email; opening it alone confirms nothing.
+  const verify = await waitForMail((m) => m.to.includes(email) && m.subject.startsWith("Apstipriniet"));
+  const link = new URL(/https?:\/\/\S+/.exec(verify.text)![0]);
+  await v.goto(link.pathname + link.search);
+  await expect(v.getByRole("heading", { name: "Apstipriniet pieprasījumu" })).toBeVisible();
+  await v.getByRole("button", { name: "Apstiprināt" }).click();
+  await expect(v.getByRole("status")).toContainText("Pieprasījums apstiprināts");
+  await v.reload();
+  await v.getByRole("button", { name: "Apstiprināt" }).click();
+  await expect(v.locator("main").getByRole("alert")).toContainText("jau ir apstiprināts");
+  await v.goto(localizedPath("lv", "dataRequest", { query: { token: "not-a-real-token-123" } }));
+  await v.getByRole("button", { name: "Apstiprināt" }).click();
+  await expect(v.locator("main").getByRole("alert")).toContainText("nav derīga");
+  await visitor.close();
+  await waitForMail((m) => m.to.includes("owner@example.com") && m.subject.startsWith("GDPR-запрос") && m.text.includes(email));
+
+  // Owner handles it.
+  await adminLogin(page);
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/admin");
+  await expect(page.getByRole("link", { name: /Запросы о персональных данных ждут ответа: \d+/ })).toBeVisible();
+  await page.goto("/admin/privacy");
+  const card = page.locator("section", { hasText: email }).filter({ has: page.getByRole("link", { name: "Скачать данные (JSON)" }) }).last();
+  await expect(card).toContainText("Удаление данных");
+  await expect(card).toContainText("заявок с этим email: 1");
+  const [download] = await Promise.all([page.waitForEvent("download"), card.getByRole("link", { name: "Скачать данные (JSON)" }).click()]);
+  const exported = JSON.parse(readFileSync((await download.path())!, "utf8"));
+  expect(exported.email).toBe(email);
+  expect(exported.bookings.map((b: { number: string }) => b.number)).toEqual([ref]);
+
+  await card.getByRole("button", { name: "Анонимизировать заявки (1)" }).click();
+  await expect(card.getByText("заявок с этим email: 0")).toBeVisible();
+  await card.getByLabel(`Комментарий: ${email}`).fill("Jūsu dati ir dzēsti.");
+  await card.getByRole("button", { name: "Отметить выполненным" }).click();
+  await expect(page.locator("section", { hasText: email }).getByText("Выполнен").first()).toBeVisible();
+  const done = await waitForMail((m) => m.to.includes(email) && m.subject === "Jūsu pieprasījums par personas datiem ir izpildīts");
+  expect(done.text).toContain("Jūsu dati ir dzēsti.");
+
+  // The booking still exists for statistics, but without personal data.
+  await page.goto(`/admin/bookings?q=${ref}`);
+  await page.getByRole("link", { name: ref }).click();
+  await expect(page.getByText(/Персональные данные анонимизированы/)).toBeVisible();
+  await expect(page.getByText(email)).toHaveCount(0);
+  await expect(page.getByText("Dziesma draugam")).toHaveCount(0);
+});
+
+test("GDPR: retention periods are off until the owner turns them on", async ({ page }) => {
+  await adminLogin(page);
+  await page.goto("/admin/privacy");
+  const box = page.getByLabel("Автоматически анонимизировать старые заявки");
+  await expect(box).not.toBeChecked();
+  await page.getByLabel("Выполненные заявки, мес.").fill("0");
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  // Browser-side min=1 blocks it; nothing changes.
+  expect(await page.getByLabel("Выполненные заявки, мес.").evaluate((el: HTMLInputElement) => el.validity.rangeUnderflow)).toBe(true);
+  await page.getByLabel("Выполненные заявки, мес.").fill("24");
+  await box.check();
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.getByText("Автоочистка включена.")).toBeVisible();
+  await page.getByRole("button", { name: "Запустить очистку сейчас" }).click();
+  await expect(page.getByText(/Готово. Анонимизировано заявок: \d+/)).toBeVisible();
+  await box.uncheck();
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.getByText("Автоочистка выключена.")).toBeVisible();
+});
+
 test("editor role can manage the portfolio but not prices or bookings", async ({ page }) => {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("e2e-editor@example.com");
@@ -518,7 +608,7 @@ test("editor role can manage the portfolio but not prices or bookings", async ({
   await expect(page.getByRole("heading", { name: "Частые вопросы" })).toBeVisible();
   await page.goto("/admin/testimonials");
   await expect(page.getByRole("heading", { name: "Отзывы", level: 1 })).toBeVisible();
-  for (const path of ["/admin/services", "/admin/settings", "/admin/schedule", "/admin/bookings", "/admin/notifications"]) {
+  for (const path of ["/admin/services", "/admin/settings", "/admin/schedule", "/admin/bookings", "/admin/notifications", "/admin/privacy"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\?error=forbidden/);
     await expect(page.locator("main").getByRole("alert")).toHaveText("У вашей роли нет доступа к этому разделу.");
@@ -528,7 +618,7 @@ test("editor role can manage the portfolio but not prices or bookings", async ({
 test("admin content pages fit on a phone", async ({ page }) => {
   await adminLogin(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/admin", "/admin/services", "/admin/services/vocal-solo", "/admin/schedule", "/admin/settings", "/admin/portfolio", "/admin/portfolio/new", "/admin/bookings", "/admin/faq", "/admin/faq/new", "/admin/testimonials", "/admin/testimonials/new", "/admin/users", "/admin/account", "/admin/audit", "/admin/about"]) {
+  for (const path of ["/admin", "/admin/services", "/admin/services/vocal-solo", "/admin/schedule", "/admin/settings", "/admin/portfolio", "/admin/portfolio/new", "/admin/bookings", "/admin/faq", "/admin/faq/new", "/admin/testimonials", "/admin/testimonials/new", "/admin/users", "/admin/account", "/admin/audit", "/admin/about", "/admin/privacy"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
     await expectNoHorizontalOverflow(page);

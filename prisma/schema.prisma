@@ -411,3 +411,51 @@ model StudioPhoto {
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
 }
+
+// ——— GDPR ———
+
+enum DataRequestKind {
+  ACCESS
+  DELETE
+}
+
+enum DataRequestStatus {
+  /// Waiting for the requester to confirm via the emailed link
+  UNVERIFIED
+  /// Email confirmed — the owner must act
+  VERIFIED
+  COMPLETED
+  REJECTED
+}
+
+model DataRequest {
+  id          String            @id @default(cuid())
+  email       String
+  kind        DataRequestKind
+  locale      String
+  status      DataRequestStatus @default(UNVERIFIED)
+  /// SHA-256 of the confirmation token sent by email
+  tokenHash   String            @unique
+  expiresAt   DateTime
+  verifiedAt  DateTime?
+  completedAt DateTime?
+  /// Owner's note (shown to the requester when completing/rejecting)
+  note        String?
+  ipHash      String?
+  createdAt   DateTime          @default(now())
+
+  @@index([status, createdAt])
+}
+
+/// Singleton (id = 1). Retention periods are a legal decision of the owner: off until enabled.
+model PrivacySettings {
+  id                   Int      @id @default(1)
+  retentionEnabled     Boolean  @default(false)
+  /// Completed sessions/orders are anonymized this many months after they ended
+  completedMonths      Int      @default(24)
+  /// Rejected, cancelled and never-answered requests
+  closedMonths         Int      @default(6)
+  lastRunAt            DateTime?
+  lastRunAnonymized    Int      @default(0)
+  updatedAt            DateTime @updatedAt
+}

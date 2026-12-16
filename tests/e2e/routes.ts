@@ -1,7 +1,7 @@
 import { categorySlug, localizedPath, locales, type Locale, type RouteKey } from "@/i18n/config";
 import { categories } from "@/content/services";
 
-export const staticRoutes: RouteKey[] = ["home", "services", "pricing", "portfolio", "about", "booking", "contact", "privacy", "cookies"];
+export const staticRoutes: RouteKey[] = ["home", "services", "pricing", "portfolio", "about", "booking", "contact", "privacy", "cookies", "dataRequest"];
 
 /** Every public page in every language, including one page per service category. */
 export function allPages(): { locale: Locale; key: string; path: string }[] {

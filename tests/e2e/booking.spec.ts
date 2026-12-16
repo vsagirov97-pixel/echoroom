@@ -63,11 +63,14 @@ test("vocal session: service → task → date/time → contacts → review", as
   await expect(days.first()).toBeVisible(); // free days arrive from the server
   expect(await days.count()).toBeGreaterThan(5);
   // Each viewport books on its own day so parallel runs don't compete for one slot.
-  const offset = { desktop: 0, tablet: 2, mobile: 4 }[info.project.name] ?? 0;
+  // Not the very first day: it can drop out of the list while the test runs (24 h minimum notice).
+  const offset = { desktop: 1, tablet: 3, mobile: 5 }[info.project.name] ?? 1;
   let picked = "";
   for (let i = offset; i < offset + 6 && !picked; i++) {
+    // The strip can refresh (a day drops out as time passes), so follow the chosen day by its label, not its position.
+    const label = (await days.nth(i).getAttribute("aria-label"))!;
     await days.nth(i).click();
-    await expect(days.nth(i)).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("option", { name: label, exact: true })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("group", { name: t.chooseTime }).getByText(t.loadingSlots)).toHaveCount(0);
     const slot = page.getByRole("group", { name: t.chooseTime }).getByRole("button").first();
     if (await slot.isVisible()) {

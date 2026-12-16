@@ -321,5 +321,26 @@
     "title": "Lapa nav atrasta",
     "text": "Iespējams, tā ir pārvietota vai dzēsta.",
     "home": "Uz sākumu"
+  },
+  "dataRequest": {
+    "title": "Pieprasījums par personas datiem",
+    "subtitle": "Jūs varat saņemt kopiju datiem, ko studija glabā par jums, vai lūgt tos dzēst.",
+    "email": "E-pasts, ko norādījāt pieteikumos",
+    "kind": "Ko vēlaties darīt?",
+    "access": "Saņemt manu datu kopiju",
+    "delete": "Dzēst manus datus",
+    "submit": "Nosūtīt pieprasījumu",
+    "sent": "Pārbaudiet e-pastu. Ja par šo adresi ir dati, jūs saņemsiet vēstuli ar saiti pieprasījuma apstiprināšanai. Saite derīga 48 stundas.",
+    "confirmTitle": "Apstipriniet pieprasījumu",
+    "confirmText": "Nospiediet pogu, lai apstiprinātu pieprasījumu. Pēc tam studija to izskatīs mēneša laikā, kā to prasa VDAR.",
+    "confirm": "Apstiprināt",
+    "confirmed": "Pieprasījums apstiprināts. Mēs atbildēsim uz pieprasījumā norādīto e-pastu.",
+    "invalid": "Saite nav derīga. Nosūtiet pieprasījumu vēlreiz.",
+    "expired": "Saites derīguma termiņš ir beidzies. Nosūtiet pieprasījumu vēlreiz.",
+    "done": "Šis pieprasījums jau ir apstiprināts.",
+    "error": "Neizdevās nosūtīt. Mēģiniet vēlreiz.",
+    "rateLimited": "Pārāk daudz pieprasījumu. Mēģiniet vēlāk.",
+    "privacyLink": "Pieprasījums par saviem datiem",
+    "note": "Mēs salīdzinām tikai e-pastu. Apstiprinājums ar saiti vajadzīgs, lai neviens nevarētu pieprasīt citu cilvēku datus."
   }
 }
