@@ -142,36 +142,6 @@
     "finalEyebrow": "Rezervācija",
     "finalSecondary": "Uzdot jautājumu"
   },
-  "faq": [
-    {
-      "q": "Vai ierakstam vajadzīga dziedāšanas pieredze?",
-      "a": "Nē. Mēs strādājam arī ar iesācējiem: ieteiksim, kā sagatavoties un kā justies pie mikrofona, un nesteidzināsim."
-    },
-    {
-      "q": "Vai var nākt bez minusa?",
-      "a": "Jā. Palīdzēsim izvēlēties dziesmu un atrast piemērotu minusu, un vajadzības gadījumā izveidosim aranžējumu vai oriģinālu mūziku."
-    },
-    {
-      "q": "Vai var atsūtīt jau ierakstītu vokālu miksēšanai?",
-      "a": "Jā. Apstrādei, miksēšanai un masteringam kalendārs nav vajadzīgs — noformējiet pasūtījumu rezervācijas lapā un atsūtiet saiti uz failiem."
-    },
-    {
-      "q": "Cik maksā ieraksts?",
-      "a": "Sākuma cenas ir norādītas lapā “Cenas”. Gala cena ir atkarīga no darba apjoma un tiek saskaņota pirms sākuma."
-    },
-    {
-      "q": "Vai rezervācija tiek apstiprināta uzreiz?",
-      "a": "Nē, katru pieteikumu apstiprinām personīgi. Pēc apstiprināšanas saņemsiet e-pastu ar datumu, laiku un detaļām."
-    },
-    {
-      "q": "Vai drīkstu publicēt kaverversijas ierakstu?",
-      "a": "Ieraksts sev vai dāvanai — bez problēmām. Publicēšanai vai komerciālai izmantošanai nepieciešamas tiesību īpašnieku atļaujas, šis jautājums tiek risināts atsevišķi."
-    },
-    {
-      "q": "Ko paņemt līdzi uz ierakstu?",
-      "a": "Minusu (ja jums tāds ir), dziesmas tekstu un ūdeni. Pirms ieraksta labāk izgulēties un nepārslogot balsi."
-    }
-  ],
   "services": {
     "title": "Pakalpojumi",
     "subtitle": "Ieraksts, producēšana un dziesmu radīšana — no vienas vokāla partijas līdz pilnam ciklam.",

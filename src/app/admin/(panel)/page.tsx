@@ -22,8 +22,12 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
         <PageTitle>Обзор</PageTitle>
         {forbidden}
         <Panel title="Ваши разделы">
-          <Link href="/admin/portfolio" className="font-semibold underline underline-offset-2">Портфолио</Link>
-          <p className="mt-2 text-sm text-muted">Роль «редактор» управляет портфолио. Заявки, цены и настройки доступны владельцу и администраторам.</p>
+          <ul className="flex flex-wrap gap-4 font-semibold">
+            <li><Link href="/admin/portfolio" className="underline underline-offset-2">Портфолио</Link></li>
+            <li><Link href="/admin/testimonials" className="underline underline-offset-2">Отзывы</Link></li>
+            <li><Link href="/admin/faq" className="underline underline-offset-2">FAQ</Link></li>
+          </ul>
+          <p className="mt-2 text-sm text-muted">Роль «редактор» управляет портфолио, отзывами и FAQ. Заявки, цены и настройки доступны владельцу и администраторам.</p>
         </Panel>
       </>
     );

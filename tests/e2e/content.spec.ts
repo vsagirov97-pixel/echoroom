@@ -42,6 +42,8 @@ test.afterAll(async () => {
     await c.query(`DELETE FROM "Service" WHERE id LIKE 'e2e-%'`);
     await c.query(`DELETE FROM "BlockedPeriod" WHERE reason LIKE 'e2e%'`);
     await c.query(`DELETE FROM "PortfolioItem" WHERE title LIKE 'E2E%'`);
+    await c.query(`DELETE FROM "FaqItem" WHERE question->>'ru' LIKE 'E2E%'`);
+    await c.query(`DELETE FROM "Testimonial" WHERE "authorName" LIKE 'E2E%'`);
   });
 });
 
@@ -302,6 +304,91 @@ test("portfolio: upload, rights gate, publish, players play one at a time, A/B k
   await expect(page.getByText(ru.portfolio.empty)).toBeVisible();
 });
 
+
+test("FAQ: a new question appears in its languages and in search markup; hide and delete work", async ({ page }) => {
+  await adminLogin(page);
+  await page.goto("/admin/faq");
+  await expect(page.getByRole("link", { name: /Нужен ли опыт пения/ })).toBeVisible();
+  const seeded = await page.getByRole("listitem").count();
+  expect(seeded).toBeGreaterThanOrEqual(7); // texts moved from the dictionaries
+
+  await page.goto("/admin/faq/new");
+  await page.getByLabel("Вопрос (RU)").fill("E2E Можно ли прийти с другом?");
+  await page.getByLabel("Ответ (RU)").fill("Да, один гость может присутствовать на сессии.");
+  await page.getByLabel("Вопрос (EN)").fill("E2E Can I bring a friend?");
+  await page.getByRole("button", { name: "Добавить вопрос" }).click();
+  // EN question without an answer → refused, typed text stays.
+  await expect(page.locator("main").getByRole("alert")).toContainText("EN");
+  await expect(page.getByLabel("Вопрос (EN)")).toHaveValue("E2E Can I bring a friend?");
+  await page.getByLabel("Ответ (EN)").fill("Yes, one guest can join the session.");
+  await page.getByLabel("Порядок").fill("1");
+  await page.getByRole("button", { name: "Добавить вопрос" }).click();
+  await expect(page).toHaveURL(/\/admin\/faq\/\w+\?saved=1/);
+
+  await page.goto("/ru");
+  const ruFaq = page.locator("details", { hasText: "E2E Можно ли прийти с другом?" });
+  await expect(ruFaq).toBeVisible();
+  await ruFaq.locator("summary").click();
+  await expect(ruFaq.getByText("Да, один гость может присутствовать на сессии.")).toBeVisible();
+  expect((await page.locator('script[type="application/ld+json"]').allTextContents()).join("")).toContain("E2E Можно ли прийти с другом?");
+  await page.goto("/en");
+  await expect(page.locator("details", { hasText: "E2E Can I bring a friend?" })).toBeVisible();
+  await page.goto("/lv");
+  await expect(page.getByText(/E2E/)).toHaveCount(0); // no Latvian text → not shown on the LV site
+
+  await page.goto("/admin/faq");
+  await page.getByRole("link", { name: /E2E Можно ли прийти с другом/ }).click();
+  await expect(page.getByLabel("Вопрос (RU)").filter({ visible: true })).toHaveValue("E2E Можно ли прийти с другом?");
+  await page.getByLabel("Показывать на сайте").filter({ visible: true }).uncheck();
+  await page.getByRole("button", { name: "Сохранить" }).filter({ visible: true }).click();
+  await saved(page);
+  await page.goto("/ru");
+  await expect(page.getByText("E2E Можно ли прийти с другом?")).toHaveCount(0);
+
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/admin/faq");
+  await page.getByRole("link", { name: /E2E Можно ли прийти с другом/ }).click();
+  await page.getByRole("button", { name: "Удалить вопрос" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/admin\/faq$/);
+  await expect(page.getByRole("link", { name: /E2E/ })).toHaveCount(0);
+});
+
+test("reviews: no section without reviews, consent required, shown in the original language", async ({ page }) => {
+  await page.goto("/ru");
+  await expect(page.getByRole("heading", { name: ru.home.reviewsTitle })).toHaveCount(0);
+
+  await adminLogin(page);
+  await page.goto("/admin/testimonials/new");
+  await page.getByLabel("Автор", { exact: true }).fill("E2E Līga");
+  await page.getByLabel("Язык отзыва").selectOption("lv");
+  await page.getByLabel("Текст", { exact: true }).fill("Ļoti patīkama atmosfēra un rūpīga attieksme.");
+  await page.getByLabel("Показывать на сайте").check();
+  await page.getByRole("button", { name: "Добавить отзыв" }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("только с согласия автора");
+  await expect(page.getByLabel("Текст", { exact: true })).toHaveValue("Ļoti patīkama atmosfēra un rūpīga attieksme.");
+
+  await page.getByLabel("Автор согласен на публикацию").check();
+  await page.getByRole("button", { name: "Добавить отзыв" }).click();
+  await expect(page).toHaveURL(/\/admin\/testimonials\/\w+\?saved=1/);
+
+  for (const locale of ["ru", "en"]) {
+    await page.goto(`/${locale}`);
+    const quote = page.locator("blockquote", { hasText: "Ļoti patīkama atmosfēra" });
+    await expect(quote).toBeVisible();
+    await expect(quote).toHaveAttribute("lang", "lv"); // not translated, marked as Latvian
+    await expect(page.locator("figure", { has: quote }).getByText("E2E Līga")).toBeVisible();
+  }
+  await expectNoHorizontalOverflow(page);
+
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/admin/testimonials");
+  await page.getByRole("link", { name: /E2E Līga/ }).click();
+  await page.getByRole("button", { name: "Удалить отзыв" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/admin\/testimonials$/);
+  await page.goto("/ru");
+  await expect(page.getByRole("heading", { name: ru.home.reviewsTitle })).toHaveCount(0);
+});
+
 test("editor role can manage the portfolio but not prices or bookings", async ({ page }) => {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("e2e-editor@example.com");
@@ -310,7 +397,11 @@ test("editor role can manage the portfolio but not prices or bookings", async ({
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto("/admin/portfolio");
   await expect(page.getByRole("heading", { name: "Портфолио" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Админка" }).getByRole("link")).toHaveText(["Обзор", "Портфолио"]);
+  await expect(page.getByRole("navigation", { name: "Админка" }).getByRole("link")).toHaveText(["Обзор", "Портфолио", "Отзывы", "FAQ"]);
+  await page.goto("/admin/faq");
+  await expect(page.getByRole("heading", { name: "Частые вопросы" })).toBeVisible();
+  await page.goto("/admin/testimonials");
+  await expect(page.getByRole("heading", { name: "Отзывы", level: 1 })).toBeVisible();
   for (const path of ["/admin/services", "/admin/settings", "/admin/schedule", "/admin/bookings", "/admin/notifications"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\?error=forbidden/);
@@ -321,7 +412,7 @@ test("editor role can manage the portfolio but not prices or bookings", async ({
 test("admin content pages fit on a phone", async ({ page }) => {
   await adminLogin(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/admin", "/admin/services", "/admin/services/vocal-solo", "/admin/schedule", "/admin/settings", "/admin/portfolio", "/admin/portfolio/new", "/admin/bookings"]) {
+  for (const path of ["/admin", "/admin/services", "/admin/services/vocal-solo", "/admin/schedule", "/admin/settings", "/admin/portfolio", "/admin/portfolio/new", "/admin/bookings", "/admin/faq", "/admin/faq/new", "/admin/testimonials", "/admin/testimonials/new"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
     await expectNoHorizontalOverflow(page);

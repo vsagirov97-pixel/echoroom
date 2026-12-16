@@ -353,3 +353,31 @@ model PortfolioItem {
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 }
+
+model FaqItem {
+  id          String   @id @default(cuid())
+  /// {"ru","lv","en"}
+  question    Json
+  answer      Json
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Real client reviews only. Shown in the language the author wrote them in (never translated).
+model Testimonial {
+  id               String   @id @default(cuid())
+  authorName       String
+  text             String
+  /// Language the review is written in: ru | lv | en
+  language         String
+  /// Where it came from (e.g. "Google", "лично") — internal note
+  source           String?
+  /// The author agreed to publication. Required to publish.
+  consentConfirmed Boolean  @default(false)
+  isPublished      Boolean  @default(false)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

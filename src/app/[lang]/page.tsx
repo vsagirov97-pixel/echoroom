@@ -4,9 +4,8 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath, type Locale } from "@/i18n/config";
 import { categories, productionStages } from "@/content/services";
-import { getPortfolio, getServices } from "@/lib/server/content";
+import { getPortfolio, getServices, getTestimonials } from "@/lib/server/content";
 import type { Price, ServiceItem } from "@/content/types";
-import { testimonials } from "@/content/site";
 import { Badge, ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { Hero } from "@/components/sections/Hero";
@@ -31,7 +30,7 @@ function minPrice(services: ServiceItem[], categoryId: string): Price | undefine
 export default async function HomePage() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
-  const [services, portfolioTracks] = await Promise.all([getServices(), getPortfolio()]);
+  const [services, portfolioTracks, testimonials] = await Promise.all([getServices(), getPortfolio(), getTestimonials()]);
   const pricePreview = ["vocal-backing-track", "vocal-processing", "vocal-mix", "mastering"]
     .map((id) => services.find((s) => s.id === id && s.price.type !== "individual"))
     .filter((s) => !!s);
@@ -39,7 +38,7 @@ export default async function HomePage() {
   return (
     <>
       <LocalBusinessJsonLd locale={locale} />
-      <FaqJsonLd dict={dict} />
+      <FaqJsonLd locale={locale} />
       <Hero dict={dict} locale={locale} />
       <Marquee items={categories.map((c) => c.title[locale])} />
 
@@ -178,7 +177,8 @@ export default async function HomePage() {
             <div className="grid gap-8 md:grid-cols-3">
               {testimonials.map((t) => (
                 <figure key={t.id} className="border-t border-line pt-6">
-                  <blockquote className="font-display text-2xl">“{t.text}”</blockquote>
+                  {/* Shown in the language the author wrote it in */}
+                  <blockquote lang={t.language} className="font-display text-2xl">“{t.text}”</blockquote>
                   <figcaption className="mt-4 text-sm font-medium text-muted">{t.author}</figcaption>
                 </figure>
               ))}
@@ -188,7 +188,7 @@ export default async function HomePage() {
       )}
 
       <FinalCta dict={dict} locale={locale} />
-      <Faq dict={dict} index={6} />
+      <Faq dict={dict} locale={locale} index={6} />
       <ContactsBlock dict={dict} locale={locale} index={7} />
     </>
   );

@@ -7,6 +7,7 @@
 import { db } from "../scripts/db";
 import { defaultSchedule } from "../src/content/schedule";
 import { seedServices } from "../src/content/services";
+import { seedFaq } from "../src/content/faq-seed";
 
 async function main() {
   await db.scheduleSettings.upsert({
@@ -55,6 +56,15 @@ async function main() {
   // Site settings: name only. Contacts stay empty until the owner fills them in.
   await db.siteSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1, siteName: process.env.NEXT_PUBLIC_SITE_NAME ?? "EchoRoom" } });
 
+  // FAQ: only when the table is empty (the owner may have edited or removed items).
+  let faq = 0;
+  if ((await db.faqItem.count()) === 0) {
+    await db.faqItem.createMany({ data: seedFaq.map((f, i) => ({ question: f.question, answer: f.answer, sortOrder: i * 10 })) });
+    faq = seedFaq.length;
+  }
+  // Testimonials: never seeded — only real reviews with the author's consent.
+
+  console.log(`FAQ items created: ${faq}.`);
   console.log(`Seed done: schedule defaults (not confirmed by owner), ${created} new services (prices marked preliminary), site settings.`);
 }
 

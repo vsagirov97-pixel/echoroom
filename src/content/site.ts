@@ -33,9 +33,6 @@ export const siteSettings: SiteSettings = {
   openingHours: null,
 };
 
-/** Only real reviews with the author's consent are ever published. None yet. */
-export const testimonials: { id: string; author: string; text: string }[] = [];
-
 /** Equipment list — filled in by the owner. */
 export const equipment: { group: string; items: string[] }[] = [];
 

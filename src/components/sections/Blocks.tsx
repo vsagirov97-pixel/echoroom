@@ -3,7 +3,7 @@ import { ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/compo
 import { ContactLinks } from "@/components/site/ContactLinks";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { getSettings, hasAnyContact } from "@/lib/server/content";
+import { getFaq, getSettings, hasAnyContact } from "@/lib/server/content";
 
 export function Steps({ dict, index }: { dict: Dictionary; index?: number }) {
   return (
@@ -24,7 +24,9 @@ export function Steps({ dict, index }: { dict: Dictionary; index?: number }) {
   );
 }
 
-export function Faq({ dict, title, index }: { dict: Dictionary; title?: string; index?: number }) {
+export async function Faq({ dict, locale, title, index }: { dict: Dictionary; locale: Locale; title?: string; index?: number }) {
+  const items = await getFaq(locale);
+  if (!items.length) return null;
   return (
     <Section>
       <Container className="grid gap-10 lg:grid-cols-12">
@@ -33,8 +35,8 @@ export function Faq({ dict, title, index }: { dict: Dictionary; title?: string; 
           <h2 className="text-[2.75rem] md:text-6xl">{title ?? dict.home.faqTitle}</h2>
         </div>
         <div className="border-t border-line lg:col-span-8">
-          {dict.faq.map((item) => (
-            <details key={item.q} className="group border-b border-line">
+          {items.map((item) => (
+            <details key={item.id} className="group border-b border-line">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left text-lg font-medium md:text-xl [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <Plus className="size-5 shrink-0 text-accent-ink transition-transform group-open:rotate-45" aria-hidden />
@@ -48,11 +50,13 @@ export function Faq({ dict, title, index }: { dict: Dictionary; title?: string; 
   );
 }
 
-export function FaqJsonLd({ dict }: { dict: Dictionary }) {
+export async function FaqJsonLd({ locale }: { locale: Locale }) {
+  const items = await getFaq(locale);
+  if (!items.length) return null;
   const data = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: dict.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }

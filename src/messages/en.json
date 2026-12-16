@@ -142,36 +142,6 @@
     "finalEyebrow": "Booking",
     "finalSecondary": "Ask a question"
   },
-  "faq": [
-    {
-      "q": "Do I need singing experience to record?",
-      "a": "No. We work with beginners too: we'll help you prepare, get comfortable at the mic, and never rush you."
-    },
-    {
-      "q": "Can I come without a backing track?",
-      "a": "Yes. We'll help you choose a song and find a suitable backing track, or create an arrangement or original music if needed."
-    },
-    {
-      "q": "Can I send vocals I've already recorded for mixing?",
-      "a": "Yes. Processing, mixing and mastering don't need a calendar slot — place an order on the booking page and send a link to your files."
-    },
-    {
-      "q": "How much does recording cost?",
-      "a": "Starting prices are listed on the Pricing page. The final price depends on the scope and is agreed before we start."
-    },
-    {
-      "q": "Is my booking confirmed immediately?",
-      "a": "No, we confirm every request personally. Once confirmed, you'll receive an email with the date, time and details."
-    },
-    {
-      "q": "Can I publish my cover recording?",
-      "a": "Recording a cover for yourself or as a gift is fine. Publishing or commercial use requires permission from the rights holders, which is arranged separately."
-    },
-    {
-      "q": "What should I bring to the session?",
-      "a": "Your backing track (if you have one), the lyrics and some water. Get a good night's sleep and try not to strain your voice beforehand."
-    }
-  ],
   "services": {
     "title": "Services",
     "subtitle": "Recording, production and songwriting — from a single vocal part to the full cycle.",

@@ -8,28 +8,37 @@ const LANGS = [
   ["en", "EN"],
 ] as const;
 
+/** Hint text is linked as the field's description (aria-describedby), not part of its name. */
+const hintId = (name?: string, label?: string) => `hint-${name ?? label}`.replace(/[^\w-]/g, "_");
+
 export function Field({
   label,
   hint,
   className,
   ...input
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
+  const hid = hint ? hintId(input.name, label) : undefined;
   return (
-    <label className={clsx("flex flex-col gap-1.5 text-sm font-medium", className)}>
-      {label}
-      <input {...input} className={inputCls} />
-      {hint && <span className="text-xs font-normal text-subtle">{hint}</span>}
-    </label>
+    <div className={clsx("flex flex-col gap-1.5", className)}>
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        {label}
+        <input {...input} aria-describedby={hid} className={inputCls} />
+      </label>
+      {hint && <span id={hid} className="text-xs text-subtle">{hint}</span>}
+    </div>
   );
 }
 
 export function TextArea({ label, hint, className, ...input }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: string }) {
+  const hid = hint ? hintId(input.name, label) : undefined;
   return (
-    <label className={clsx("flex flex-col gap-1.5 text-sm font-medium", className)}>
-      {label}
-      <textarea {...input} className={inputCls} />
-      {hint && <span className="text-xs font-normal text-subtle">{hint}</span>}
-    </label>
+    <div className={clsx("flex flex-col gap-1.5", className)}>
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        {label}
+        <textarea {...input} aria-describedby={hid} className={inputCls} />
+      </label>
+      {hint && <span id={hid} className="text-xs text-subtle">{hint}</span>}
+    </div>
   );
 }
 
@@ -49,14 +58,18 @@ export function Select({ label, options, className, ...input }: React.SelectHTML
 }
 
 export function Check({ label, hint, ...input }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
+  const base = hintId(`${input.name}-${input.value ?? ""}`, label);
+  const hid = hint ? base : undefined;
   return (
-    <label className="flex items-start gap-2.5 text-sm">
-      <input type="checkbox" {...input} className="mt-0.5 size-4 accent-accent" />
-      <span>
-        <span className="font-medium">{label}</span>
-        {hint && <span className="block text-xs text-subtle">{hint}</span>}
-      </span>
-    </label>
+    <div className="flex items-start gap-2.5 text-sm">
+      <input type="checkbox" {...input} id={`cb-${base}`} aria-describedby={hid} className="mt-0.5 size-4 accent-accent" />
+      <div>
+        <label htmlFor={`cb-${base}`} className="font-medium">
+          {label}
+        </label>
+        {hint && <span id={hid} className="block text-xs text-subtle">{hint}</span>}
+      </div>
+    </div>
   );
 }
 
