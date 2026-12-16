@@ -1,6 +1,8 @@
 import { test, expect, settle, expectNoHorizontalOverflow } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { localizedPath } from "@/i18n/config";
+import { createBookingViaApi } from "./api";
+import { waitForMail } from "./mailbox";
 import ru from "@/messages/ru.json";
 
 const t = ru.booking;
@@ -13,6 +15,13 @@ const field = (page: Page, label: string) =>
 const choose = (page: Page, group: string, option: string) =>
   page.getByRole("group", { name: group }).getByText(option, { exact: true }).click();
 
+/** The server rejects forms filled in under 3 s as bots; Playwright is faster than any human, so wait like one. */
+async function submitLikeAHuman(page: Page, openedAt: number) {
+  const wait = 3500 - (Date.now() - openedAt);
+  if (wait > 0) await page.waitForTimeout(wait);
+  await page.getByRole("button", { name: t.submit }).click();
+}
+
 async function fillContacts(page: Page) {
   await expect(page.getByRole("heading", { name: t.contactsTitle })).toBeVisible();
   await field(page, t.fields.name).fill("Тест Тестов");
@@ -23,6 +32,7 @@ async function fillContacts(page: Page) {
 
 test("vocal session: service → task → date/time → contacts → review", async ({ page }, info) => {
   await page.goto(localizedPath("ru", "booking"));
+  const openedAt = Date.now();
   await settle(page);
 
   // Step 1: nothing chosen → validation error, then pick a calendar service.
@@ -51,10 +61,13 @@ test("vocal session: service → task → date/time → contacts → review", as
   await expect(page.getByRole("button", { name: `2 ${t.hours}` })).toHaveAttribute("aria-pressed", "true");
   const days = page.getByRole("listbox", { name: t.chooseDate }).getByRole("option");
   expect(await days.count()).toBeGreaterThan(5);
+  // Each viewport books on its own day so parallel runs don't compete for one slot.
+  const offset = { desktop: 0, tablet: 2, mobile: 4 }[info.project.name] ?? 0;
   let picked = "";
-  for (let i = 0; i < 6 && !picked; i++) {
+  for (let i = offset; i < offset + 6 && !picked; i++) {
     await days.nth(i).click();
     await expect(days.nth(i)).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("group", { name: t.chooseTime }).getByText(t.loadingSlots)).toHaveCount(0);
     const slot = page.getByRole("group", { name: t.chooseTime }).getByRole("button").first();
     if (await slot.isVisible()) {
       picked = (await slot.textContent())!;
@@ -92,15 +105,23 @@ test("vocal session: service → task → date/time → contacts → review", as
   await expect(field(page, t.fields.phone)).toHaveValue("+371 20000000");
   await next(page);
 
-  // Sending is NOT implemented yet (no backend): the button must be honestly disabled.
-  await expect(page.getByRole("button", { name: t.submit })).toBeDisabled();
-  await expect(page.getByRole("status")).toContainText(t.pendingBackend);
+  // Real submit: the request is stored and the visitor gets a number, not a confirmation.
+  await submitLikeAHuman(page, openedAt);
+  await expect(page.getByRole("heading", { name: t.successTitle })).toBeVisible();
+  await expect(page.getByTestId("booking-ref")).toHaveText(/^ER-\d{4}-\d{4}$/);
+  const ref = (await page.getByTestId("booking-ref").textContent())!;
+  // Client copy and owner notification are actually delivered (local SMTP sink).
+  const mail = await waitForMail((m) => m.to.includes("test@example.com") && m.subject === `Заявка ${ref} получена`);
+  expect(mail.text).toContain("Это ещё не подтверждение");
+  expect(mail.text).toContain(picked);
+  await waitForMail((m) => m.to.includes("owner@example.com") && m.subject.includes(ref));
 
   await page.screenshot({ path: `test-results/screenshots/${info.project.name}/ru-booking-vocal-review.png`, fullPage: true });
 });
 
 test("full song production: project brief with stages, no calendar step", async ({ page }, info) => {
   await page.goto(localizedPath("ru", "booking", { query: { service: "full-production" } }));
+  const openedAt = Date.now();
   await settle(page);
   // Deep link skips the service step and has 4 steps (no time step).
   await expect(page.getByRole("heading", { name: new RegExp(t.taskTitle) })).toBeVisible();
@@ -122,7 +143,9 @@ test("full song production: project brief with stages, no calendar step", async 
   await next(page);
   await expect(page.getByRole("heading", { name: t.reviewTitle })).toBeVisible();
   await expect(page.locator("dl")).toContainText("Песня на свадьбу друзей");
-  await expect(page.getByRole("button", { name: t.submit })).toBeDisabled();
+  await submitLikeAHuman(page, openedAt);
+  await expect(page.getByRole("heading", { name: t.successTitle })).toBeVisible();
+  await expect(page.getByTestId("booking-ref")).toHaveText(/^ER-\d{4}-\d{4}$/);
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: `test-results/screenshots/${info.project.name}/ru-booking-full-production-review.png`, fullPage: true });
 });
@@ -148,4 +171,52 @@ test("booking works in Latvian and English too", async ({ page }) => {
     await expect(page.getByRole("radio").first()).toBeVisible();
     if (locale === "en") await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(heading);
   }
+});
+
+test("slot taken while the visitor was filling the form → clear message, back to time step", async ({ page, request, problems }, info) => {
+  test.skip(info.project.name !== "desktop", "race scenario checked once");
+  problems.allow(/409/); // the conflict response is the expected outcome here
+  await page.goto(localizedPath("ru", "booking", { query: { service: "vocal-solo" } }));
+  const openedAt = Date.now();
+  await settle(page);
+  await field(page, t.fields.task).fill("Гонка за слот");
+  await choose(page, t.fields.hasBackingTrack, t.yes);
+  await choose(page, t.fields.needsProcessing, t.no);
+  await next(page);
+
+  const days = page.getByRole("listbox", { name: t.chooseDate }).getByRole("option");
+  await days.nth(15).click();
+  await expect(page.getByRole("group", { name: t.chooseTime }).getByText(t.loadingSlots)).toHaveCount(0);
+  const slotBtn = page.getByRole("group", { name: t.chooseTime }).getByRole("button").first();
+  const label = (await slotBtn.textContent())!;
+  await slotBtn.click();
+  await next(page);
+  await fillContacts(page);
+  await next(page);
+
+  // Someone else books exactly this time via the API (same day list as the UI shows).
+  const avail = await (await request.get("/api/availability?duration=60")).json();
+  const dayISO: string = avail.days[15];
+  const slots = (await (await request.get(`/api/availability?duration=60&date=${dayISO}`)).json()).slots as string[];
+  const other = await createBookingViaApi(request, { serviceId: "vocal-solo", slot: slots[0] });
+  expect(other.status).toBe(201);
+
+  await submitLikeAHuman(page, openedAt);
+  await expect(page.locator("main").getByRole("alert").filter({ hasText: t.errorSlotTaken })).toBeVisible();
+  await expect(page.getByText(t.timezone)).toBeVisible();
+  // The taken time is no longer offered.
+  await expect(page.getByRole("group", { name: t.chooseTime }).getByRole("button", { name: label, exact: true })).toHaveCount(0);
+});
+
+test("a bot-fast submit is refused with a visible message, nothing is stored", async ({ page, problems }, info) => {
+  test.skip(info.project.name !== "desktop", "anti-spam checked once");
+  problems.allow(/400/);
+  await page.goto(localizedPath("ru", "booking", { query: { service: "full-production" } }));
+  await field(page, t.fields.task).fill("Слишком быстро");
+  await next(page);
+  await fillContacts(page);
+  await next(page);
+  await page.getByRole("button", { name: t.submit }).click(); // well under 3 seconds
+  await expect(page.locator("main").getByRole("alert")).toHaveText(t.errorGeneric);
+  await expect(page.getByRole("heading", { name: t.successTitle })).toHaveCount(0);
 });

@@ -14,3 +14,10 @@ for (const route of ["home", "services", "pricing", "booking", "contact", "portf
     expect(report, report.join("\n")).toEqual([]);
   });
 }
+
+test("a11y: admin login", async ({ page }, info) => {
+  test.skip(info.project.name === "tablet", "desktop + mobile are enough for axe");
+  await page.goto("/admin/login");
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+});

@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/config";
 import { categories, genres, productionStages, services } from "@/content/services";
-import { defaultSchedule } from "@/content/schedule";
 import { Container, PageHeader, Section } from "@/components/ui";
 import { BookingWizard, type WizardService } from "@/components/booking/BookingWizard";
 import { pageMetadata } from "@/lib/seo";
@@ -38,7 +37,6 @@ export default async function BookingPage() {
               services={wizardServices}
               stages={productionStages.map((s) => s.title[locale])}
               genres={genres}
-              schedule={defaultSchedule}
               privacyHref={localizedPath(locale, "privacy")}
             />
           </Suspense>

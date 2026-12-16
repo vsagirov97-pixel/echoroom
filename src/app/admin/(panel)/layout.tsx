@@ -1,0 +1,52 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { requireUser } from "@/lib/server/auth";
+import { logoutAction } from "../actions";
+import { Logo } from "@/components/site/Logo";
+
+const nav = [
+  { href: "/admin", label: "Обзор" },
+  { href: "/admin/bookings", label: "Заявки" },
+  { href: "/admin/notifications", label: "Уведомления" },
+];
+
+async function UserBox() {
+  const user = await requireUser();
+  return (
+    <div className="flex items-center gap-3 text-sm">
+      <span className="hidden text-muted sm:inline">{user.name}</span>
+      <form action={logoutAction}>
+        <button className="rounded-full border border-line px-4 py-1.5 font-medium hover:border-fg">Выйти</button>
+      </form>
+    </div>
+  );
+}
+
+export default function PanelLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-dvh">
+      <header className="border-b border-line bg-elevated">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3 md:h-16 md:flex-nowrap md:py-0">
+          <div className="contents md:flex md:items-center md:gap-8">
+            <Link href="/admin" aria-label="Обзор" className="order-1 md:order-none">
+              <Logo name="EchoRoom" className="font-display text-2xl leading-none" />
+            </Link>
+            <nav aria-label="Админка" className="order-3 -mx-2 flex w-full gap-1 overflow-x-auto md:order-none md:mx-0 md:w-auto">
+              {nav.map((n) => (
+                <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 text-sm font-medium text-muted hover:bg-fg/5 hover:text-fg">
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <div className="order-2">
+            <Suspense fallback={<span className="h-8 w-20" />}>
+              <UserBox />
+            </Suspense>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-5 py-10">{children}</main>
+    </div>
+  );
+}

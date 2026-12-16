@@ -309,9 +309,17 @@
       "whatsapp": "WhatsApp"
     },
     "required": "Obligāts lauks",
-    "pendingBackend": "Pieteikumu nosūtīšana tiek pievienota servera daļas izstrādes posmā. Pašlaik veidlapa darbojas priekšskatījuma režīmā un neko nenosūta.",
-    "successTitle": "Pieteikums saņemts",
-    "successText": "Paldies! Mēs izskatīsim pieteikumu un sazināsimies ar jums. Rezervācija ir spēkā pēc mūsu apstiprinājuma."
+    "successTitle": "Pieteikums nosūtīts",
+    "successText": "Jūsu pieteikuma numurs: {ref}. Tas vēl nav apstiprinājums — mēs pārbaudīsim grafiku un sazināsimies ar jums personīgi. Pieteikuma kopija tiks nosūtīta uz jūsu e-pastu.",
+    "loadingSlots": "Ielādējam brīvos laikus…",
+    "loadError": "Neizdevās ielādēt grafiku. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "retry": "Mēģināt vēlreiz",
+    "submitting": "Sūtām…",
+    "errorSlotTaken": "Šo laiku tikko aizņēma. Lūdzu, izvēlieties citu.",
+    "errorRateLimited": "Pārāk daudz pieteikumu īsā laikā. Mēģiniet vēlāk vai sazinieties ar mums tieši.",
+    "errorGeneric": "Neizdevās nosūtīt pieteikumu. Mēģiniet vēlreiz.",
+    "newRequest": "Nosūtīt vēl vienu pieteikumu",
+    "toHome": "Uz sākumlapu"
   },
   "footer": {
     "tagline": "No idejas līdz gatavai dziesmai. Vokāla ieraksts, mūzikas producēšana un dziesmu radīšana Rīgā.",

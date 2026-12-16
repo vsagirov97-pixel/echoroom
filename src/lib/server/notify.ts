@@ -1,0 +1,99 @@
+import "server-only";
+import nodemailer, { type Transporter } from "nodemailer";
+import type { Prisma } from "@/generated/prisma/client";
+import { db } from "./db";
+
+/**
+ * Outbox pattern: messages are written in the SAME transaction as the booking, then
+ * delivered separately with retries. A mail outage can never lose a request or break the form.
+ *
+ * Channels are optional and configured by environment variables (server-side only):
+ *   Email:    SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, MAIL_FROM, OWNER_NOTIFY_EMAIL
+ *   Telegram: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+ * When a channel isn't configured, its messages are marked SKIPPED and shown in the admin panel.
+ */
+
+type Tx = Prisma.TransactionClient;
+type NewMessage = { channel: "EMAIL" | "TELEGRAM"; kind: string; bookingId?: string; recipient: string; subject?: string; body: string };
+
+export const channels = {
+  email: () => Boolean(process.env.SMTP_HOST && process.env.MAIL_FROM),
+  telegram: () => Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
+};
+
+export const ownerEmail = () => process.env.OWNER_NOTIFY_EMAIL || null;
+
+export async function enqueue(tx: Tx, messages: NewMessage[]) {
+  if (messages.length) await tx.outboxMessage.createMany({ data: messages });
+}
+
+const MAX_ATTEMPTS = 6;
+const backoffMinutes = (attempt: number) => Math.min(60, 2 ** attempt); // 2, 4, 8, 16, 32, 60
+
+let transport: Transporter | null = null;
+function mailer() {
+  transport ??= nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT ?? 587),
+    secure: Number(process.env.SMTP_PORT) === 465,
+    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD } : undefined,
+  });
+  return transport;
+}
+
+async function deliver(m: { channel: string; recipient: string; subject: string | null; body: string }) {
+  if (m.channel === "EMAIL") {
+    await mailer().sendMail({ from: process.env.MAIL_FROM, to: m.recipient, subject: m.subject ?? "", text: m.body });
+    return;
+  }
+  const res = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: m.recipient, text: m.body, disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Telegram ${res.status}: ${(await res.text()).slice(0, 200)}`);
+}
+
+/**
+ * Deliver due messages. Safe to run concurrently: each message is claimed with
+ * FOR UPDATE SKIP LOCKED, so two workers never send the same message twice.
+ */
+export async function processOutbox(limit = 20) {
+  const result = { sent: 0, failed: 0, skipped: 0 };
+  for (let i = 0; i < limit; i++) {
+    const done = await db.$transaction(async (tx) => {
+      const [m] = await tx.$queryRaw<{ id: string; channel: string; recipient: string; subject: string | null; body: string; attempts: number }[]>`
+        SELECT "id", "channel", "recipient", "subject", "body", "attempts" FROM "OutboxMessage"
+        WHERE "status" = 'PENDING' AND "nextAttemptAt" <= now()
+        ORDER BY "createdAt" LIMIT 1 FOR UPDATE SKIP LOCKED`;
+      if (!m) return false;
+      const configured = m.channel === "EMAIL" ? channels.email() : channels.telegram();
+      if (!configured) {
+        await tx.outboxMessage.update({ where: { id: m.id }, data: { status: "SKIPPED", lastError: "channel not configured" } });
+        result.skipped++;
+        return true;
+      }
+      try {
+        await deliver(m);
+        await tx.outboxMessage.update({ where: { id: m.id }, data: { status: "SENT", sentAt: new Date(), attempts: m.attempts + 1, lastError: null } });
+        result.sent++;
+      } catch (e) {
+        const attempts = m.attempts + 1;
+        await tx.outboxMessage.update({
+          where: { id: m.id },
+          data: {
+            attempts,
+            lastError: String(e instanceof Error ? e.message : e).slice(0, 500),
+            status: attempts >= MAX_ATTEMPTS ? "FAILED" : "PENDING",
+            nextAttemptAt: new Date(Date.now() + backoffMinutes(attempts) * 60_000),
+          },
+        });
+        result.failed++;
+      }
+      return true;
+    }, { timeout: 30_000 }); // delivery happens while the row is locked; SMTP/Telegram time out first
+    if (!done) break;
+  }
+  return result;
+}

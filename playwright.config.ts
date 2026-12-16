@@ -10,6 +10,8 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Removes earlier test bookings (emails @example.com) so every run starts clean.
+  globalSetup: "./tests/e2e/global-setup.ts",
   outputDir: "test-results/e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -37,5 +39,15 @@ export default defineConfig({
         url: `${baseURL}/ru`,
         reuseExistingServer: !process.env.CI,
         timeout: 60_000,
+        // Tests send many requests from one IP; production keeps the default limit.
+        env: {
+          BOOKING_RATE_LIMIT_PER_HOUR: "1000",
+          // Mail goes to the local SMTP sink from global-setup — nothing leaves the machine.
+          SMTP_HOST: "127.0.0.1",
+          SMTP_PORT: "2525",
+          MAIL_FROM: "EchoRoom <studio@example.com>",
+          OWNER_NOTIFY_EMAIL: "owner@example.com",
+          SITE_URL: baseURL,
+        },
       },
 });

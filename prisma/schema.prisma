@@ -1,0 +1,241 @@
+// EchoRoom database schema (PostgreSQL 16, Prisma 7).
+// All timestamps are stored in UTC; the studio time zone lives in ScheduleSettings.
+// The service catalogue is still defined in src/content/services.ts — bookings reference
+// it by `serviceId` and keep a snapshot of the title so history survives catalogue edits.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ——— Admin access ———
+
+enum Role {
+  OWNER
+  ADMIN
+  EDITOR
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  role         Role          @default(ADMIN)
+  isActive     Boolean       @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  sessions     AuthSession[]
+  statusChanges BookingStatusChange[]
+  auditLogs    AuditLog[]
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  /// SHA-256 of the cookie token — the raw token is never stored.
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ipHash    String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([ipHash, createdAt])
+}
+
+// ——— Booking requests ———
+
+enum BookingType {
+  SESSION // studio time in the calendar
+  ORDER   // work on the client's files (mixing, mastering…)
+  PROJECT // composition, lyrics, full production…
+}
+
+enum BookingStatus {
+  NEW
+  IN_REVIEW
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum ContactMethod {
+  PHONE
+  EMAIL
+  TELEGRAM
+  WHATSAPP
+}
+
+model Booking {
+  id               String        @id @default(cuid())
+  /// Human-friendly number shown to the client, e.g. ER-2026-0001.
+  publicRef        String        @unique
+  type             BookingType
+  serviceId        String
+  serviceTitle     String
+  /// Answers of the dynamic form, validated by the Zod schema for the service's booking mode.
+  answers          Json
+  startsAt         DateTime?
+  endsAt           DateTime?
+  /// Buffer frozen at creation time, used by the no-overlap constraint.
+  bufferMinutes    Int           @default(0)
+  status           BookingStatus @default(NEW)
+  /// Until when an unconfirmed request holds its slot.
+  holdExpiresAt    DateTime?
+  /// Whether this booking currently occupies its time range. The database exclusion
+  /// constraint only applies to rows where this is true. It is cleared when a hold
+  /// expires or the booking is rejected/cancelled, and set again when confirmed.
+  holdsSlot        Boolean       @default(false)
+  /// Generated in SQL: tsrange(startsAt, endsAt + bufferMinutes). Read-only; see the init migration.
+  /// `prisma migrate diff` reports a harmless "ALTER COLUMN slot DROP DEFAULT" — delete that line from new migrations.
+  slot             Unsupported("tsrange")?
+  name             String
+  email            String
+  phone            String?
+  preferredContact ContactMethod
+  comment          String?
+  locale           String
+  consentAt        DateTime
+  consentVersion   String
+  ipHash           String?
+  internalNotes    String?
+  gcalEventId      String?
+  anonymizedAt     DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  statusChanges    BookingStatusChange[]
+
+  @@index([status, startsAt])
+  @@index([createdAt])
+  @@index([email])
+}
+
+model BookingStatusChange {
+  id             String         @id @default(cuid())
+  bookingId      String
+  booking        Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  from           BookingStatus?
+  to             BookingStatus
+  byUserId       String?
+  byUser         User?          @relation(fields: [byUserId], references: [id], onDelete: SetNull)
+  note           String?
+  notifiedClient Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+
+  @@index([bookingId])
+}
+
+// ——— Schedule ———
+
+model ScheduleSettings {
+  id               Int      @id @default(1)
+  timezone         String   @default("Europe/Riga")
+  /// {"mon":[{"start":"10:00","end":"20:00"}], …}
+  weeklyHours      Json
+  slotStepMinutes  Int
+  bufferMinutes    Int
+  minNoticeHours   Int
+  maxAdvanceDays   Int
+  allowedDurations Int[]
+  pendingHoldHours Int      @default(24)
+  /// True once the owner has saved real opening hours in the admin panel.
+  confirmedByOwner Boolean  @default(false)
+  updatedAt        DateTime @updatedAt
+}
+
+enum BlockSource {
+  MANUAL
+  GOOGLE
+}
+
+model BlockedPeriod {
+  id         String      @id @default(cuid())
+  startsAt   DateTime
+  endsAt     DateTime
+  /// Internal only — never shown to visitors.
+  reason     String?
+  source     BlockSource @default(MANUAL)
+  externalId String?
+  createdAt  DateTime    @default(now())
+
+  @@index([startsAt, endsAt])
+}
+
+// ——— Notifications ———
+
+enum OutboxChannel {
+  EMAIL
+  TELEGRAM
+}
+
+enum OutboxStatus {
+  PENDING
+  SENT
+  FAILED
+  /// Channel not configured — kept so the owner can see what would have been sent.
+  SKIPPED
+}
+
+model OutboxMessage {
+  id            String        @id @default(cuid())
+  channel       OutboxChannel
+  /// What the message is about, e.g. booking.created.owner
+  kind          String
+  bookingId     String?
+  recipient     String
+  subject       String?
+  body          String
+  status        OutboxStatus  @default(PENDING)
+  attempts      Int           @default(0)
+  nextAttemptAt DateTime      @default(now())
+  lastError     String?
+  sentAt        DateTime?
+  createdAt     DateTime      @default(now())
+
+  @@index([status, nextAttemptAt])
+  @@index([bookingId])
+}
+
+// ——— Service tables ———
+
+model RateLimitBucket {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  diff      Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}
+
+/// Yearly counter for booking numbers (ER-2026-0001).
+model BookingCounter {
+  year  Int @id
+  value Int
+}

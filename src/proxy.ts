@@ -26,6 +26,18 @@ function detectLocale(request: NextRequest): Locale {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Admin: not localized. Without a session cookie go straight to the login page
+  // (the real session check happens on the server in every admin page and action).
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const res =
+      pathname !== "/admin/login" && !request.cookies.has("er_admin")
+        ? NextResponse.redirect(new URL("/admin/login", request.url))
+        : NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  }
+
   const parts = pathname.split("/").filter(Boolean);
   const first = parts[0];
 
@@ -70,6 +82,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, API, admin, files with an extension, and SEO files.
-  matcher: ["/((?!_next|api|admin|.*\\..*|sitemap.xml|robots.txt).*)"],
+  // Skip Next internals, API, files with an extension, and SEO files. /admin is handled above.
+  matcher: ["/((?!_next|api|.*\\..*|sitemap.xml|robots.txt).*)"],
 };

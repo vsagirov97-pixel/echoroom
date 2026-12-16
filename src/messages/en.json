@@ -309,9 +309,17 @@
       "whatsapp": "WhatsApp"
     },
     "required": "Required field",
-    "pendingBackend": "Request submission is connected during the backend stage. The form currently works in preview mode and does not send anything.",
-    "successTitle": "Request received",
-    "successText": "Thank you! We'll review your request and get in touch. A booking is valid only after we confirm it."
+    "successTitle": "Request sent",
+    "successText": "Your request number is {ref}. This is not a confirmation yet — we'll check the schedule and get back to you personally. A copy of the request is on its way to your email.",
+    "loadingSlots": "Loading free times…",
+    "loadError": "Couldn't load the schedule. Check your connection and try again.",
+    "retry": "Try again",
+    "submitting": "Sending…",
+    "errorSlotTaken": "This time was just taken. Please choose another one.",
+    "errorRateLimited": "Too many requests in a short time. Please try later or contact us directly.",
+    "errorGeneric": "Couldn't send the request. Please try again.",
+    "newRequest": "Send another request",
+    "toHome": "Home page"
   },
   "footer": {
     "tagline": "From idea to finished song. Vocal recording, music production and songwriting in Riga.",

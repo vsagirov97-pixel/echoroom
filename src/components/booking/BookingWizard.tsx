@@ -1,15 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, ArrowRight, Check, Info } from "lucide-react";
-import { Button } from "@/components/ui";
+import { ArrowLeft, ArrowRight, Check, CircleCheck, Info, Loader2 } from "lucide-react";
+import { Button, ButtonLink } from "@/components/ui";
 import type { BookingMode } from "@/content/types";
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { Locale } from "@/i18n/config";
-import { bookableDays, getAvailableSlots, type ScheduleSettings } from "@/domain/availability";
+import { localizedPath, type Locale } from "@/i18n/config";
 import { calendarAnswers, contactSchema, invalidFields, orderAnswers, projectAnswers } from "@/domain/booking-schema";
 import { track } from "@/lib/analytics";
 
@@ -21,7 +20,6 @@ type Props = {
   services: WizardService[];
   stages: string[];
   genres: string[];
-  schedule: ScheduleSettings;
   privacyHref: string;
 };
 
@@ -30,14 +28,20 @@ type Answers = Record<string, string | number[] | undefined>;
 
 const tz = "Europe/Riga";
 
-export function BookingWizard({ locale, t, services, stages, genres, schedule, privacyHref }: Props) {
+type Availability = { timezone: string; allowedDurations: number[]; days: string[]; slots: string[]; forDate: string | null; forDuration: number };
+type SubmitState = { kind: "idle" } | { kind: "sending" } | { kind: "done"; ref: string } | { kind: "error"; message: string };
+
+export function BookingWizard({ locale, t, services, stages, genres, privacyHref }: Props) {
   const params = useSearchParams();
   const initial = services.find((s) => s.id === params.get("service"))?.id ?? "";
   const [serviceId, setServiceId] = useState(initial);
   const [stepIndex, setStepIndex] = useState(initial ? 1 : 0);
   const [answers, setAnswers] = useState<Answers>({ trackCount: "1" });
   const [contact, setContact] = useState({ name: "", phone: "", email: "", preferredContact: "phone", comment: "", consent: false });
-  const [duration, setDuration] = useState(schedule.allowedDurations[0]);
+  const [duration, setDuration] = useState(60);
+  const [website, setWebsite] = useState(""); // honeypot
+  const [startedAt] = useState(() => Date.now());
+  const [submit, setSubmit] = useState<SubmitState>({ kind: "idle" });
   const [date, setDate] = useState<string | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
   const [errors, setErrors] = useState<Set<string>>(new Set());
@@ -50,20 +54,36 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
   const stepLabels = mode === "calendar" ? t.steps : t.stepsNoCalendar;
   const step = steps[Math.min(stepIndex, steps.length - 1)];
 
-  // Computed once per render with a stable "now"; real busy intervals come from the server in stage 4.
-  const [now] = useState(() => new Date());
-  // Only days that still have at least one free slot for the chosen length (min. notice may empty "today").
-  const days = useMemo(
-    () =>
-      bookableDays(schedule, now)
-        .filter((d) => getAvailableSlots({ dateISO: d, durationMinutes: duration, settings: schedule, busy: [], now }).length > 0)
-        .slice(0, 30),
-    [schedule, now, duration],
+  // Free days/times come from the server, which knows about other bookings and blocked time.
+  const [avail, setAvail] = useState<Availability | null>(null);
+  const [availState, setAvailState] = useState<"idle" | "loading" | "error">("idle");
+  const loadAvailability = useCallback(
+    async (d: string | null, minutes: number) => {
+      setAvailState("loading");
+      try {
+        const q = new URLSearchParams({ duration: String(minutes), ...(d ? { date: d } : {}) });
+        const res = await fetch(`/api/availability?${q}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(String(res.status));
+        // Remember what this answer is for: a slower earlier response must never show another day's times.
+        setAvail({ ...(await res.json()), forDate: d, forDuration: minutes });
+        setAvailState("idle");
+      } catch {
+        setAvailState("error");
+      }
+    },
+    [],
   );
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on entering the time step / changing date or length
+    if (step === "time") void loadAvailability(date, duration);
+  }, [step, date, duration, loadAvailability]);
+  const days = avail?.days ?? [];
+  const slotsReady = !!avail && avail.forDate === date && avail.forDuration === duration;
   const slots = useMemo(
-    () => (date ? getAvailableSlots({ dateISO: date, durationMinutes: duration, settings: schedule, busy: [], now }) : []),
-    [date, duration, schedule, now],
+    () => (date && slotsReady ? avail!.slots.map((iso) => ({ start: new Date(iso) })) : []),
+    [avail, date, slotsReady],
   );
+  const durations = avail?.allowedDurations ?? [60, 120, 180];
 
   const set = (k: string, v: string | number[] | undefined) => {
     if (!started.current) {
@@ -94,6 +114,42 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
     requestAnimationFrame(() => headingRef.current?.focus());
   };
 
+  const send = async () => {
+    setSubmit({ kind: "sending" });
+    const schema = mode === "calendar" ? calendarAnswers : mode === "order" ? orderAnswers : projectAnswers;
+    const parsedAnswers = schema.safeParse(answers);
+    const body = {
+      serviceId,
+      locale,
+      answers: parsedAnswers.success ? parsedAnswers.data : answers,
+      slot: mode === "calendar" && slot ? { start: slot, durationMinutes: duration } : undefined,
+      contact,
+      website,
+      startedAt,
+    };
+    try {
+      const res = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: string; error?: string };
+      if (res.ok && data.ref) {
+        setSubmit({ kind: "done", ref: data.ref });
+        track("booking_submit_success", { service: serviceId });
+        requestAnimationFrame(() => headingRef.current?.focus());
+        return;
+      }
+      if (data.error === "slot_taken" || data.error === "slot_unavailable") {
+        // Send the visitor back to pick another time, with fresh availability.
+        setSlot(null);
+        setStepIndex(steps.indexOf("time"));
+        void loadAvailability(date, duration);
+        setSubmit({ kind: "error", message: t.errorSlotTaken });
+        return;
+      }
+      setSubmit({ kind: "error", message: data.error === "rate_limited" ? t.errorRateLimited : t.errorGeneric });
+    } catch {
+      setSubmit({ kind: "error", message: t.errorGeneric });
+    }
+  };
+
   const fmtDay = (iso: string) => {
     const [y, m, d] = iso.split("-").map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d, 12));
@@ -114,6 +170,35 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
   }, [services]);
 
   const err = (k: string) => errors.has(k);
+
+  if (submit.kind === "done") {
+    return (
+      <div className="card mx-auto max-w-3xl p-6 text-center sm:p-12" role="status">
+        <CircleCheck className="mx-auto size-12 text-success" aria-hidden />
+        <h2 ref={headingRef} tabIndex={-1} className="mt-6 text-4xl outline-none md:text-5xl">
+          {t.successTitle}
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-muted">{t.successText.replace("{ref}", submit.ref)}</p>
+        <p className="mt-6 font-display text-3xl tabular-nums" data-testid="booking-ref">{submit.ref}</p>
+        <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+          <ButtonLink href={localizedPath(locale, "home")} variant="secondary">{t.toHome}</ButtonLink>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setSubmit({ kind: "idle" });
+              setStepIndex(0);
+              setServiceId("");
+              setSlot(null);
+              setDate(null);
+              setAnswers({ trackCount: "1" });
+            }}
+          >
+            {t.newRequest}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -284,7 +369,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
             <fieldset>
               <legend className="mb-2 text-sm font-medium">{t.pickDuration}</legend>
               <div className="flex gap-2">
-                {schedule.allowedDurations.map((d) => (
+                {durations.map((d) => (
                   <button
                     key={d}
                     type="button"
@@ -301,6 +386,21 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
               </div>
             </fieldset>
 
+            {submit.kind === "error" && (
+              <p role="alert" className="rounded-xl border border-danger/30 p-4 text-sm text-danger">{submit.message}</p>
+            )}
+            {availState === "error" && (
+              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/30 p-4 text-sm text-danger">
+                {t.loadError}
+                <Button size="sm" variant="secondary" onClick={() => void loadAvailability(date, duration)}>{t.retry}</Button>
+              </div>
+            )}
+            {availState === "loading" && !avail && (
+              <p className="flex items-center gap-2 text-sm text-muted" role="status">
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+                {t.loadingSlots}
+              </p>
+            )}
             {/* Horizontal day strip: works well on phones, scrolls on desktop */}
             <div className="-mx-5 overflow-x-auto px-5 sm:-mx-8 sm:px-8" role="listbox" aria-label={t.chooseDate}>
               <div className="flex gap-2 pb-2">
@@ -334,7 +434,12 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
             {date && (
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">{t.chooseTime}</legend>
-                {slots.length ? (
+                {!slotsReady ? (
+                  <p className="flex items-center gap-2 text-sm text-muted" role="status">
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                    {t.loadingSlots}
+                  </p>
+                ) : slots.length ? (
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                     {slots.map((s) => {
                       const iso = s.start.toISOString();
@@ -393,7 +498,7 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
             <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
               <label>
                 Website
-                <input tabIndex={-1} autoComplete="off" name="website" />
+                <input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
               </label>
             </div>
             <label className={clsx("flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm", err("consent") ? "border-danger/60" : "border-line")}>
@@ -422,10 +527,12 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
               {contact.phone && <Row k={t.fields.phone} v={contact.phone} />}
               <Row k={t.fields.preferredContact} v={t.contactMethods[contact.preferredContact as keyof typeof t.contactMethods]} />
             </dl>
-            <div role="status" className="flex gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm text-warning">
-              <Info className="size-5 shrink-0" aria-hidden />
-              {t.pendingBackend}
-            </div>
+            {submit.kind === "error" && (
+              <div role="alert" className="flex gap-3 rounded-xl border border-danger/30 p-4 text-sm text-danger">
+                <Info className="size-5 shrink-0" aria-hidden />
+                {submit.message}
+              </div>
+            )}
           </div>
         )}
 
@@ -439,9 +546,9 @@ export function BookingWizard({ locale, t, services, stages, genres, schedule, p
             <span />
           )}
           {step === "review" ? (
-            <Button disabled title={t.pendingBackend}>
-              <Check className="size-4" aria-hidden />
-              {t.submit}
+            <Button onClick={() => void send()} disabled={submit.kind === "sending"} aria-busy={submit.kind === "sending"}>
+              {submit.kind === "sending" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
+              {submit.kind === "sending" ? t.submitting : t.submit}
             </Button>
           ) : (
             <Button onClick={() => go(1)}>

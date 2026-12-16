@@ -1,0 +1,253 @@
+import "server-only";
+import type { Locale } from "@/i18n/config";
+import { getService } from "@/content/services";
+import { addDaysISO, getAvailableSlots, zonedDateISO, zonedToUtc } from "@/domain/availability";
+import { bookingRequestSchema, calendarAnswers, orderAnswers, projectAnswers } from "@/domain/booking-schema";
+import type { BookingStatus, ContactMethod, Prisma } from "@/generated/prisma/client";
+import { db, isOverlapError } from "./db";
+import { keyedHash } from "./crypto";
+import { rateLimit } from "./rate-limit";
+import { getBusy, getSchedule, releaseExpiredHolds } from "./schedule";
+import { channels, enqueue, ownerEmail } from "./notify";
+import { clientMessage, formatWhen, ownerNewBooking } from "./notify-templates";
+
+/** Version of the privacy text the visitor agreed to. Bump when the policy changes. */
+export const CONSENT_VERSION = "privacy-draft-2026-12";
+/** Requests submitted faster than this after the form opened are treated as bots. */
+const MIN_FILL_MS = 3000;
+
+export type CreateBookingResult =
+  | { ok: true; ref: string }
+  | { ok: false; error: "invalid" | "spam" | "rate_limited" | "unknown_service" | "slot_unavailable" | "slot_taken"; fields?: string[] };
+
+// ——— Availability ———
+
+export async function getPublicAvailability(dateISO: string | null, durationMinutes: number) {
+  const schedule = await getSchedule();
+  if (!schedule.allowedDurations.includes(durationMinutes)) return null;
+  await releaseExpiredHolds();
+  const now = new Date();
+  const today = zonedDateISO(now, schedule.timezone);
+  const last = addDaysISO(today, schedule.maxAdvanceDays);
+  const busy = await getBusy(zonedToUtc(today, "00:00", schedule.timezone), zonedToUtc(addDaysISO(last, 1), "00:00", schedule.timezone));
+
+  const slotsFor = (d: string) => getAvailableSlots({ dateISO: d, durationMinutes, settings: schedule, busy, now });
+  const days: string[] = [];
+  for (let d = today; d <= last && days.length < 30; d = addDaysISO(d, 1)) if (slotsFor(d).length) days.push(d);
+
+  return {
+    timezone: schedule.timezone,
+    allowedDurations: schedule.allowedDurations,
+    days,
+    // Only free start times are returned — nothing about other people's bookings.
+    slots: dateISO ? slotsFor(dateISO).map((s) => s.start.toISOString()) : [],
+  };
+}
+
+// ——— Booking numbers ———
+
+async function nextPublicRef(tx: Prisma.TransactionClient, year: number) {
+  const [row] = await tx.$queryRaw<{ value: number }[]>`
+    INSERT INTO "BookingCounter" ("year", "value") VALUES (${year}, 1)
+    ON CONFLICT ("year") DO UPDATE SET "value" = "BookingCounter"."value" + 1
+    RETURNING "value"`;
+  return `ER-${year}-${String(row.value).padStart(4, "0")}`;
+}
+
+const contactMap: Record<string, ContactMethod> = { phone: "PHONE", email: "EMAIL", telegram: "TELEGRAM", whatsapp: "WHATSAPP" };
+
+// ——— Create ———
+
+export async function createBooking(raw: unknown, ip: string, now = new Date()): Promise<CreateBookingResult> {
+  const parsed = bookingRequestSchema.safeParse(raw);
+  if (!parsed.success) {
+    // Honeypot filled → looks like a bot; answer the same way as other spam.
+    if (typeof raw === "object" && raw && "website" in raw && (raw as { website?: unknown }).website) return { ok: false, error: "spam" };
+    return { ok: false, error: "invalid", fields: [...new Set(parsed.error.issues.map((i) => i.path.join(".")))] };
+  }
+  const req = parsed.data;
+  if (now.getTime() - req.startedAt < MIN_FILL_MS) return { ok: false, error: "spam" };
+
+  const service = getService(req.serviceId);
+  if (!service) return { ok: false, error: "unknown_service" };
+
+  // Answers must match the service's form (the union schema accepts any of the three).
+  const answersSchema = service.bookingMode === "calendar" ? calendarAnswers : service.bookingMode === "order" ? orderAnswers : projectAnswers;
+  const answers = answersSchema.safeParse(req.answers);
+  if (!answers.success) return { ok: false, error: "invalid", fields: answers.error.issues.map((i) => `answers.${i.path.join(".")}`) };
+
+  const ipHash = keyedHash(ip);
+  const email = req.contact.email.toLowerCase();
+  // Defaults: 5 requests/hour per IP, 3 per email. Override with BOOKING_RATE_LIMIT_PER_HOUR (e.g. for automated tests).
+  const perHour = Number(process.env.BOOKING_RATE_LIMIT_PER_HOUR) || 5;
+  const allowed =
+    (await rateLimit(`booking:ip:${ipHash}`, perHour, 3600)) &&
+    (await rateLimit(`booking:email:${keyedHash(email)}`, Math.max(3, Math.ceil(perHour / 2)), 3600));
+  if (!allowed) return { ok: false, error: "rate_limited" };
+
+  const schedule = await getSchedule();
+  let startsAt: Date | null = null;
+  let endsAt: Date | null = null;
+
+  if (service.bookingMode === "calendar") {
+    if (!req.slot) return { ok: false, error: "invalid", fields: ["slot"] };
+    const start = new Date(req.slot.start);
+    const duration = req.slot.durationMinutes;
+    if (!schedule.allowedDurations.includes(duration)) return { ok: false, error: "invalid", fields: ["slot.durationMinutes"] };
+    // The requested start must be one of the slots we would offer right now.
+    await releaseExpiredHolds(now);
+    const dateISO = zonedDateISO(start, schedule.timezone);
+    const dayStart = zonedToUtc(dateISO, "00:00", schedule.timezone);
+    const busy = await getBusy(new Date(dayStart.getTime() - 86_400_000), new Date(dayStart.getTime() + 2 * 86_400_000));
+    const offered = getAvailableSlots({ dateISO, durationMinutes: duration, settings: schedule, busy, now });
+    if (!offered.some((s) => s.start.getTime() === start.getTime())) return { ok: false, error: "slot_unavailable" };
+    startsAt = start;
+    endsAt = new Date(start.getTime() + duration * 60_000);
+  }
+
+  const locale = req.locale as Locale;
+  // Stored title = admin language (Russian); client messages use the client's language.
+  const serviceTitle = service.title.ru;
+  const clientServiceTitle = service.title[locale];
+  const tz = schedule.timezone;
+
+  try {
+    const booking = await db.$transaction(async (tx) => {
+      const ref = await nextPublicRef(tx, Number(zonedDateISO(now, tz).slice(0, 4)));
+      const b = await tx.booking.create({
+        data: {
+          publicRef: ref,
+          type: service.bookingMode === "calendar" ? "SESSION" : service.bookingMode === "order" ? "ORDER" : "PROJECT",
+          serviceId: service.id,
+          serviceTitle,
+          answers: answers.data as Prisma.InputJsonValue,
+          startsAt,
+          endsAt,
+          bufferMinutes: startsAt ? schedule.bufferMinutes : 0,
+          holdsSlot: Boolean(startsAt),
+          holdExpiresAt: startsAt ? new Date(now.getTime() + schedule.pendingHoldHours * 3_600_000) : null,
+          name: req.contact.name,
+          email,
+          phone: req.contact.phone || null,
+          preferredContact: contactMap[req.contact.preferredContact],
+          comment: req.contact.comment || null,
+          locale,
+          consentAt: now,
+          consentVersion: CONSENT_VERSION,
+          ipHash,
+          statusChanges: { create: { from: null, to: "NEW" } },
+        },
+      });
+
+      const info = { ref, service: clientServiceTitle, name: b.name, when: startsAt && endsAt ? formatWhen(startsAt, endsAt, locale, tz) : undefined };
+      const ownerInfo = {
+        ...info,
+        service: serviceTitle,
+        when: startsAt && endsAt ? formatWhen(startsAt, endsAt, "ru", tz) : undefined,
+        email,
+        phone: b.phone,
+        contact: req.contact.preferredContact,
+        adminUrl: `${process.env.SITE_URL ?? ""}/admin/bookings/${b.id}`,
+      };
+      const owner = ownerNewBooking(ownerInfo);
+      const toClient = clientMessage(locale, "created", info);
+      const to = ownerEmail();
+      await enqueue(tx, [
+        ...(to ? [{ channel: "EMAIL" as const, kind: "booking.created.owner", bookingId: b.id, recipient: to, subject: owner.subject, body: owner.body }] : []),
+        ...(channels.telegram()
+          ? [{ channel: "TELEGRAM" as const, kind: "booking.created.owner", bookingId: b.id, recipient: process.env.TELEGRAM_CHAT_ID!, body: owner.body }]
+          : []),
+        { channel: "EMAIL" as const, kind: "booking.created.client", bookingId: b.id, recipient: email, subject: toClient.subject, body: toClient.body },
+      ]);
+      return b;
+    });
+    return { ok: true, ref: booking.publicRef };
+  } catch (e) {
+    // Another request took an overlapping slot between our check and the insert.
+    if (isOverlapError(e)) return { ok: false, error: "slot_taken" };
+    throw e;
+  }
+}
+
+// ——— Status changes (admin) ———
+
+const transitions: Record<BookingStatus, BookingStatus[]> = {
+  NEW: ["IN_REVIEW", "CONFIRMED", "REJECTED", "CANCELLED"],
+  IN_REVIEW: ["CONFIRMED", "REJECTED", "CANCELLED"],
+  CONFIRMED: ["COMPLETED", "CANCELLED"],
+  REJECTED: [],
+  CANCELLED: [],
+  COMPLETED: [],
+};
+
+export function allowedTransitions(status: BookingStatus) {
+  return transitions[status];
+}
+
+export type ChangeStatusInput = {
+  bookingId: string;
+  to: BookingStatus;
+  byUserId: string;
+  note?: string;
+  notifyClient: boolean;
+  /** Optional new start (ISO) when confirming at a different time. */
+  newStart?: string;
+};
+
+export type ChangeStatusResult = { ok: true } | { ok: false; error: "not_found" | "bad_transition" | "slot_taken" | "invalid_time" };
+
+export async function changeStatus(input: ChangeStatusInput): Promise<ChangeStatusResult> {
+  const schedule = await getSchedule();
+  try {
+    return await db.$transaction(async (tx) => {
+      const b = await tx.booking.findUnique({ where: { id: input.bookingId } });
+      if (!b) return { ok: false, error: "not_found" } as const;
+      if (!transitions[b.status].includes(input.to)) return { ok: false, error: "bad_transition" } as const;
+
+      let startsAt = b.startsAt;
+      let endsAt = b.endsAt;
+      let rescheduled = false;
+      if (input.newStart && b.startsAt && b.endsAt) {
+        const start = new Date(input.newStart);
+        if (Number.isNaN(start.getTime())) return { ok: false, error: "invalid_time" } as const;
+        const length = b.endsAt.getTime() - b.startsAt.getTime();
+        rescheduled = start.getTime() !== b.startsAt.getTime();
+        startsAt = start;
+        endsAt = new Date(start.getTime() + length);
+      }
+
+      const active = input.to === "CONFIRMED" || input.to === "IN_REVIEW";
+      // Confirming re-acquires the slot (even if the hold had expired); the DB constraint rejects overlaps.
+      const holdsSlot = Boolean(startsAt) && (input.to === "CONFIRMED" || (input.to === "IN_REVIEW" && b.holdsSlot));
+      await tx.booking.update({
+        where: { id: b.id },
+        data: { status: input.to, startsAt, endsAt, holdsSlot: active ? holdsSlot : false },
+      });
+
+      const notify = input.notifyClient && ["CONFIRMED", "REJECTED", "CANCELLED"].includes(input.to);
+      await tx.bookingStatusChange.create({
+        data: { bookingId: b.id, from: b.status, to: input.to, byUserId: input.byUserId, note: input.note || null, notifiedClient: notify },
+      });
+      await tx.auditLog.create({
+        data: { userId: input.byUserId, action: `booking.status.${input.to}`, entity: "Booking", entityId: b.id, diff: { from: b.status, to: input.to, rescheduled } },
+      });
+
+      if (notify) {
+        const locale = (["ru", "lv", "en"].includes(b.locale) ? b.locale : "ru") as Locale;
+        const event = input.to === "CONFIRMED" ? (rescheduled ? "rescheduled" : "confirmed") : input.to === "REJECTED" ? "rejected" : "cancelled";
+        const msg = clientMessage(locale, event, {
+          ref: b.publicRef,
+          service: getService(b.serviceId)?.title[locale] ?? b.serviceTitle,
+          name: b.name,
+          when: startsAt && endsAt ? formatWhen(startsAt, endsAt, locale, schedule.timezone) : undefined,
+          note: input.note,
+        });
+        await enqueue(tx, [{ channel: "EMAIL", kind: `booking.${event}.client`, bookingId: b.id, recipient: b.email, subject: msg.subject, body: msg.body }]);
+      }
+      return { ok: true } as const;
+    });
+  } catch (e) {
+    if (isOverlapError(e)) return { ok: false, error: "slot_taken" };
+    throw e;
+  }
+}
