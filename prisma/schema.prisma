@@ -322,6 +322,7 @@ model Media {
   audioFor     PortfolioItem[] @relation("audio")
   compareFor   PortfolioItem[] @relation("compare")
   coverFor     PortfolioItem[] @relation("cover")
+  photoFor     StudioPhoto[]
 }
 
 enum PortfolioCategory {
@@ -380,4 +381,33 @@ model Testimonial {
   sortOrder        Int      @default(0)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+}
+
+/// Equipment list on the About page. Model names are not translated; group titles are.
+model EquipmentGroup {
+  id        String          @id @default(cuid())
+  title     Json
+  sortOrder Int             @default(0)
+  items     EquipmentItem[]
+}
+
+model EquipmentItem {
+  id        String         @id @default(cuid())
+  groupId   String
+  group     EquipmentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// Exact model name as written by the owner, e.g. a microphone model
+  name      String
+  sortOrder Int            @default(0)
+}
+
+/// Real photos of the studio. The first published one replaces the placeholder on the home page.
+model StudioPhoto {
+  id          String   @id @default(cuid())
+  mediaId     String
+  media       Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  /// Alt text {"ru","lv","en"} — what is in the photo
+  alt         Json
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
 }

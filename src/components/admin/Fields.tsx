@@ -1,3 +1,4 @@
+import { useId } from "react";
 import clsx from "clsx";
 import { inputCls } from "./Forms";
 
@@ -8,8 +9,8 @@ const LANGS = [
   ["en", "EN"],
 ] as const;
 
-/** Hint text is linked as the field's description (aria-describedby), not part of its name. */
-const hintId = (name?: string, label?: string) => `hint-${name ?? label}`.replace(/[^\w-]/g, "_");
+// Hint text is linked as the field's description (aria-describedby), not part of its name.
+// Ids come from useId(): pages repeat the same form (one per user/photo), so names are not unique.
 
 export function Field({
   label,
@@ -17,7 +18,8 @@ export function Field({
   className,
   ...input
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
-  const hid = hint ? hintId(input.name, label) : undefined;
+  const uid = useId();
+  const hid = hint ? `${uid}-hint` : undefined;
   return (
     <div className={clsx("flex flex-col gap-1.5", className)}>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -30,7 +32,8 @@ export function Field({
 }
 
 export function TextArea({ label, hint, className, ...input }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: string }) {
-  const hid = hint ? hintId(input.name, label) : undefined;
+  const uid = useId();
+  const hid = hint ? `${uid}-hint` : undefined;
   return (
     <div className={clsx("flex flex-col gap-1.5", className)}>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -43,23 +46,27 @@ export function TextArea({ label, hint, className, ...input }: React.TextareaHTM
 }
 
 export function Select({ label, options, className, ...input }: React.SelectHTMLAttributes<HTMLSelectElement> & { label: string; options: [string, string][] }) {
+  // Label outside the <select>: otherwise the option texts become part of the field's name.
+  const id = useId();
   return (
-    <label className={clsx("flex flex-col gap-1.5 text-sm font-medium", className)}>
-      {label}
-      <select {...input} className={inputCls}>
+    <div className={clsx("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+      </label>
+      <select id={id} {...input} className={inputCls}>
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
           </option>
         ))}
       </select>
-    </label>
+    </div>
   );
 }
 
 export function Check({ label, hint, ...input }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
-  const base = hintId(`${input.name}-${input.value ?? ""}`, label);
-  const hid = hint ? base : undefined;
+  const base = useId();
+  const hid = hint ? `${base}-hint` : undefined;
   return (
     <div className="flex items-start gap-2.5 text-sm">
       <input type="checkbox" {...input} id={`cb-${base}`} aria-describedby={hid} className="mt-0.5 size-4 accent-accent" />

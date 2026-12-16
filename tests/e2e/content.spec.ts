@@ -25,6 +25,7 @@ test.beforeAll(async () => {
   await withDb(async (c) => {
     await c.query(`DELETE FROM "Service" WHERE id LIKE 'e2e-%'`);
     await c.query(`DELETE FROM "BlockedPeriod" WHERE reason LIKE 'e2e%'`);
+    await c.query(`DELETE FROM "User" WHERE email = 'e2e-new@example.com'`);
     await c.query(
       `INSERT INTO "User" (id, email, name, "passwordHash", role) VALUES ('e2e-editor', 'e2e-editor@example.com', 'E2E Editor', $1, 'EDITOR')
        ON CONFLICT (email) DO UPDATE SET "passwordHash" = EXCLUDED."passwordHash", "isActive" = true`,
@@ -44,6 +45,9 @@ test.afterAll(async () => {
     await c.query(`DELETE FROM "PortfolioItem" WHERE title LIKE 'E2E%'`);
     await c.query(`DELETE FROM "FaqItem" WHERE question->>'ru' LIKE 'E2E%'`);
     await c.query(`DELETE FROM "Testimonial" WHERE "authorName" LIKE 'E2E%'`);
+    await c.query(`DELETE FROM "User" WHERE email = 'e2e-new@example.com'`);
+    await c.query(`DELETE FROM "StudioPhoto" WHERE alt->>'ru' LIKE 'E2E%'`);
+    await c.query(`DELETE FROM "EquipmentGroup" WHERE title->>'ru' LIKE 'E2E%'`);
   });
 });
 
@@ -350,7 +354,7 @@ test("FAQ: a new question appears in its languages and in search markup; hide an
   await page.getByRole("link", { name: /E2E Можно ли прийти с другом/ }).click();
   await page.getByRole("button", { name: "Удалить вопрос" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/admin\/faq$/);
-  await expect(page.getByRole("link", { name: /E2E/ })).toHaveCount(0);
+  await expect(page.locator("main").getByRole("link", { name: /E2E/ }).filter({ visible: true })).toHaveCount(0);
 });
 
 test("reviews: no section without reviews, consent required, shown in the original language", async ({ page }) => {
@@ -389,6 +393,118 @@ test("reviews: no section without reviews, consent required, shown in the origin
   await expect(page.getByRole("heading", { name: ru.home.reviewsTitle })).toHaveCount(0);
 });
 
+test("owner manages users: create, sign-in, own password, revoke access, last-owner guard, audit", async ({ page, browser }) => {
+  const pass1 = "first-password-1234";
+  const pass2 = "second-password-5678";
+  await adminLogin(page);
+  await page.goto("/admin/users");
+  const create = page.locator("form", { has: page.getByRole("button", { name: "Создать" }) });
+  await create.getByLabel("Имя").fill("E2E Новый");
+  await create.getByLabel("Email").fill("e2e-new@example.com");
+  await create.getByLabel("Роль", { exact: true }).selectOption("EDITOR");
+  await create.getByLabel("Пароль", { exact: true }).fill("short");
+  await create.getByRole("button", { name: "Создать" }).click();
+  // Browser blocks a too-short password (minLength) before it reaches the server.
+  expect(await create.getByLabel("Пароль", { exact: true }).evaluate((el: HTMLInputElement) => el.validity.tooShort)).toBe(true);
+  await create.getByLabel("Пароль", { exact: true }).fill(pass1);
+  await create.getByRole("button", { name: "Создать" }).click();
+  await expect(page.getByText("Пользователь e2e-new@example.com создан")).toBeVisible();
+
+  // The new editor signs in and changes their password.
+  const other = await browser.newContext();
+  const p2 = await other.newPage();
+  await p2.goto("/admin/login");
+  await p2.getByLabel("Email").fill("e2e-new@example.com");
+  await p2.getByLabel("Пароль").fill(pass1);
+  await p2.getByRole("button", { name: "Войти" }).click();
+  await expect(p2).toHaveURL(/\/admin$/);
+  await expect(p2.getByRole("navigation", { name: "Админка" }).getByRole("link", { name: "Пользователи" })).toHaveCount(0);
+  await p2.goto("/admin/users");
+  await expect(p2).toHaveURL(/error=forbidden/);
+  await p2.goto("/admin/account");
+  await p2.getByLabel("Текущий пароль").fill("wrong-password-000");
+  await p2.getByLabel("Новый пароль", { exact: true }).fill(pass2);
+  await p2.getByLabel("Новый пароль ещё раз").fill(pass2);
+  await p2.getByRole("button", { name: "Сменить пароль" }).click();
+  await expect(p2.locator("main").getByRole("alert")).toHaveText("Текущий пароль неверен.");
+  await p2.getByLabel("Текущий пароль").fill(pass1);
+  await p2.getByRole("button", { name: "Сменить пароль" }).click();
+  await expect(p2.getByText("Пароль изменён.")).toBeVisible();
+
+  // Owner revokes access → the editor's open session stops working at once.
+  await page.reload();
+  const row = page.locator("form", { hasText: "e2e-new@example.com" });
+  await row.getByRole("checkbox", { name: "Доступ разрешён: e2e-new@example.com" }).uncheck();
+  await row.getByRole("button", { name: "Сохранить" }).click();
+  await expect(row.getByText("Сохранено.")).toBeVisible();
+  await p2.goto("/admin/portfolio");
+  await expect(p2).toHaveURL(/\/admin\/login$/);
+  await p2.getByLabel("Email").fill("e2e-new@example.com");
+  await p2.getByLabel("Пароль").fill(pass2);
+  await p2.getByRole("button", { name: "Войти" }).click();
+  await expect(p2.locator("main").getByRole("alert")).toHaveText("Неверный email или пароль.");
+  await other.close();
+
+  // The only owner cannot demote themselves.
+  const mine = page.locator("form", { hasText: "(это вы)" });
+  await mine.getByLabel(/^Роль: /).selectOption("ADMIN");
+  await mine.getByRole("button", { name: "Сохранить" }).click();
+  await expect(mine.getByRole("alert")).toHaveText("Нельзя убрать последнего активного владельца.");
+
+  await page.getByRole("navigation", { name: "Админка" }).getByRole("link", { name: "Журнал" }).click();
+  await expect(page.getByRole("cell", { name: "Создан пользователь" }).first()).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Изменён пользователь" }).first()).toBeVisible();
+});
+
+test("about: real photos replace placeholders, equipment list, both hidden while empty", async ({ page }) => {
+  await page.goto(localizedPath("ru", "about"));
+  await expect(page.getByRole("heading", { name: ru.about.galleryTitle, level: 2 })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: ru.about.equipmentTitle, level: 2 })).toHaveCount(0);
+  await page.goto("/ru");
+  await expect(page.locator("main img")).toHaveCount(0); // hero uses the neutral placeholder
+
+  await adminLogin(page);
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/admin/about");
+  const add = page.locator("form", { has: page.getByRole("button", { name: "Добавить фото" }) });
+  await expect(add.getByLabel("Фото: выбрать файл")).toBeEnabled();
+  await add.getByRole("button", { name: "Добавить фото" }).click();
+  await expect(add.getByRole("alert")).toContainText("Сначала загрузите фото");
+  await add.getByLabel("Фото: выбрать файл").setInputFiles({ name: "room.png", mimeType: "image/png", buffer: pngCover });
+  await expect(add.getByText("room.png")).toBeVisible();
+  await add.getByLabel("Что на фото (RU)").fill("E2E Вокальная кабина");
+  await add.getByLabel("Что на фото (EN)").fill("E2E Vocal booth");
+  await add.getByRole("button", { name: "Добавить фото" }).click();
+  await expect(add.getByText("Фото добавлено")).toBeVisible();
+
+  const group = page.locator("form", { has: page.getByRole("button", { name: "Добавить группу" }) });
+  await group.getByLabel("Название группы (RU)").fill("E2E Микрофоны");
+  await group.getByLabel("Позиции (по одной в строке)").fill("E2E Тестовый микрофон 1\n\nE2E Тестовый микрофон 2  ");
+  await group.getByRole("button", { name: "Добавить группу" }).click();
+  await expect(group.getByText("Группа добавлена.")).toBeVisible();
+
+  await page.goto(localizedPath("ru", "about"));
+  await expect(page.getByRole("img", { name: "E2E Вокальная кабина" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "E2E Микрофоны" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: /^E2E Тестовый микрофон \d$/ })).toHaveCount(2); // blank line dropped, spaces trimmed
+  await page.goto(localizedPath("en", "about"));
+  await expect(page.getByRole("img", { name: "E2E Vocal booth" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "E2E Микрофоны" })).toBeVisible(); // no EN title → Russian fallback
+  await page.goto("/ru");
+  await expect(page.getByRole("img", { name: "E2E Вокальная кабина" }).first()).toBeVisible(); // hero now shows the real photo
+  const loaded = await page.getByRole("img", { name: "E2E Вокальная кабина" }).first().evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0);
+  expect(loaded).toBe(true);
+
+  await page.goto("/admin/about");
+  await page.getByRole("button", { name: "Удалить фото 1" }).click();
+  await expect(page.getByRole("button", { name: "Удалить фото 1" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Удалить группу 1" }).click();
+  await expect(page.getByRole("button", { name: "Удалить группу 1" })).toHaveCount(0);
+  await page.goto(localizedPath("ru", "about"));
+  await expect(page.getByRole("heading", { name: ru.about.galleryTitle, level: 2 })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: ru.about.equipmentTitle, level: 2 })).toHaveCount(0);
+});
+
 test("editor role can manage the portfolio but not prices or bookings", async ({ page }) => {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("e2e-editor@example.com");
@@ -397,7 +513,7 @@ test("editor role can manage the portfolio but not prices or bookings", async ({
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto("/admin/portfolio");
   await expect(page.getByRole("heading", { name: "Портфолио" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Админка" }).getByRole("link")).toHaveText(["Обзор", "Портфолио", "Отзывы", "FAQ"]);
+  await expect(page.getByRole("navigation", { name: "Админка" }).getByRole("link")).toHaveText(["Обзор", "Портфолио", "О студии", "Отзывы", "FAQ"]);
   await page.goto("/admin/faq");
   await expect(page.getByRole("heading", { name: "Частые вопросы" })).toBeVisible();
   await page.goto("/admin/testimonials");
@@ -412,7 +528,7 @@ test("editor role can manage the portfolio but not prices or bookings", async ({
 test("admin content pages fit on a phone", async ({ page }) => {
   await adminLogin(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/admin", "/admin/services", "/admin/services/vocal-solo", "/admin/schedule", "/admin/settings", "/admin/portfolio", "/admin/portfolio/new", "/admin/bookings", "/admin/faq", "/admin/faq/new", "/admin/testimonials", "/admin/testimonials/new"]) {
+  for (const path of ["/admin", "/admin/services", "/admin/services/vocal-solo", "/admin/schedule", "/admin/settings", "/admin/portfolio", "/admin/portfolio/new", "/admin/bookings", "/admin/faq", "/admin/faq/new", "/admin/testimonials", "/admin/testimonials/new", "/admin/users", "/admin/account", "/admin/audit", "/admin/about"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
     await expectNoHorizontalOverflow(page);

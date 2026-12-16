@@ -14,10 +14,13 @@ const nav: { href: string; label: string; roles: Role[] }[] = [
   { href: "/admin/services", label: "Услуги и цены", roles: MANAGERS },
   { href: "/admin/schedule", label: "Расписание", roles: MANAGERS },
   { href: "/admin/portfolio", label: "Портфолио", roles: ALL },
+  { href: "/admin/about", label: "О студии", roles: ALL },
   { href: "/admin/testimonials", label: "Отзывы", roles: ALL },
   { href: "/admin/faq", label: "FAQ", roles: ALL },
   { href: "/admin/settings", label: "Настройки", roles: MANAGERS },
   { href: "/admin/notifications", label: "Уведомления", roles: MANAGERS },
+  { href: "/admin/users", label: "Пользователи", roles: ["OWNER"] },
+  { href: "/admin/audit", label: "Журнал", roles: ["OWNER"] },
 ];
 
 /** Only the sections the signed-in role may open. */
@@ -40,7 +43,10 @@ async function UserBox() {
   const user = await requireUser();
   return (
     <div className="flex items-center gap-3 text-sm">
-      <span className="hidden text-muted sm:inline">{user.name}</span>
+      <Link href="/admin/account" className="text-muted hover:text-fg">
+        <span className="hidden sm:inline">{user.name}</span>
+        <span className="sm:hidden">Аккаунт</span>
+      </Link>
       <form action={logoutAction}>
         <button className="rounded-full border border-line px-4 py-1.5 font-medium hover:border-fg">Выйти</button>
       </form>

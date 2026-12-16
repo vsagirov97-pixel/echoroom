@@ -33,9 +33,4 @@ export const siteSettings: SiteSettings = {
   openingHours: null,
 };
 
-/** Equipment list — filled in by the owner. */
-export const equipment: { group: string; items: string[] }[] = [];
-
-/** Studio photos — uploaded by the owner. */
-export const studioPhotos: { src: string; alt: L }[] = [];
 

@@ -89,7 +89,7 @@ export async function deletePortfolioAction(form: FormData) {
 /** Files uploaded more than a day ago and not used by any work are deleted (replaced or abandoned uploads). */
 async function removeOrphanMedia() {
   const orphans = await db.media.findMany({
-    where: { createdAt: { lt: new Date(Date.now() - 86_400_000) }, audioFor: { none: {} }, compareFor: { none: {} }, coverFor: { none: {} } },
+    where: { createdAt: { lt: new Date(Date.now() - 86_400_000) }, audioFor: { none: {} }, compareFor: { none: {} }, coverFor: { none: {} }, photoFor: { none: {} } },
     take: 50,
   });
   for (const m of orphans) {

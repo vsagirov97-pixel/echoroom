@@ -9,7 +9,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
  * Until the owner uploads a real studio photo the frame shows a neutral gradient,
  * never a stock photo that pretends to be the studio. Pass `imageUrl` once one exists.
  */
-export function Hero({ dict, locale, imageUrl }: { dict: Dictionary; locale: Locale; imageUrl?: string }) {
+export function Hero({ dict, locale, imageUrl, imageAlt }: { dict: Dictionary; locale: Locale; imageUrl?: string; imageAlt?: string }) {
   return (
     <section className="container-page relative pt-28 pb-16 md:pt-36 md:pb-24">
       <div className="mb-10 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5 kicker text-subtle md:mb-14">
@@ -37,7 +37,7 @@ export function Hero({ dict, locale, imageUrl }: { dict: Dictionary; locale: Loc
 
         <div className="relative lg:col-span-5 lg:mt-24">
           <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[4/5] rounded-sm photo-placeholder">
-            {imageUrl && <Image src={imageUrl} alt="" fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />}
+            {imageUrl && <Image src={imageUrl} alt={imageAlt ?? ""} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />}
           </div>
           <div aria-hidden className="absolute -bottom-8 -left-8 hidden aspect-[5/4] w-44 rounded-sm border-8 border-canvas photo-placeholder md:block lg:-left-24" />
         </div>

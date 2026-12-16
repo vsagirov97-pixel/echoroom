@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Camera, Cpu } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { equipment, studioPhotos } from "@/content/site";
-import { Container, EmptyState, PageHeader, Section } from "@/components/ui";
+import { getEquipment, getStudioPhotos } from "@/lib/server/content";
+import { Container, PageHeader, Section } from "@/components/ui";
 import { FinalCta, Steps } from "@/components/sections/Blocks";
 import { pageMetadata } from "@/lib/seo";
 
@@ -16,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
+  const [studioPhotos, equipment] = await Promise.all([getStudioPhotos(), getEquipment()]);
   return (
     <>
       <PageHeader title={dict.about.title} subtitle={dict.about.subtitle} />
@@ -27,42 +27,34 @@ export default async function AboutPage() {
         </Container>
       </Section>
 
-      <Section className="pt-0">
-        <Container>
-          <h2 className="mb-8 text-4xl md:text-6xl">{dict.about.galleryTitle}</h2>
-          {studioPhotos.length ? (
+      {/* Real photos only; the section is hidden until the owner uploads some. */}
+      {studioPhotos.length > 0 && (
+        <Section className="pt-0">
+          <Container>
+            <h2 className="mb-8 text-4xl md:text-6xl">{dict.about.galleryTitle}</h2>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {studioPhotos.map((p, i) => (
-                <div key={p.src} className={i === 0 ? "relative col-span-2 row-span-2 aspect-square overflow-hidden rounded-2xl" : "relative aspect-square overflow-hidden rounded-2xl"}>
-                  <Image src={p.src} alt={p.alt[locale]} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-                </div>
+                <figure key={p.id} className={i === 0 ? "relative col-span-2 row-span-2 aspect-square overflow-hidden rounded-sm" : "relative aspect-square overflow-hidden rounded-sm"}>
+                  <Image src={p.url} alt={p.alt[locale] || p.alt.ru || ""} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+                </figure>
               ))}
             </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {dict.about.galleryLabels.map((label) => (
-                <div key={label} className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line bg-elevated text-subtle">
-                  <Camera className="size-6" aria-hidden />
-                  <span className="text-sm">{label}</span>
-                </div>
-              ))}
-              <p className="col-span-full text-sm text-muted">{dict.about.galleryEmpty}</p>
-            </div>
-          )}
-        </Container>
-      </Section>
+          </Container>
+        </Section>
+      )}
 
       <Steps dict={dict} />
 
-      <Section className="pt-0">
-        <Container>
-          <h2 className="mb-8 text-4xl md:text-6xl">{dict.about.equipmentTitle}</h2>
-          {equipment.length ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {/* Only equipment the owner listed — no invented models. Hidden while empty. */}
+      {equipment.length > 0 && (
+        <Section className="pt-0">
+          <Container>
+            <h2 className="mb-8 text-4xl md:text-6xl">{dict.about.equipmentTitle}</h2>
+            <div className="grid gap-x-8 border-t border-line md:grid-cols-2 lg:grid-cols-3">
               {equipment.map((g) => (
-                <div key={g.group} className="card p-6">
-                  <h3 className="mb-3 font-semibold">{g.group}</h3>
-                  <ul className="flex flex-col gap-1.5 text-sm text-muted">
+                <div key={g.id} className="border-b border-line py-6">
+                  <h3 className="mb-3 font-sans text-sm font-semibold uppercase tracking-wider text-subtle">{g.title[locale] || g.title.ru}</h3>
+                  <ul className="flex flex-col gap-1.5">
                     {g.items.map((it) => (
                       <li key={it}>{it}</li>
                     ))}
@@ -70,11 +62,9 @@ export default async function AboutPage() {
                 </div>
               ))}
             </div>
-          ) : (
-            <EmptyState icon={<Cpu className="size-7" />} text={dict.about.equipmentEmpty} />
-          )}
-        </Container>
-      </Section>
+          </Container>
+        </Section>
+      )}
 
       <FinalCta dict={dict} locale={locale} />
     </>

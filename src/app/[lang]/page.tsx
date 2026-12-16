@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath, type Locale } from "@/i18n/config";
 import { categories, productionStages } from "@/content/services";
-import { getPortfolio, getServices, getTestimonials } from "@/lib/server/content";
+import { getPortfolio, getServices, getStudioPhotos, getTestimonials } from "@/lib/server/content";
 import type { Price, ServiceItem } from "@/content/types";
 import { Badge, ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
@@ -30,7 +31,9 @@ function minPrice(services: ServiceItem[], categoryId: string): Price | undefine
 export default async function HomePage() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
-  const [services, portfolioTracks, testimonials] = await Promise.all([getServices(), getPortfolio(), getTestimonials()]);
+  const [services, portfolioTracks, testimonials, photos] = await Promise.all([getServices(), getPortfolio(), getTestimonials(), getStudioPhotos()]);
+  const heroPhoto = photos[0];
+  const aboutPhoto = photos[1] ?? photos[0];
   const pricePreview = ["vocal-backing-track", "vocal-processing", "vocal-mix", "mastering"]
     .map((id) => services.find((s) => s.id === id && s.price.type !== "individual"))
     .filter((s) => !!s);
@@ -39,7 +42,7 @@ export default async function HomePage() {
     <>
       <LocalBusinessJsonLd locale={locale} />
       <FaqJsonLd locale={locale} />
-      <Hero dict={dict} locale={locale} />
+      <Hero dict={dict} locale={locale} imageUrl={heroPhoto?.url} imageAlt={heroPhoto ? heroPhoto.alt[locale] || heroPhoto.alt.ru : undefined} />
       <Marquee items={categories.map((c) => c.title[locale])} />
 
       {/* (01) Services index */}
@@ -148,7 +151,9 @@ export default async function HomePage() {
       <Section>
         <Container className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <div className="aspect-[4/5] rounded-sm photo-placeholder" aria-hidden />
+            <div className="relative aspect-[4/5] overflow-hidden rounded-sm photo-placeholder">
+              {aboutPhoto && <Image src={aboutPhoto.url} alt={aboutPhoto.alt[locale] || aboutPhoto.alt.ru || ""} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />}
+            </div>
           </div>
           <div className="lg:col-span-7 lg:pl-8">
             <Eyebrow index={5}>{dict.home.aboutEyebrow}</Eyebrow>

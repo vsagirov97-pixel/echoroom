@@ -15,10 +15,11 @@ export async function GET(req: Request, ctx: RouteContext<"/media/[...key]">) {
       audioFor: { where: { isPublished: true, rightsConfirmed: true }, select: { id: true } },
       compareFor: { where: { isPublished: true, rightsConfirmed: true }, select: { id: true } },
       coverFor: { where: { isPublished: true, rightsConfirmed: true }, select: { id: true } },
+      photoFor: { where: { isPublished: true }, select: { id: true } },
     },
   });
   if (!media) return new Response("Not found", { status: 404 });
-  const isPublic = media.audioFor.length + media.compareFor.length + media.coverFor.length > 0;
+  const isPublic = media.audioFor.length + media.compareFor.length + media.coverFor.length + media.photoFor.length > 0;
   if (!isPublic && !(await currentUser())) return new Response("Not found", { status: 404 });
 
   const info = await fileInfo(key);

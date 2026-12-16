@@ -10,7 +10,7 @@ import { siteSettings as defaults } from "@/content/site";
  * static and fast; the admin panel calls updateTag(...) after a change and the next
  * visitor gets fresh content.
  */
-export const TAGS = { services: "services", settings: "settings", portfolio: "portfolio", faq: "faq", testimonials: "testimonials" } as const;
+export const TAGS = { services: "services", settings: "settings", portfolio: "portfolio", faq: "faq", testimonials: "testimonials", about: "about" } as const;
 
 type ServiceRow = Awaited<ReturnType<typeof db.service.findMany>>[number];
 
@@ -122,4 +122,24 @@ export async function getTestimonials(): Promise<Review[]> {
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
   return rows.map((r) => ({ id: r.id, author: r.authorName, text: r.text, language: r.language }));
+}
+
+export type StudioPhotoView = { id: string; url: string; alt: L };
+
+export async function getStudioPhotos(): Promise<StudioPhotoView[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(TAGS.about);
+  const rows = await db.studioPhoto.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], include: { media: true } });
+  return rows.map((r) => ({ id: r.id, url: mediaUrl(r.media.storageKey), alt: r.alt as L }));
+}
+
+export type EquipmentView = { id: string; title: L; items: string[] };
+
+export async function getEquipment(): Promise<EquipmentView[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(TAGS.about);
+  const groups = await db.equipmentGroup.findMany({ orderBy: { sortOrder: "asc" }, include: { items: { orderBy: { sortOrder: "asc" } } } });
+  return groups.filter((g) => g.items.length).map((g) => ({ id: g.id, title: g.title as L, items: g.items.map((i) => i.name) }));
 }
