@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Заявки" };
 const filters: (BookingStatus | "ALL")[] = ["ALL", "NEW", "IN_REVIEW", "CONFIRMED", "COMPLETED", "REJECTED", "CANCELLED"];
 
 async function List({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireUser();
+  await requireUser(["OWNER", "ADMIN"]);
   const sp = await searchParams;
   const status = (Object.values(BookingStatus) as string[]).includes(String(sp.status)) ? (sp.status as BookingStatus) : null;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";

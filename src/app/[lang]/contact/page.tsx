@@ -3,7 +3,7 @@ import { Clock, MapPin } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/config";
 import { contactItems } from "@/components/site/ContactLinks";
-import { siteSettings } from "@/content/site";
+import { getSettings } from "@/lib/server/content";
 import { ButtonLink, Container, PageHeader, Section } from "@/components/ui";
 import { MapEmbed } from "@/components/site/MapEmbed";
 import { LocalBusinessJsonLd } from "@/components/seo/JsonLd";
@@ -18,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactPage() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
-  const s = siteSettings;
-  const items = contactItems();
+  const s = await getSettings();
+  const items = contactItems(s);
   const nothing = !items.length && !s.address && !s.openingHours;
 
   return (

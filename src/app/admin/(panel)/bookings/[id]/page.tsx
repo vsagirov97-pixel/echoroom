@@ -33,7 +33,7 @@ function contactLinks(b: { phone: string | null; email: string }) {
 }
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireUser();
+  const user = await requireUser(["OWNER", "ADMIN"]);
   const { id } = await params;
   const b = await db.booking.findUnique({
     where: { id },

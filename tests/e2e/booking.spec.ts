@@ -60,6 +60,7 @@ test("vocal session: service → task → date/time → contacts → review", as
   await page.getByRole("button", { name: `2 ${t.hours}` }).click();
   await expect(page.getByRole("button", { name: `2 ${t.hours}` })).toHaveAttribute("aria-pressed", "true");
   const days = page.getByRole("listbox", { name: t.chooseDate }).getByRole("option");
+  await expect(days.first()).toBeVisible(); // free days arrive from the server
   expect(await days.count()).toBeGreaterThan(5);
   // Each viewport books on its own day so parallel runs don't compete for one slot.
   const offset = { desktop: 0, tablet: 2, mobile: 4 }[info.project.name] ?? 0;
@@ -185,7 +186,11 @@ test("slot taken while the visitor was filling the form → clear message, back 
   await next(page);
 
   const days = page.getByRole("listbox", { name: t.chooseDate }).getByRole("option");
+  await expect(days.nth(15)).toBeVisible();
+  // Capture exactly what the UI received for the chosen day, so the competing booking takes the same slot.
+  const dayResponse = page.waitForResponse((r) => r.url().includes("/api/availability") && r.url().includes("date="));
   await days.nth(15).click();
+  const shown = (await (await dayResponse).json()) as { slots: string[] };
   await expect(page.getByRole("group", { name: t.chooseTime }).getByText(t.loadingSlots)).toHaveCount(0);
   const slotBtn = page.getByRole("group", { name: t.chooseTime }).getByRole("button").first();
   const label = (await slotBtn.textContent())!;
@@ -194,11 +199,8 @@ test("slot taken while the visitor was filling the form → clear message, back 
   await fillContacts(page);
   await next(page);
 
-  // Someone else books exactly this time via the API (same day list as the UI shows).
-  const avail = await (await request.get("/api/availability?duration=60")).json();
-  const dayISO: string = avail.days[15];
-  const slots = (await (await request.get(`/api/availability?duration=60&date=${dayISO}`)).json()).slots as string[];
-  const other = await createBookingViaApi(request, { serviceId: "vocal-solo", slot: slots[0] });
+  // Someone else books exactly this time via the API.
+  const other = await createBookingViaApi(request, { serviceId: "vocal-solo", slot: shown.slots[0] });
   expect(other.status).toBe(201);
 
   await submitLikeAHuman(page, openedAt);

@@ -2,17 +2,18 @@ import Link from "next/link";
 import { localizedPath, categorySlug, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { categories } from "@/content/services";
-import { siteSettings } from "@/content/site";
+import { getSettings } from "@/lib/server/content";
 import { Logo } from "./Logo";
 import { ContactLinks } from "./ContactLinks";
 import { CookieSettingsButton } from "./CookieConsent";
 
-export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const { siteName } = await getSettings();
   return (
     <footer className="inverse pb-24 lg:pb-0">
       <div className="container-page grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
-          <Logo name={siteSettings.siteName} className="font-display text-5xl leading-none tracking-tight" />
+          <Logo name={siteName} className="font-display text-5xl leading-none tracking-tight" />
           <p className="mt-4 text-sm text-muted">{dict.footer.tagline}</p>
           <ContactLinks className="mt-6" compact />
         </div>
@@ -43,7 +44,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       </div>
       <div className="border-t border-line">
         <p className="container-page py-6 text-xs text-subtle">
-          © {siteSettings.siteName}. {dict.footer.rights}
+          © {siteName}. {dict.footer.rights}
         </p>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { portfolioTracks } from "@/content/site";
+import { getPortfolio } from "@/lib/server/content";
 import { Container, PageHeader, Section } from "@/components/ui";
 import { PortfolioGrid } from "@/components/sections/PortfolioGrid";
 import { FinalCta } from "@/components/sections/Blocks";
@@ -21,7 +21,7 @@ export default async function PortfolioPage() {
       <Section>
         <Container>
           <PortfolioGrid
-            tracks={portfolioTracks}
+            tracks={await getPortfolio()}
             categoryLabels={dict.portfolio.categories}
             playerLabels={dict.player}
             emptyText={dict.portfolio.empty}

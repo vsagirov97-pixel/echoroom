@@ -1,6 +1,6 @@
 import "server-only";
 import type { Locale } from "@/i18n/config";
-import { getService } from "@/content/services";
+import { toServiceItem } from "./content";
 import { addDaysISO, getAvailableSlots, zonedDateISO, zonedToUtc } from "@/domain/availability";
 import { bookingRequestSchema, calendarAnswers, orderAnswers, projectAnswers } from "@/domain/booking-schema";
 import type { BookingStatus, ContactMethod, Prisma } from "@/generated/prisma/client";
@@ -68,7 +68,9 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
   const req = parsed.data;
   if (now.getTime() - req.startedAt < MIN_FILL_MS) return { ok: false, error: "spam" };
 
-  const service = getService(req.serviceId);
+  // Read directly (not from the page cache): a service switched off a second ago must not be bookable.
+  const row = await db.service.findFirst({ where: { id: req.serviceId, isActive: true } });
+  const service = row ? toServiceItem(row) : null;
   if (!service) return { ok: false, error: "unknown_service" };
 
   // Answers must match the service's form (the union schema accepts any of the three).
@@ -237,7 +239,7 @@ export async function changeStatus(input: ChangeStatusInput): Promise<ChangeStat
         const event = input.to === "CONFIRMED" ? (rescheduled ? "rescheduled" : "confirmed") : input.to === "REJECTED" ? "rejected" : "cancelled";
         const msg = clientMessage(locale, event, {
           ref: b.publicRef,
-          service: getService(b.serviceId)?.title[locale] ?? b.serviceTitle,
+          service: ((await tx.service.findUnique({ where: { id: b.serviceId }, select: { title: true } }))?.title as Record<string, string> | undefined)?.[locale] ?? b.serviceTitle,
           name: b.name,
           when: startsAt && endsAt ? formatWhen(startsAt, endsAt, locale, schedule.timezone) : undefined,
           note: input.note,

@@ -1,10 +1,11 @@
 import clsx from "clsx";
 import { Camera, Mail, MessageCircle, Phone, Send } from "lucide-react";
-import { siteSettings, type SiteSettings } from "@/content/site";
+import type { SiteSettings } from "@/content/site";
+import { getSettings } from "@/lib/server/content";
 
 type Item = { key: string; href: string; label: string; icon: React.ReactNode; external?: boolean; event: string };
 
-export function contactItems(s: SiteSettings = siteSettings): Item[] {
+export function contactItems(s: SiteSettings): Item[] {
   const items: Item[] = [];
   if (s.phone) items.push({ key: "phone", href: `tel:${s.phone.replace(/\s/g, "")}`, label: s.phone, icon: <Phone className="size-4" />, event: "contact_phone" });
   if (s.email) items.push({ key: "email", href: `mailto:${s.email}`, label: s.email, icon: <Mail className="size-4" />, event: "contact_email" });
@@ -15,8 +16,8 @@ export function contactItems(s: SiteSettings = siteSettings): Item[] {
 }
 
 /** Renders only the contact channels the owner has filled in. Renders nothing when none are set. */
-export function ContactLinks({ className, compact }: { className?: string; compact?: boolean }) {
-  const items = contactItems();
+export async function ContactLinks({ className, compact }: { className?: string; compact?: boolean }) {
+  const items = contactItems(await getSettings());
   if (!items.length) return null;
   return (
     <ul className={clsx("flex flex-wrap gap-2", className)}>

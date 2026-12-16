@@ -11,7 +11,7 @@ import { fmtDateTime, outboxLabel } from "@/components/admin/labels";
 export const metadata: Metadata = { title: "Уведомления" };
 
 async function List() {
-  await requireUser();
+  await requireUser(["OWNER", "ADMIN"]);
   const messages = await db.outboxMessage.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
   return (
     <>

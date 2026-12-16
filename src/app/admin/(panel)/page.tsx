@@ -10,29 +10,51 @@ import { fmtDateTime, fmtRange } from "@/components/admin/labels";
 
 export const metadata: Metadata = { title: "Обзор" };
 
-async function Dashboard() {
-  await requireUser();
+async function Dashboard({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const user = await requireUser();
+  const sp = await searchParams;
+  const forbidden = sp.error === "forbidden" && (
+    <p role="alert" className="mb-6 rounded-lg border border-danger/30 bg-danger/5 p-4 text-sm text-danger">У вашей роли нет доступа к этому разделу.</p>
+  );
+  if (user.role === "EDITOR") {
+    return (
+      <>
+        <PageTitle>Обзор</PageTitle>
+        {forbidden}
+        <Panel title="Ваши разделы">
+          <Link href="/admin/portfolio" className="font-semibold underline underline-offset-2">Портфолио</Link>
+          <p className="mt-2 text-sm text-muted">Роль «редактор» управляет портфолио. Заявки, цены и настройки доступны владельцу и администраторам.</p>
+        </Panel>
+      </>
+    );
+  }
   const now = new Date();
   const week = new Date(now.getTime() + 7 * 86_400_000);
-  const [counts, upcoming, recent, schedule, failed] = await Promise.all([
+  const [counts, upcoming, recent, schedule, failed, draftPrices, settings] = await Promise.all([
     db.booking.groupBy({ by: ["status"], _count: true }),
     db.booking.findMany({ where: { status: "CONFIRMED", startsAt: { gte: now, lt: week } }, orderBy: { startsAt: "asc" }, take: 10 }),
     db.booking.findMany({ where: { status: { in: ["NEW", "IN_REVIEW"] } }, orderBy: { createdAt: "desc" }, take: 10 }),
     getSchedule(),
     db.outboxMessage.count({ where: { status: "FAILED" } }),
+    db.service.count({ where: { isActive: true, priceDraft: true, priceType: { not: "INDIVIDUAL" } } }),
+    db.siteSettings.findUnique({ where: { id: 1 } }),
   ]);
+  const hasContacts = Boolean(settings && (settings.phone || settings.email) && settings.address);
   const count = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
 
-  const checklist = [
-    { ok: schedule.confirmedByOwner, text: "Рабочие часы студии подтверждены (сейчас действуют технические значения по умолчанию)" },
-    { ok: Boolean(ownerEmail()) && channels.email(), text: "Email-уведомления владельцу (SMTP_HOST, MAIL_FROM, OWNER_NOTIFY_EMAIL)" },
-    { ok: channels.telegram(), text: "Telegram-уведомления (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) — необязательно" },
-    { ok: failed === 0, text: failed ? `Есть неотправленные уведомления: ${failed}` : "Все уведомления доставлены или в очереди" },
+  const checklist: { ok: boolean; text: string; href?: string }[] = [
+    { ok: schedule.confirmedByOwner, href: "/admin/schedule", text: schedule.confirmedByOwner ? "Рабочие часы студии подтверждены" : "Подтвердите рабочие часы студии (сейчас действуют технические значения по умолчанию)" },
+    { ok: draftPrices === 0, href: "/admin/services", text: draftPrices ? `Подтвердите цены: ${draftPrices} помечены как предварительные` : "Цены подтверждены" },
+    { ok: hasContacts, href: "/admin/settings", text: hasContacts ? "Контакты студии заполнены" : "Заполните контакты и адрес студии" },
+    { ok: Boolean(ownerEmail()) && channels.email(), href: "/admin/notifications", text: "Email-уведомления владельцу (SMTP_HOST, MAIL_FROM, OWNER_NOTIFY_EMAIL)" },
+    { ok: channels.telegram(), href: "/admin/notifications", text: "Telegram-уведомления (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) — необязательно" },
+    { ok: failed === 0, href: "/admin/notifications", text: failed ? `Есть неотправленные уведомления: ${failed}` : "Все уведомления доставлены или в очереди" },
   ];
 
   return (
     <>
       <PageTitle>Обзор</PageTitle>
+      {forbidden}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Новые", count("NEW"), "/admin/bookings?status=NEW"],
@@ -90,7 +112,9 @@ async function Dashboard() {
           {checklist.map((c) => (
             <li key={c.text} className="flex gap-3 text-sm">
               <span className={c.ok ? "text-success" : "text-warning"} aria-hidden>{c.ok ? "✓" : "!"}</span>
-              <span className={c.ok ? "text-muted" : ""}>{c.text}</span>
+              <span className={c.ok ? "text-muted" : ""}>
+                {c.href && !c.ok ? <Link href={c.href} className="underline underline-offset-2">{c.text}</Link> : c.text}
+              </span>
             </li>
           ))}
         </ul>
@@ -99,10 +123,10 @@ async function Dashboard() {
   );
 }
 
-export default function AdminHome() {
+export default function AdminHome(props: PageProps<"/admin">) {
   return (
     <Suspense fallback={<Loading />}>
-      <Dashboard />
+      <Dashboard searchParams={props.searchParams} />
     </Suspense>
   );
 }

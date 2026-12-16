@@ -7,7 +7,12 @@ export const SMTP_PORT = 2525;
 export type Mail = { to: string[]; subject: string; text: string };
 
 export function readMailbox(): Mail[] {
-  return existsSync(MAILBOX_FILE) ? (JSON.parse(readFileSync(MAILBOX_FILE, "utf8")) as Mail[]) : [];
+  if (!existsSync(MAILBOX_FILE)) return [];
+  try {
+    return JSON.parse(readFileSync(MAILBOX_FILE, "utf8")) as Mail[];
+  } catch {
+    return []; // caught mid-replace; the next poll reads the complete file
+  }
 }
 
 /** Polls until a message matching `match` arrives (delivery runs after the HTTP response). */

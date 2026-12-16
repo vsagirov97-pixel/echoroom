@@ -1,0 +1,330 @@
+import { hash } from "@node-rs/argon2";
+import AxeBuilder from "@axe-core/playwright";
+import { test, expect, expectNoHorizontalOverflow, settle } from "./fixtures";
+import type { Page } from "@playwright/test";
+import { adminLogin, createBookingViaApi } from "./api";
+import { restore, snapshot, withDb } from "./db";
+import { makeWav, pngCover } from "./media-files";
+import { categorySlug, localizedPath } from "@/i18n/config";
+import ru from "@/messages/ru.json";
+
+/**
+ * Admin content management, checked on the public site in a real browser.
+ * Runs serially after all other projects and restores every row it changes.
+ */
+test.describe.configure({ mode: "serial" });
+
+let services: Record<string, unknown>[] = [];
+let settings: Record<string, unknown>[] = [];
+let schedule: Record<string, unknown>[] = [];
+
+test.beforeAll(async () => {
+  services = await snapshot("Service", "true");
+  settings = await snapshot("SiteSettings", "id = 1");
+  schedule = await snapshot("ScheduleSettings", "id = 1");
+  await withDb(async (c) => {
+    await c.query(`DELETE FROM "Service" WHERE id LIKE 'e2e-%'`);
+    await c.query(`DELETE FROM "BlockedPeriod" WHERE reason LIKE 'e2e%'`);
+    await c.query(
+      `INSERT INTO "User" (id, email, name, "passwordHash", role) VALUES ('e2e-editor', 'e2e-editor@example.com', 'E2E Editor', $1, 'EDITOR')
+       ON CONFLICT (email) DO UPDATE SET "passwordHash" = EXCLUDED."passwordHash", "isActive" = true`,
+      [await hash(process.env.E2E_ADMIN_PASSWORD!)],
+    );
+  });
+});
+
+test.afterAll(async () => {
+  // Safety net: whatever happened, put shared data back.
+  await restore("Service", services);
+  await restore("SiteSettings", settings);
+  await restore("ScheduleSettings", schedule);
+  await withDb(async (c) => {
+    await c.query(`DELETE FROM "Service" WHERE id LIKE 'e2e-%'`);
+    await c.query(`DELETE FROM "BlockedPeriod" WHERE reason LIKE 'e2e%'`);
+    await c.query(`DELETE FROM "PortfolioItem" WHERE title LIKE 'E2E%'`);
+  });
+});
+
+const saved = (page: Page) => expect(page.getByRole("status").filter({ hasText: "Сохранено" })).toBeVisible();
+
+test("price change and 'preliminary' flag show up on the public site", async ({ page }) => {
+  await adminLogin(page);
+  await page.goto("/admin/services");
+  await expect(page.getByText(/Цен с пометкой «предварительно»: \d+/)).toBeVisible();
+  await page.getByRole("link", { name: /Запись вокала под готовый минус/ }).click();
+
+  await page.getByLabel("Цена, €").fill("35");
+  await page.getByLabel("Цена предварительная").uncheck();
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await saved(page);
+
+  await page.goto(localizedPath("ru", "pricing"));
+  const row = page.getByRole("link", { name: /Запись вокала под готовый минус/ });
+  await expect(row).toContainText(/35\s€/);
+  // Home price preview: the card for this service no longer says "preliminary".
+  await page.goto("/ru");
+  const card = page.locator("div", { has: page.getByRole("heading", { name: "Запись вокала под готовый минус", level: 3 }) }).last();
+  await expect(card).toContainText(/35\s€/);
+  await expect(card).not.toContainText(ru.common.preliminary);
+
+  // Validation: a non-numeric price is refused with a message.
+  await page.goto("/admin/services/vocal-backing-track");
+  await page.getByLabel("Цена, €").fill("тридцать");
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("Укажите цену числом");
+  await expect(page.getByLabel("Цена, €")).toHaveValue("тридцать"); // input is kept after an error
+
+  // Restore through the UI (also proves the change goes back to the site).
+  await page.getByLabel("Цена, €").fill("30");
+  await page.getByLabel("Цена предварительная").check();
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await saved(page);
+  await page.goto(localizedPath("ru", "pricing"));
+  await expect(page.getByRole("link", { name: /Запись вокала под готовый минус/ })).toContainText(/30\s€/);
+});
+
+test("hiding a service removes it from the site and booking; the API refuses it", async ({ page, request }) => {
+  await adminLogin(page);
+  await page.goto("/admin/services/vocal-duet");
+  await page.getByLabel("Показывать на сайте").uncheck();
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await saved(page);
+
+  await page.goto(localizedPath("ru", "services", { slug: categorySlug("vocal", "ru") }));
+  await expect(page.getByText("Запись дуэта")).toHaveCount(0);
+  await page.goto(localizedPath("ru", "booking"));
+  await expect(page.getByRole("radio", { name: "Запись дуэта" })).toHaveCount(0);
+  const res = await createBookingViaApi(request, { serviceId: "vocal-duet" });
+  expect(res.status).toBe(400);
+  expect(res.body.error).toBe("unknown_service");
+
+  await page.goto("/admin/services/vocal-duet");
+  await page.getByLabel("Показывать на сайте").check();
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await saved(page);
+  await page.goto(localizedPath("ru", "booking"));
+  await expect(page.getByRole("radio", { name: "Запись дуэта" })).toBeVisible();
+});
+
+test("a new service can be created and appears in its category", async ({ page }) => {
+  await adminLogin(page);
+  await page.goto("/admin/services/new?category=lyrics");
+  await page.getByLabel("Идентификатор (для ссылок)").fill("e2e-lyrics-edit");
+  await page.getByLabel("Название (RU)").fill("Редактура текста песни");
+  await page.getByLabel("Название (LV)").fill("Dziesmas teksta rediģēšana");
+  await page.getByLabel("Название (EN)").fill("Lyrics editing");
+  await page.getByLabel("Описание (RU)").fill("Правим рифмы и ритм вашего текста.");
+  await page.getByRole("button", { name: "Создать услугу" }).click();
+  await expect(page).toHaveURL(/\/admin\/services\/e2e-lyrics-edit\?saved=1/);
+  await expect(page.getByText("Услуга создана.")).toBeVisible();
+
+  // Same id again → refused.
+  await page.goto("/admin/services/new?category=lyrics");
+  await page.getByLabel("Идентификатор (для ссылок)").fill("e2e-lyrics-edit");
+  await page.getByLabel("Название (RU)").fill("Дубль");
+  await page.getByRole("button", { name: "Создать услугу" }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("уже есть");
+
+  await page.goto(localizedPath("en", "services", { slug: categorySlug("lyrics", "en") }));
+  await expect(page.getByText("Lyrics editing")).toBeVisible();
+  await page.goto(localizedPath("ru", "pricing"));
+  await expect(page.getByText("Редактура текста песни")).toHaveCount(0); // individual price → not in the fixed-price list
+});
+
+test("contacts filled in admin appear on the site; clearing hides them again", async ({ page }) => {
+  await adminLogin(page);
+  await page.goto("/admin/settings");
+  await page.getByLabel("Телефон").fill("abc");
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("Телефон");
+  await expect(page.getByLabel("Телефон")).toHaveValue("abc");
+
+  await page.getByLabel("Телефон").fill("+371 20 000 000");
+  await page.getByLabel("Email").fill("studio@example.com");
+  await page.getByLabel("Telegram (имя пользователя)").fill("@echoroom_test");
+  await page.getByLabel("Адрес (RU)").fill("Рига, улица Тестовая 1");
+  await page.getByLabel("Адрес (EN)").fill("Riga, Test street 1");
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await saved(page);
+
+  await page.goto(localizedPath("ru", "contact"));
+  await expect(page.locator("main").getByText("Рига, улица Тестовая 1")).toBeVisible();
+  await expect(page.locator("footer").getByRole("link", { name: "+371 20 000 000" })).toHaveAttribute("href", "tel:+37120000000");
+  await expect(page.locator("footer").getByRole("link", { name: "Telegram" })).toHaveAttribute("href", "https://t.me/echoroom_test");
+  await page.goto("/en");
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(ld.join("")).toContain('"telephone":"+371 20 000 000"');
+
+  await page.goto("/admin/settings");
+  for (const f of ["Телефон", "Email", "Telegram (имя пользователя)", "Адрес (RU)", "Адрес (EN)"]) await page.getByLabel(f).fill("");
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await saved(page);
+  await page.goto(localizedPath("ru", "contact"));
+  await expect(page.getByText("Рига, улица Тестовая 1")).toHaveCount(0);
+  await expect(page.locator("footer").getByRole("link", { name: "Telegram" })).toHaveCount(0);
+  await expect(page.getByText(ru.contact.pending).first()).toBeVisible();
+});
+
+test("schedule: a closed weekday and a blocked day disappear from booking", async ({ page, request }) => {
+  const before = await (await request.get("/api/availability?duration=60")).json();
+  const day: string = before.days[4];
+  const weekday = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date(`${day}T12:00:00Z`).getUTCDay()];
+  const dayLabel = { mon: "Понедельник", tue: "Вторник", wed: "Среда", thu: "Четверг", fri: "Пятница", sat: "Суббота", sun: "Воскресенье" }[weekday]!;
+
+  await adminLogin(page);
+  await page.goto("/admin/schedule");
+  await page.getByLabel(dayLabel, { exact: true }).uncheck();
+  await page.getByRole("button", { name: "Сохранить расписание" }).click();
+  await expect(page.getByText("Расписание сохранено")).toBeVisible();
+  const closed = await (await request.get("/api/availability?duration=60")).json();
+  expect(closed.days).not.toContain(day);
+  expect(closed.days.every((d: string) => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date(`${d}T12:00:00Z`).getUTCDay()] !== weekday)).toBe(true);
+  await page.getByLabel(dayLabel, { exact: true }).check();
+  await page.getByRole("button", { name: "Сохранить расписание" }).click();
+  await expect(page.getByText("Расписание сохранено")).toBeVisible();
+
+  const other: string = before.days[6];
+  await page.getByLabel("С (дата)").fill(other);
+  await page.getByLabel("По (дата)").fill(other);
+  await page.getByLabel("Причина (для себя)").fill("e2e отпуск");
+  await page.getByRole("button", { name: "Заблокировать" }).click();
+  await expect(page.getByText("e2e отпуск")).toBeVisible();
+  const blocked = await (await request.get("/api/availability?duration=60")).json();
+  expect(blocked.days).not.toContain(other);
+  expect(blocked.days).toContain(day);
+  // Visitors see free times only — never the reason.
+  expect(JSON.stringify(blocked)).not.toContain("e2e");
+
+  page.on("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: /Удалить блокировку/ }).first().click();
+  await expect(page.getByText("e2e отпуск")).toHaveCount(0);
+  expect((await (await request.get("/api/availability?duration=60")).json()).days).toContain(other);
+});
+
+test("portfolio: upload, rights gate, publish, players play one at a time, A/B keeps position", async ({ page, request, browser, problems }) => {
+  problems.allow(/415/); // the rejected text file below
+  await adminLogin(page);
+  page.on("dialog", (d) => d.accept());
+
+  // Wrong file type is refused with a clear message.
+  await page.goto("/admin/portfolio/new");
+  await expect(page.getByLabel("Аудио — готовая версия («После»): выбрать файл").filter({ visible: true })).toBeEnabled(); // interactive
+  await page.getByLabel("Аудио — готовая версия («После»): выбрать файл").filter({ visible: true }).setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not audio at all") });
+  await expect(page.getByRole("alert").filter({ hasText: "Неподдерживаемый формат" })).toBeVisible();
+
+  // Work A with before/after + cover.
+  await page.getByLabel("Название").filter({ visible: true }).fill("E2E Трек A");
+  await page.getByLabel("Аудио — готовая версия («После»): выбрать файл").filter({ visible: true }).setInputFiles({ name: "after.wav", mimeType: "audio/wav", buffer: makeWav(440) });
+  await expect(page.getByText("after.wav")).toBeVisible();
+  await page.getByLabel("Аудио — исходная версия («До»), для сравнения: выбрать файл").filter({ visible: true }).setInputFiles({ name: "before.wav", mimeType: "audio/wav", buffer: makeWav(220) });
+  await expect(page.getByText("before.wav")).toBeVisible();
+  await page.getByLabel("Обложка: выбрать файл").filter({ visible: true }).setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: pngCover });
+  await expect(page.getByText("cover.png")).toBeVisible();
+  await page.getByLabel("Показывать на сайте").filter({ visible: true }).check();
+  await page.getByRole("button", { name: "Добавить работу" }).filter({ visible: true }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("только после подтверждения прав");
+  await expect(page.getByLabel("Название").filter({ visible: true })).toHaveValue("E2E Трек A");
+  await expect(page.getByLabel("Показывать на сайте").filter({ visible: true })).toBeChecked();
+
+  await page.getByLabel("Права на публикацию подтверждены").filter({ visible: true }).check();
+  await page.getByRole("button", { name: "Добавить работу" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/admin\/portfolio\/\w+\?saved=1/);
+  const afterUrl = await page.locator("audio").filter({ visible: true }).first().getAttribute("src");
+
+  // Work B, saved as a draft first: its file is not public.
+  await page.goto("/admin/portfolio/new");
+  await expect(page.getByLabel("Аудио — готовая версия («После»): выбрать файл").filter({ visible: true })).toBeEnabled();
+  await page.getByLabel("Название").filter({ visible: true }).fill("E2E Трек B");
+  await page.getByLabel("Аудио — готовая версия («После»): выбрать файл").filter({ visible: true }).setInputFiles({ name: "b.wav", mimeType: "audio/wav", buffer: makeWav(660) });
+  await expect(page.getByText("b.wav")).toBeVisible();
+  await page.getByRole("button", { name: "Добавить работу" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/saved=1/);
+  const draftUrl = (await page.locator("audio").filter({ visible: true }).first().getAttribute("src"))!;
+  expect((await request.get(draftUrl)).status()).toBe(404); // anonymous request
+  expect((await page.request.get(draftUrl)).status()).toBe(200); // signed-in admin
+  await page.getByLabel("Права на публикацию подтверждены").filter({ visible: true }).check();
+  await page.getByLabel("Показывать на сайте").filter({ visible: true }).check();
+  await page.getByRole("button", { name: "Сохранить" }).filter({ visible: true }).click();
+  await expect(page.getByText("Сохранено и опубликовано.")).toBeVisible();
+
+  // Published audio supports HTTP Range (seeking).
+  const ranged = await request.get(afterUrl!, { headers: { Range: "bytes=0-99" } });
+  expect(ranged.status()).toBe(206);
+  expect(ranged.headers()["content-range"]).toMatch(/^bytes 0-99\/\d+$/);
+
+  // Public site, as a visitor.
+  const visitor = await browser.newContext();
+  const v = await visitor.newPage();
+  await v.goto(localizedPath("ru", "portfolio"));
+  await expect(v.getByText(ru.portfolio.empty)).toHaveCount(0);
+  const playA = v.getByRole("button", { name: `${ru.player.play}: E2E Трек A` });
+  const playB = v.getByRole("button", { name: `${ru.player.play}: E2E Трек B` });
+  await expect(playA).toBeVisible();
+  await expect(playB).toBeVisible();
+
+  const state = () => v.locator("audio").evaluateAll((as) => (as as HTMLAudioElement[]).map((a) => ({ src: a.getAttribute("src"), paused: a.paused, t: a.currentTime })));
+  await playA.click();
+  await expect.poll(async () => (await state()).find((a) => a.src === afterUrl)?.t ?? 0, { timeout: 8000 }).toBeGreaterThan(1);
+  await playB.click();
+  await expect.poll(async () => (await state()).filter((a) => !a.paused).length).toBe(1);
+  const playingNow = (await state()).find((a) => !a.paused)!;
+  expect(playingNow.src).not.toBe(afterUrl);
+
+  // A/B: start A again, switch to "До" — the before-version continues from the same second.
+  await v.getByRole("button", { name: `${ru.player.play}: E2E Трек A` }).click();
+  await expect.poll(async () => (await state()).find((a) => a.src === afterUrl)?.t ?? 0).toBeGreaterThan(1.5);
+  const posBefore = (await state()).find((a) => a.src === afterUrl)!.t;
+  await v.getByRole("radio", { name: ru.player.before }).first().click();
+  await expect(v.getByRole("radio", { name: ru.player.before }).first()).toHaveAttribute("aria-checked", "true");
+  const s2 = await state();
+  const beforeTrack = s2.find((a) => !a.paused)!;
+  expect(beforeTrack.src).not.toBe(afterUrl);
+  expect(Math.abs(beforeTrack.t - posBefore)).toBeLessThan(0.75);
+  expect(s2.filter((a) => !a.paused)).toHaveLength(1);
+  // Player with real tracks: accessibility (incl. contrast of the A/B switch) and a settled screenshot.
+  await settle(v);
+  const { violations } = await new AxeBuilder({ page: v }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  await v.screenshot({ path: "test-results/screenshots/desktop/ru-portfolio-with-tracks.png", fullPage: true });
+  await v.setViewportSize({ width: 390, height: 844 });
+  await expectNoHorizontalOverflow(v);
+  await v.screenshot({ path: "test-results/screenshots/mobile/ru-portfolio-with-tracks.png", fullPage: true });
+  await visitor.close();
+
+  // Delete both works → the public page returns to the honest empty state.
+  for (const title of ["E2E Трек A", "E2E Трек B"]) {
+    await page.goto("/admin/portfolio");
+    await page.getByRole("link", { name: new RegExp(title) }).click();
+    await page.getByRole("button", { name: "Удалить работу" }).click();
+    await expect(page).toHaveURL(/\/admin\/portfolio$/);
+  }
+  await page.goto(localizedPath("ru", "portfolio"));
+  await expect(page.getByText(ru.portfolio.empty)).toBeVisible();
+});
+
+test("editor role can manage the portfolio but not prices or bookings", async ({ page }) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("e2e-editor@example.com");
+  await page.getByLabel("Пароль").fill(process.env.E2E_ADMIN_PASSWORD!);
+  await page.getByRole("button", { name: "Войти" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/portfolio");
+  await expect(page.getByRole("heading", { name: "Портфолио" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Админка" }).getByRole("link")).toHaveText(["Обзор", "Портфолио"]);
+  for (const path of ["/admin/services", "/admin/settings", "/admin/schedule", "/admin/bookings", "/admin/notifications"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/admin\?error=forbidden/);
+    await expect(page.locator("main").getByRole("alert")).toHaveText("У вашей роли нет доступа к этому разделу.");
+  }
+});
+
+test("admin content pages fit on a phone", async ({ page }) => {
+  await adminLogin(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/admin", "/admin/services", "/admin/services/vocal-solo", "/admin/schedule", "/admin/settings", "/admin/portfolio", "/admin/portfolio/new", "/admin/bookings"]) {
+    await page.goto(path);
+    await expect(page.locator("h1")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({ path: `test-results/screenshots/mobile/admin${path.replaceAll("/", "-").replace("-admin", "") || "-home"}.png`, fullPage: true });
+  }
+});

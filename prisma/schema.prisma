@@ -239,3 +239,117 @@ model BookingCounter {
   year  Int @id
   value Int
 }
+
+// ——— Content managed in the admin panel ———
+// Service categories (7 directions) stay in code: URLs and SEO are tied to them.
+
+enum PriceType {
+  FIXED
+  FROM
+  INDIVIDUAL
+}
+
+enum PriceUnit {
+  HOUR
+  PROJECT
+  TRACK
+}
+
+enum BookingMode {
+  CALENDAR
+  ORDER
+  PROJECT
+}
+
+model Service {
+  /// Stable id, also used in links (?service=…) and stored on bookings.
+  id          String      @id
+  categoryId  String
+  /// {"ru": "...", "lv": "...", "en": "..."}
+  title       Json
+  description Json
+  /// Array of {"ru","lv","en"}
+  includes    Json
+  duration    Json
+  priceType   PriceType
+  /// Euro cents; null for INDIVIDUAL
+  priceAmount Int?
+  priceUnit   PriceUnit?
+  /// True until the owner confirms the price — shown as "preliminary" on the site.
+  priceDraft  Boolean     @default(true)
+  bookingMode BookingMode
+  popular     Boolean     @default(false)
+  isActive    Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  updatedAt   DateTime    @updatedAt
+
+  @@index([categoryId, sortOrder])
+}
+
+/// Singleton (id = 1). Empty fields are hidden on the public site.
+model SiteSettings {
+  id           Int      @id @default(1)
+  siteName     String   @default("EchoRoom")
+  phone        String?
+  email        String?
+  /// Username without @
+  telegram     String?
+  /// International number, digits only
+  whatsapp     String?
+  instagram    String?
+  address      Json?
+  geoLat       Float?
+  geoLng       Float?
+  openingHours Json?
+  updatedAt    DateTime @updatedAt
+}
+
+enum MediaKind {
+  AUDIO
+  IMAGE
+}
+
+model Media {
+  id           String    @id @default(cuid())
+  kind         MediaKind
+  /// Path inside the storage (local folder or S3 bucket)
+  storageKey   String    @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  createdAt    DateTime  @default(now())
+  uploadedById String?
+  audioFor     PortfolioItem[] @relation("audio")
+  compareFor   PortfolioItem[] @relation("compare")
+  coverFor     PortfolioItem[] @relation("cover")
+}
+
+enum PortfolioCategory {
+  VOCAL
+  MIXING
+  PROCESSING
+  ARRANGEMENT
+  FULL_CYCLE
+  MUSIC
+}
+
+model PortfolioItem {
+  id              String            @id @default(cuid())
+  title           String
+  artist          String?
+  category        PortfolioCategory
+  description     Json?
+  audioId         String
+  audio           Media             @relation("audio", fields: [audioId], references: [id], onDelete: Restrict)
+  /// Optional "before" version for the A/B comparison
+  compareAudioId  String?
+  compareAudio    Media?            @relation("compare", fields: [compareAudioId], references: [id], onDelete: SetNull)
+  coverId         String?
+  cover           Media?            @relation("cover", fields: [coverId], references: [id], onDelete: SetNull)
+  /// The owner confirms the right to publish (artist's consent, licences). Required to publish.
+  rightsConfirmed Boolean           @default(false)
+  isPublished     Boolean           @default(false)
+  sortOrder       Int               @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/config";
-import { categories, genres, productionStages, services } from "@/content/services";
+import { categories, genres, productionStages } from "@/content/services";
+import { getServices } from "@/lib/server/content";
 import { Container, PageHeader, Section } from "@/components/ui";
 import { BookingWizard, type WizardService } from "@/components/booking/BookingWizard";
 import { pageMetadata } from "@/lib/seo";
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BookingPage() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
-  const wizardServices: WizardService[] = services.map((s) => ({
+  const wizardServices: WizardService[] = (await getServices()).map((s) => ({
     id: s.id,
     title: s.title[locale],
     group: categories.find((c) => c.id === s.categoryId)!.title[locale],

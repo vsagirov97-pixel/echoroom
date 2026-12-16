@@ -4,11 +4,35 @@ import { requireUser } from "@/lib/server/auth";
 import { logoutAction } from "../actions";
 import { Logo } from "@/components/site/Logo";
 
-const nav = [
-  { href: "/admin", label: "Обзор" },
-  { href: "/admin/bookings", label: "Заявки" },
-  { href: "/admin/notifications", label: "Уведомления" },
+import type { Role } from "@/generated/prisma/enums";
+
+const ALL: Role[] = ["OWNER", "ADMIN", "EDITOR"];
+const MANAGERS: Role[] = ["OWNER", "ADMIN"];
+const nav: { href: string; label: string; roles: Role[] }[] = [
+  { href: "/admin", label: "Обзор", roles: ALL },
+  { href: "/admin/bookings", label: "Заявки", roles: MANAGERS },
+  { href: "/admin/services", label: "Услуги и цены", roles: MANAGERS },
+  { href: "/admin/schedule", label: "Расписание", roles: MANAGERS },
+  { href: "/admin/portfolio", label: "Портфолио", roles: ALL },
+  { href: "/admin/settings", label: "Настройки", roles: MANAGERS },
+  { href: "/admin/notifications", label: "Уведомления", roles: MANAGERS },
 ];
+
+/** Only the sections the signed-in role may open. */
+async function Nav() {
+  const user = await requireUser();
+  return (
+    <>
+      {nav
+        .filter((n) => n.roles.includes(user.role))
+        .map((n) => (
+          <Link key={n.href} href={n.href} className="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-muted hover:bg-fg/5 hover:text-fg">
+            {n.label}
+          </Link>
+        ))}
+    </>
+  );
+}
 
 async function UserBox() {
   const user = await requireUser();
@@ -27,16 +51,14 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
     <div className="min-h-dvh">
       <header className="border-b border-line bg-elevated">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3 md:h-16 md:flex-nowrap md:py-0">
-          <div className="contents md:flex md:items-center md:gap-8">
+          <div className="contents md:flex md:min-w-0 md:items-center md:gap-8">
             <Link href="/admin" aria-label="Обзор" className="order-1 md:order-none">
               <Logo name="EchoRoom" className="font-display text-2xl leading-none" />
             </Link>
-            <nav aria-label="Админка" className="order-3 -mx-2 flex w-full gap-1 overflow-x-auto md:order-none md:mx-0 md:w-auto">
-              {nav.map((n) => (
-                <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 text-sm font-medium text-muted hover:bg-fg/5 hover:text-fg">
-                  {n.label}
-                </Link>
-              ))}
+            <nav aria-label="Админка" className="order-3 -mx-2 flex w-full min-w-0 gap-1 overflow-x-auto md:order-none md:mx-0 md:w-auto">
+              <Suspense fallback={null}>
+                <Nav />
+              </Suspense>
             </nav>
           </div>
           <div className="order-2">

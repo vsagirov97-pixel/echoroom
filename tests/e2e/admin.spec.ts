@@ -80,7 +80,7 @@ test("reject a project request without notifying; notes are saved", async ({ pag
   const ref: string = created.body.ref;
 
   await adminLogin(page);
-  await page.getByRole("link", { name: "Заявки", exact: true }).click();
+  await page.getByRole("navigation", { name: "Админка" }).getByRole("link", { name: "Заявки", exact: true }).click();
   await page.getByRole("searchbox", { name: "Поиск" }).or(page.getByLabel("Поиск")).fill(ref);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("row")).toHaveCount(2); // header + one result
@@ -107,7 +107,7 @@ test("reject a project request without notifying; notes are saved", async ({ pag
 
 test("notifications page lists sent mail; logout ends the session", async ({ page }) => {
   await adminLogin(page);
-  await page.getByRole("link", { name: "Уведомления" }).click();
+  await page.getByRole("navigation", { name: "Админка" }).getByRole("link", { name: "Уведомления" }).click();
   await expect(page.getByText("Email: подключён")).toBeVisible();
   await expect(page.getByText("Отправлено").first()).toBeVisible();
   await page.getByRole("button", { name: "Выйти" }).click();

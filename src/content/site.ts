@@ -1,9 +1,9 @@
 /**
- * Site settings. Becomes the `SiteSettings` row in the database (stage 4) and is
- * edited in the admin panel. Every contact field is intentionally EMPTY until the
- * owner provides real data — empty fields are hidden on the public site.
+ * Site settings TYPE and fallback values. The real values live in the `SiteSettings`
+ * database row (Admin → Settings) and are read via getSettings() in src/lib/server/content.ts.
+ * Every contact field is EMPTY until the owner provides real data — empty fields are hidden.
  */
-import type { L, PortfolioTrack } from "./types";
+import type { L } from "./types";
 
 export type SiteSettings = {
   siteName: string;
@@ -33,9 +33,6 @@ export const siteSettings: SiteSettings = {
   openingHours: null,
 };
 
-/** Portfolio is empty until the owner uploads real works with confirmed rights. */
-export const portfolioTracks: PortfolioTrack[] = [];
-
 /** Only real reviews with the author's consent are ever published. None yet. */
 export const testimonials: { id: string; author: string; text: string }[] = [];
 
@@ -45,6 +42,3 @@ export const equipment: { group: string; items: string[] }[] = [];
 /** Studio photos — uploaded by the owner. */
 export const studioPhotos: { src: string; alt: L }[] = [];
 
-export function hasAnyContact(s: SiteSettings = siteSettings) {
-  return Boolean(s.phone || s.email || s.telegram || s.whatsapp || s.instagram || s.address);
-}

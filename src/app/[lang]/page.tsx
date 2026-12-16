@@ -3,9 +3,10 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath, type Locale } from "@/i18n/config";
-import { categories, productionStages, services } from "@/content/services";
-import type { Price } from "@/content/types";
-import { portfolioTracks, testimonials } from "@/content/site";
+import { categories, productionStages } from "@/content/services";
+import { getPortfolio, getServices } from "@/lib/server/content";
+import type { Price, ServiceItem } from "@/content/types";
+import { testimonials } from "@/content/site";
 import { Badge, ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { Hero } from "@/components/sections/Hero";
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Lowest priced service in a category, so the index can say "from …" without inventing a number. */
-function minPrice(categoryId: string): Price | undefined {
+function minPrice(services: ServiceItem[], categoryId: string): Price | undefined {
   return services
     .filter((s) => s.categoryId === categoryId && s.price.type !== "individual" && s.price.amount != null)
     .sort((a, b) => a.price.amount! - b.price.amount!)[0]?.price;
@@ -30,6 +31,7 @@ function minPrice(categoryId: string): Price | undefined {
 export default async function HomePage() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
+  const [services, portfolioTracks] = await Promise.all([getServices(), getPortfolio()]);
   const pricePreview = ["vocal-backing-track", "vocal-processing", "vocal-mix", "mastering"]
     .map((id) => services.find((s) => s.id === id && s.price.type !== "individual"))
     .filter((s) => !!s);
@@ -55,7 +57,7 @@ export default async function HomePage() {
             {categories.map((c, i) => (
               <ServiceRow key={c.id} index={i + 1} locale={locale} href={localizedPath(locale, "services", { slug: categorySlug(c.id, locale) })}
                 title={c.title[locale]} tagline={c.tagline[locale]}
-                price={minPrice(c.id)} dict={dict} />
+                price={minPrice(services, c.id)} dict={dict} />
             ))}
           </ul>
         </Container>

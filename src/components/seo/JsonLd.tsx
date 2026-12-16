@@ -1,4 +1,5 @@
 import { siteSettings } from "@/content/site";
+import { getSettings } from "@/lib/server/content";
 import { localizedPath, type Locale } from "@/i18n/config";
 
 function JsonLd({ data }: { data: object }) {
@@ -6,8 +7,8 @@ function JsonLd({ data }: { data: object }) {
 }
 
 /** Schema.org RecordingStudio (a LocalBusiness subtype). Only filled-in settings are emitted — nothing is invented. */
-export function LocalBusinessJsonLd({ locale }: { locale: Locale }) {
-  const s = siteSettings;
+export async function LocalBusinessJsonLd({ locale }: { locale: Locale }) {
+  const s = await getSettings();
   const url = new URL(localizedPath(locale, "home"), s.siteUrl).toString();
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",

@@ -3,7 +3,7 @@ import { ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/compo
 import { ContactLinks } from "@/components/site/ContactLinks";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { hasAnyContact, siteSettings } from "@/content/site";
+import { getSettings, hasAnyContact } from "@/lib/server/content";
 
 export function Steps({ dict, index }: { dict: Dictionary; index?: number }) {
   return (
@@ -57,8 +57,8 @@ export function FaqJsonLd({ dict }: { dict: Dictionary }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-export function ContactsBlock({ dict, locale, index }: { dict: Dictionary; locale: Locale; index?: number }) {
-  const s = siteSettings;
+export async function ContactsBlock({ dict, locale, index }: { dict: Dictionary; locale: Locale; index?: number }) {
+  const s = await getSettings();
   return (
     <Section className="pt-0">
       <Container>
@@ -68,7 +68,7 @@ export function ContactsBlock({ dict, locale, index }: { dict: Dictionary; local
           title={dict.home.contactsTitle}
           action={<ButtonLink href={localizedPath(locale, "contact")} variant="secondary">{dict.nav.contact}</ButtonLink>}
         />
-        {hasAnyContact() ? (
+        {hasAnyContact(s) ? (
           <div className="grid gap-6 border-t border-line pt-8 md:grid-cols-3">
             {s.address && (
               <p className="flex gap-3">

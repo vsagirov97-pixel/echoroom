@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Info } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath } from "@/i18n/config";
-import { categories, services } from "@/content/services";
+import { categories } from "@/content/services";
+import { getServices } from "@/lib/server/content";
 import { ButtonLink, Container, PageHeader, Section } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { CategoryIcon } from "@/components/ui/Icon";
@@ -19,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PricingPage() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
+  const services = await getServices();
   const pricedCats = categories.filter((c) => services.some((s) => s.categoryId === c.id && s.price.type !== "individual"));
   const individualCats = categories.filter((c) => !pricedCats.includes(c));
 

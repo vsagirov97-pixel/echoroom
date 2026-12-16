@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import pg from "pg";
 import { hash } from "@node-rs/argon2";
 import { SMTPServer } from "smtp-server";
@@ -43,7 +43,9 @@ export default async function globalSetup() {
       simpleParser(stream)
         .then((m) => {
           mails.push({ to: session.envelope.rcptTo.map((r) => r.address), subject: m.subject ?? "", text: m.text ?? "" });
-          writeFileSync(MAILBOX_FILE, JSON.stringify(mails, null, 2));
+          // Atomic write: readers never see a half-written file.
+          writeFileSync(`${MAILBOX_FILE}.tmp`, JSON.stringify(mails, null, 2));
+          renameSync(`${MAILBOX_FILE}.tmp`, MAILBOX_FILE);
           cb();
         })
         .catch(cb);

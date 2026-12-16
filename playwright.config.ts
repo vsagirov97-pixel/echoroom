@@ -28,9 +28,18 @@ export default defineConfig({
     timezoneId: "Europe/Riga",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "tablet", use: { ...devices["Desktop Chrome"], viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    { name: "desktop", testIgnore: /content\.spec/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "tablet", testIgnore: /content\.spec/, use: { ...devices["Desktop Chrome"], viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
+    { name: "mobile", testIgnore: /content\.spec/, use: { ...devices["Pixel 7"] } },
+    // Admin content tests change shared data (prices, contacts, schedule, portfolio):
+    // they run alone, after the others, one by one, and restore everything at the end.
+    {
+      name: "content",
+      testMatch: /content\.spec/,
+      dependencies: ["desktop", "tablet", "mobile"],
+      fullyParallel: false,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
@@ -38,6 +47,9 @@ export default defineConfig({
         command: `npm run start -- -p ${PORT}`,
         url: `${baseURL}/ru`,
         reuseExistingServer: !process.env.CI,
+        // Server errors (e.g. failed background regeneration) show up in the test log.
+        stdout: "pipe",
+        stderr: "pipe",
         timeout: 60_000,
         // Tests send many requests from one IP; production keeps the default limit.
         env: {

@@ -1,6 +1,8 @@
 /**
- * Initial service catalogue. In stage 4 this becomes seed data for the database
- * and is then managed from the admin panel.
+ * Categories (structural, tied to URLs) + the INITIAL service list.
+ * Services live in the database and are edited in Admin → Services; `seedServices`
+ * is only used by `prisma/seed.ts` to create the first rows. The public site and the
+ * booking API read services from the database (src/lib/server/content.ts).
  *
  * PRICES: only the starting prices given in the brief are used
  * (vocal recording from 30 €/h, vocal processing from 30 €, vocal mixing from 50 €, mastering from 50 €).
@@ -164,7 +166,7 @@ export const categories: ServiceCategory[] = [
 
 const s = (item: ServiceItem) => item;
 
-export const services: ServiceItem[] = [
+export const seedServices: ServiceItem[] = [
   // ——— Vocal recording ———
   s({
     id: "vocal-backing-track",
@@ -546,9 +548,4 @@ export const genres = ["Pop", "Estrada", "Dance", "Electronic", "Ballad", "Rock"
 export function getCategory(id: string) {
   return categories.find((c) => c.id === id);
 }
-export function servicesIn(categoryId: string) {
-  return services.filter((s) => s.categoryId === categoryId);
-}
-export function getService(id: string) {
-  return services.find((s) => s.id === id);
-}
+

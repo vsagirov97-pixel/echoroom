@@ -6,6 +6,7 @@
  */
 import { db } from "../scripts/db";
 import { defaultSchedule } from "../src/content/schedule";
+import { seedServices } from "../src/content/services";
 
 async function main() {
   await db.scheduleSettings.upsert({
@@ -24,7 +25,37 @@ async function main() {
       confirmedByOwner: false,
     },
   });
-  console.log("Seed done: schedule defaults (not confirmed by owner).");
+
+  // Services: create missing rows only — never overwrite what the owner edited.
+  const mode = { calendar: "CALENDAR", order: "ORDER", project: "PROJECT" } as const;
+  let created = 0;
+  for (const [i, s] of seedServices.entries()) {
+    const exists = await db.service.findUnique({ where: { id: s.id }, select: { id: true } });
+    if (exists) continue;
+    await db.service.create({
+      data: {
+        id: s.id,
+        categoryId: s.categoryId,
+        title: s.title,
+        description: s.description,
+        includes: s.includes,
+        duration: s.duration,
+        priceType: s.price.type === "fixed" ? "FIXED" : s.price.type === "from" ? "FROM" : "INDIVIDUAL",
+        priceAmount: s.price.amount ?? null,
+        priceUnit: s.price.unit ? (s.price.unit.toUpperCase() as "HOUR" | "PROJECT" | "TRACK") : null,
+        priceDraft: true,
+        bookingMode: mode[s.bookingMode],
+        popular: Boolean(s.popular),
+        sortOrder: i * 10,
+      },
+    });
+    created++;
+  }
+
+  // Site settings: name only. Contacts stay empty until the owner fills them in.
+  await db.siteSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1, siteName: process.env.NEXT_PUBLIC_SITE_NAME ?? "EchoRoom" } });
+
+  console.log(`Seed done: schedule defaults (not confirmed by owner), ${created} new services (prices marked preliminary), site settings.`);
 }
 
 main().finally(() => db.$disconnect());

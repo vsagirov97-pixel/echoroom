@@ -137,3 +137,14 @@ export function Header({ locale, labels, siteName }: { locale: Locale; labels: N
     </header>
   );
 }
+
+/** Static header (logo only) shown for an instant while the interactive header loads. Same height, no layout shift. */
+export function HeaderFallback({ siteName }: { siteName: string }) {
+  return (
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-transparent">
+      <div className="container-page flex h-16 items-center md:h-20">
+        <Logo name={siteName} />
+      </div>
+    </header>
+  );
+}

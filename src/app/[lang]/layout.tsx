@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "../globals.css";
 import { locales, localizedPath } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { siteSettings } from "@/content/site";
-import { Header } from "@/components/site/Header";
+import { getSettings } from "@/lib/server/content";
+import { Header, HeaderFallback } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MobileCtaBar } from "@/components/site/MobileCtaBar";
 import { CookieConsent } from "@/components/site/CookieConsent";
@@ -15,12 +17,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary();
+  const { siteName } = await getSettings();
   return {
     metadataBase: new URL(siteSettings.siteUrl),
-    title: { default: `${dict.meta.homeTitle} | ${siteSettings.siteName}`, template: `%s | ${siteSettings.siteName}` },
+    title: { default: `${dict.meta.homeTitle} | ${siteName}`, template: `%s | ${siteName}` },
     description: dict.meta.homeDescription,
-    applicationName: siteSettings.siteName,
-    openGraph: { siteName: siteSettings.siteName, type: "website" },
+    applicationName: siteName,
+    openGraph: { siteName, type: "website" },
   };
 }
 
@@ -32,6 +35,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
+  const { siteName } = await getSettings();
 
   return (
     <html lang={locale}>
@@ -42,10 +46,16 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         >
           {dict.nav.skipToContent}
         </a>
-        <Header locale={locale} siteName={siteSettings.siteName} labels={dict.nav} />
+        {/* Header/CTA read the URL (active link, language switch): Suspense lets pages that are
+            built without a known URL (e.g. on background regeneration) still prerender. */}
+        <Suspense fallback={<HeaderFallback siteName={siteName} />}>
+          <Header locale={locale} siteName={siteName} labels={dict.nav} />
+        </Suspense>
         <main id="main">{children}</main>
         <Footer locale={locale} dict={dict} />
-        <MobileCtaBar locale={locale} label={dict.nav.book} />
+        <Suspense fallback={null}>
+          <MobileCtaBar locale={locale} label={dict.nav.book} />
+        </Suspense>
         <CookieConsent labels={{ ...dict.cookies, policy: dict.footer.cookies }} policyHref={localizedPath(locale, "cookies")} />
         <SinglePlayback />
       </body>

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -5,8 +6,8 @@ import { ArrowRight, Clock, Info } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categoryIdBySlug, categorySlug, isLocale, localizedPath, locales } from "@/i18n/config";
 import { serviceCategorySlugs } from "@/content/slugs";
-import { genres, getCategory, productionStages, servicesIn } from "@/content/services";
-import { portfolioTracks } from "@/content/site";
+import { genres, getCategory, productionStages } from "@/content/services";
+import { getPortfolio, getServices } from "@/lib/server/content";
 import { Badge, ButtonLink, Container, Eyebrow, Section } from "@/components/ui";
 import { CategoryIcon } from "@/components/ui/Icon";
 import { PriceTag } from "@/components/ui/PriceTag";
@@ -53,11 +54,23 @@ function ctaFor(mode: BookingMode, dict: Awaited<ReturnType<typeof getDictionary
   return mode === "calendar" ? dict.common.bookTime : mode === "order" ? dict.common.requestService : dict.common.discussProject;
 }
 
-export default async function CategoryPage({ params }: PageProps<"/[lang]/services/[slug]">) {
+/**
+ * The slug is request data when this route is built without a known URL (background
+ * regeneration), so the page body sits behind Suspense. Known slugs are still fully prerendered.
+ */
+export default function CategoryPage({ params }: PageProps<"/[lang]/services/[slug]">) {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <CategoryContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CategoryContent({ params }: { params: Promise<{ slug: string }> }) {
   const { locale, category } = await resolve(params);
   const dict = await getDictionary(locale);
-  const items = servicesIn(category.id);
-  const works = portfolioTracks.filter((t) => portfolioFor[category.id]?.includes(t.category));
+  const items = (await getServices()).filter((s) => s.categoryId === category.id);
+  const works = (await getPortfolio()).filter((t) => portfolioFor[category.id]?.includes(t.category));
   const showBeforeAfter = category.id === "mixing";
 
   return (
