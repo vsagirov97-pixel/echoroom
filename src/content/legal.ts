@@ -1,0 +1,54 @@
+/**
+ * DRAFT legal texts. They describe how the site is built to handle data, and mark
+ * every fact only the owner can supply with [ … ]. They are NOT legal advice and
+ * must be reviewed by a lawyer before launch.
+ */
+import type { Locale } from "@/i18n/config";
+
+type Section = { h: string; p: string[] };
+type Doc = Record<Locale, Section[]>;
+
+export const privacyPolicy: Doc = {
+  ru: [
+    { h: "1. Кто обрабатывает данные", p: ["Контролёр данных: [наименование юридического лица / ИП, регистрационный номер, адрес]. Контакт по вопросам данных: [email]."] },
+    { h: "2. Какие данные мы собираем", p: ["Данные из форм заявок: имя, телефон, email, предпочтительный способ связи, описание задачи и комментарии.", "Технические данные: обезличенный IP-адрес для защиты от спама, данные о согласии на cookie."] },
+    { h: "3. Цели и правовые основания", p: ["Ответ на заявку и подготовка к оказанию услуги — шаги по запросу субъекта до заключения договора (ст. 6(1)(b) GDPR).", "Защита сайта от злоупотреблений — законный интерес (ст. 6(1)(f) GDPR).", "Аналитика — только с вашего согласия (ст. 6(1)(a) GDPR)."] },
+    { h: "4. Сроки хранения", p: ["Заявки — [24] месяца после завершения работы, отклонённые и отменённые заявки — [6] месяцев, после чего данные автоматически обезличиваются. Сроки уточняются владельцем."] },
+    { h: "5. Получатели данных", p: ["Поставщики хостинга, электронной почты и хранения файлов, действующие по нашему поручению: [список поставщиков и стран размещения]."] },
+    { h: "6. Ваши права", p: ["Вы можете запросить доступ к своим данным, их исправление, удаление, ограничение обработки, переносимость, а также отозвать согласие. Напишите на [email]. Вы также вправе подать жалобу в Государственную инспекцию данных Латвии (Datu valsts inspekcija)."] },
+  ],
+  lv: [
+    { h: "1. Kas apstrādā datus", p: ["Datu pārzinis: [juridiskās personas nosaukums, reģistrācijas numurs, adrese]. Kontakts datu jautājumos: [e-pasts]."] },
+    { h: "2. Kādus datus mēs vācam", p: ["Pieteikumu veidlapu dati: vārds, tālrunis, e-pasts, vēlamais saziņas veids, uzdevuma apraksts un komentāri.", "Tehniskie dati: anonimizēta IP adrese aizsardzībai pret surogātpastu, dati par piekrišanu sīkdatnēm."] },
+    { h: "3. Mērķi un tiesiskais pamats", p: ["Atbilde uz pieteikumu un sagatavošanās pakalpojuma sniegšanai — pasākumi pēc datu subjekta pieprasījuma pirms līguma noslēgšanas (VDAR 6. panta 1. punkta b) apakšpunkts).", "Vietnes aizsardzība pret ļaunprātīgu izmantošanu — leģitīmās intereses (VDAR 6. panta 1. punkta f) apakšpunkts).", "Analītika — tikai ar jūsu piekrišanu (VDAR 6. panta 1. punkta a) apakšpunkts)."] },
+    { h: "4. Glabāšanas termiņi", p: ["Pieteikumi — [24] mēneši pēc darba pabeigšanas, noraidītie un atceltie pieteikumi — [6] mēneši, pēc tam dati tiek automātiski anonimizēti. Termiņus precizē īpašnieks."] },
+    { h: "5. Datu saņēmēji", p: ["Hostinga, e-pasta un failu glabāšanas pakalpojumu sniedzēji, kas darbojas mūsu uzdevumā: [pakalpojumu sniedzēju un izvietošanas valstu saraksts]."] },
+    { h: "6. Jūsu tiesības", p: ["Jūs varat pieprasīt piekļuvi saviem datiem, to labošanu, dzēšanu, apstrādes ierobežošanu, pārnesamību, kā arī atsaukt piekrišanu. Rakstiet uz [e-pasts]. Jums ir tiesības iesniegt sūdzību Datu valsts inspekcijā."] },
+  ],
+  en: [
+    { h: "1. Who processes your data", p: ["Data controller: [legal entity name, registration number, address]. Data protection contact: [email]."] },
+    { h: "2. What we collect", p: ["Request form data: name, phone, email, preferred contact method, task description and comments.", "Technical data: an anonymised IP address for spam protection and your cookie consent choice."] },
+    { h: "3. Purposes and legal bases", p: ["Responding to your request and preparing the service — steps at your request prior to a contract (Art. 6(1)(b) GDPR).", "Protecting the site from abuse — legitimate interest (Art. 6(1)(f) GDPR).", "Analytics — only with your consent (Art. 6(1)(a) GDPR)."] },
+    { h: "4. Retention", p: ["Requests — [24] months after the work is completed; rejected and cancelled requests — [6] months, after which data is automatically anonymised. Periods to be confirmed by the owner."] },
+    { h: "5. Recipients", p: ["Hosting, email and file storage providers acting on our behalf: [list of providers and hosting countries]."] },
+    { h: "6. Your rights", p: ["You may request access, rectification, erasure, restriction, portability, and withdraw consent at any time. Write to [email]. You also have the right to lodge a complaint with the Latvian Data State Inspectorate (Datu valsts inspekcija)."] },
+  ],
+};
+
+export const cookiePolicy: Doc = {
+  ru: [
+    { h: "Необходимые cookie", p: ["consent — хранит ваш выбор по cookie (6 месяцев).", "locale — запоминает выбранный язык (12 месяцев).", "Сессионная cookie администратора — только в панели управления."] },
+    { h: "Аналитические cookie", p: ["Загружаются только после вашего согласия. Используемый сервис: [Google Analytics 4 / иной — указывается владельцем]."] },
+    { h: "Как изменить выбор", p: ["Нажмите «Настройки cookie» внизу любой страницы."] },
+  ],
+  lv: [
+    { h: "Nepieciešamās sīkdatnes", p: ["consent — saglabā jūsu sīkdatņu izvēli (6 mēneši).", "locale — atceras izvēlēto valodu (12 mēneši).", "Administratora sesijas sīkdatne — tikai vadības panelī."] },
+    { h: "Analītikas sīkdatnes", p: ["Tiek ielādētas tikai pēc jūsu piekrišanas. Izmantotais pakalpojums: [Google Analytics 4 / cits — norāda īpašnieks]."] },
+    { h: "Kā mainīt izvēli", p: ["Noklikšķiniet uz “Sīkdatņu iestatījumi” jebkuras lapas apakšā."] },
+  ],
+  en: [
+    { h: "Necessary cookies", p: ["consent — stores your cookie choice (6 months).", "locale — remembers your language (12 months).", "Administrator session cookie — admin panel only."] },
+    { h: "Analytics cookies", p: ["Loaded only after you consent. Service used: [Google Analytics 4 / other — set by the owner]."] },
+    { h: "Changing your choice", p: ["Click “Cookie settings” at the bottom of any page."] },
+  ],
+};
