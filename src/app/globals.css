@@ -83,6 +83,9 @@
     font-weight: 400;
     /* The display faces ship one weight: never fake-bold them. */
     font-synthesis: none;
+    /* Long Russian/Latvian words must wrap instead of widening the page on phones. */
+    overflow-wrap: break-word;
+    hyphens: auto;
     letter-spacing: -0.02em;
     line-height: 1.02;
     text-wrap: balance;

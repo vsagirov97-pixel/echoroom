@@ -48,7 +48,7 @@ export function proxy(request: NextRequest) {
     // Unknown service slug → real 404 status (a streamed notFound() would already have sent 200).
     if (route === "services" && parts[2] && (parts.length > 3 || !Object.values(serviceCategorySlugs).some((s) => s[locale] === parts[2]))) {
       const url = request.nextUrl.clone();
-      url.pathname = `/${locale}/__not-found`;
+      url.pathname = `/${locale}/__not-found`; // matched by [lang]/[...rest] → localized 404
       return NextResponse.rewrite(url);
     }
     const internal = internalSegment[route];

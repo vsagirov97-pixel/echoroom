@@ -1,0 +1,94 @@
+import { test, expect, settle } from "./fixtures";
+import { localizedPath } from "@/i18n/config";
+import ru from "@/messages/ru.json";
+
+const isDesktop = (name: string) => name === "desktop";
+
+test("header navigation goes to every section and marks it current", async ({ page }, info) => {
+  test.skip(!isDesktop(info.project.name), "desktop header; mobile menu is tested separately");
+  await page.goto("/ru");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const route of ["services", "pricing", "portfolio", "about", "contact"] as const) {
+    await nav.getByRole("link", { name: ru.nav[route], exact: true }).click();
+    await expect(page).toHaveURL(localizedPath("ru", route));
+    await expect(nav.getByRole("link", { name: ru.nav[route], exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("h1:visible")).toHaveCount(1);
+  }
+  await page.getByRole("link", { name: "EchoRoom" }).first().click();
+  await expect(page).toHaveURL("/ru");
+});
+
+test("mobile menu opens, navigates, closes on Escape", async ({ page }, info) => {
+  test.skip(isDesktop(info.project.name), "menu button only exists below lg");
+  await page.goto("/ru");
+  await settle(page);
+  const toggle = page.getByRole("button", { name: ru.nav.menu });
+  await toggle.click();
+  const menu = page.locator("#mobile-menu");
+  await expect(menu).toBeVisible();
+  await expect(page.getByRole("button", { name: ru.nav.close })).toHaveAttribute("aria-expanded", "true");
+  // Page behind must not scroll while the menu is open.
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+
+  await toggle.click();
+  await menu.getByRole("link", { name: ru.nav.pricing, exact: true }).click();
+  await expect(page).toHaveURL(localizedPath("ru", "pricing"));
+  await expect(menu).toBeHidden();
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+});
+
+test("language switcher keeps the current page and translates the slug", async ({ page }, info) => {
+  await page.goto(localizedPath("ru", "pricing"));
+  await settle(page);
+  if (isDesktop(info.project.name)) {
+    await page.locator("header").getByRole("button", { name: new RegExp(`^${ru.nav.language}`) }).click();
+    await page.locator("header").getByRole("link", { name: /Latviešu/ }).click();
+  } else {
+    await page.getByRole("button", { name: ru.nav.menu }).click();
+    await page.locator("#mobile-menu").getByRole("group", { name: ru.nav.language }).getByRole("link", { name: "lv" }).click();
+  }
+  await expect(page).toHaveURL(localizedPath("lv", "pricing"));
+  await expect(page.locator("html")).toHaveAttribute("lang", "lv");
+});
+
+test("root redirects to a language", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/(ru|lv|en)$/);
+});
+
+test("unknown page shows the localized 404", async ({ page, problems }) => {
+  problems.allow(/404/);
+  const res = await page.goto("/ru/net-takoj-stranicy");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: ru.notFound.title })).toBeVisible();
+  await page.getByRole("link", { name: ru.notFound.home }).click();
+  await expect(page).toHaveURL("/ru");
+});
+
+test("every internal link on the home page and footer resolves", async ({ page, request }, info) => {
+  test.skip(!isDesktop(info.project.name), "link targets are the same on every viewport");
+  for (const locale of ["ru", "lv", "en"]) {
+    await page.goto(`/${locale}`);
+    const hrefs = await page.locator('a[href^="/"]').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!.split("#")[0]))]);
+    expect(hrefs.length).toBeGreaterThan(15);
+    for (const href of hrefs) {
+      const res = await request.get(href);
+      expect(res.status(), href).toBe(200);
+    }
+  }
+});
+
+test("home CTAs lead to booking with the right service", async ({ page }) => {
+  await page.goto("/ru");
+  await page.getByRole("link", { name: ru.hero.primary }).first().click();
+  await expect(page).toHaveURL(localizedPath("ru", "booking"));
+  await expect(page.getByRole("heading", { name: ru.booking.chooseService })).toBeVisible();
+
+  await page.goto("/ru");
+  await page.getByRole("link", { name: ru.common.discussProject }).first().click();
+  await expect(page).toHaveURL(/service=full-production/);
+  await expect(page.getByRole("heading", { name: new RegExp(ru.booking.taskTitle) })).toBeVisible();
+});

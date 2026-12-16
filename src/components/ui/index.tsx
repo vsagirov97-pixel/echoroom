@@ -106,7 +106,7 @@ export function PageHeader({ title, subtitle, eyebrow }: { title: string; subtit
     <div className="border-b border-line">
       <Container className="pt-32 pb-14 md:pt-44 md:pb-20">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="max-w-5xl text-5xl md:text-8xl">{title}</h1>
+        <h1 className="max-w-5xl text-[2.5rem] sm:text-5xl md:text-8xl">{title}</h1>
         {subtitle && <p className="mt-8 max-w-2xl text-lg text-muted">{subtitle}</p>}
       </Container>
     </div>

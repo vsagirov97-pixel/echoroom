@@ -68,12 +68,13 @@ export function LanguageSwitcher({
         type="button"
         aria-haspopup="true"
         aria-expanded={open}
-        aria-label={`${label}: ${localeNames[locale]}`}
         onClick={() => setOpen((v) => !v)}
         className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium uppercase text-muted hover:bg-fg/5 hover:text-fg"
       >
         <Globe className="size-4" aria-hidden />
-        {locale}
+        {/* Visible code stays part of the accessible name (WCAG 2.5.3). */}
+        <span className="sr-only">{label}: </span>
+        <span lang={locale}>{locale}</span>
         <ChevronDown className={clsx("size-3.5 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
