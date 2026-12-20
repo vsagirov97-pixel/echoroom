@@ -42,10 +42,10 @@ export async function GET(req: Request, ctx: RouteContext<"/media/[...key]">) {
     start = Math.max(0, start);
     end = Math.min(end, size - 1);
     if (start > end || start >= size) return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
-    return new Response(readStream(key, { start, end }), {
+    return new Response(await readStream(key, { start, end }), {
       status: 206,
       headers: { ...headers, "content-range": `bytes ${start}-${end}/${size}`, "content-length": String(end - start + 1) },
     });
   }
-  return new Response(readStream(key), { headers: { ...headers, "content-length": String(size) } });
+  return new Response(await readStream(key), { headers: { ...headers, "content-length": String(size) } });
 }

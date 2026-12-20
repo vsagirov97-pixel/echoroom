@@ -11,6 +11,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { localizedPath, type Locale } from "@/i18n/config";
 import { calendarAnswers, contactSchema, invalidFields, orderAnswers, projectAnswers } from "@/domain/booking-schema";
 import { track } from "@/lib/analytics";
+import { Turnstile } from "@/components/site/Turnstile";
 
 export type WizardService = { id: string; title: string; group: string; mode: BookingMode; fullProduction?: boolean };
 
@@ -41,6 +42,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
   const [duration, setDuration] = useState(60);
   const [website, setWebsite] = useState(""); // honeypot
   const [startedAt] = useState(() => Date.now());
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [submit, setSubmit] = useState<SubmitState>({ kind: "idle" });
   const [date, setDate] = useState<string | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
@@ -126,6 +128,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
       contact,
       website,
       startedAt,
+      turnstileToken: turnstileToken || undefined,
     };
     try {
       const res = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -503,6 +506,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                 <input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
               </label>
             </div>
+            <Turnstile onToken={setTurnstileToken} locale={locale} />
             <label className={clsx("flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm", err("consent") ? "border-danger/60" : "border-line")}>
               <input type="checkbox" checked={contact.consent} onChange={(e) => setContact({ ...contact, consent: e.target.checked })} className="mt-0.5 accent-accent" />
               <span className="text-muted">

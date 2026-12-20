@@ -65,6 +65,8 @@ export const bookingRequestSchema = z.object({
   website: z.literal("").optional(),
   /** ms timestamp when the form was rendered — rejects instant bot submits. */
   startedAt: z.number().int(),
+  /** Cloudflare Turnstile token (only when Turnstile is configured). */
+  turnstileToken: z.string().max(4000).optional(),
 });
 
 export type BookingRequest = z.infer<typeof bookingRequestSchema>;

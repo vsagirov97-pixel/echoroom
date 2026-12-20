@@ -7,6 +7,7 @@ import type { BookingStatus, ContactMethod, Prisma } from "@/generated/prisma/cl
 import { db, isOverlapError } from "./db";
 import { keyedHash } from "./crypto";
 import { rateLimit } from "./rate-limit";
+import { verifyTurnstile } from "./turnstile";
 import { getBusy, getSchedule, releaseExpiredHolds } from "./schedule";
 import { channels, enqueue, ownerEmail } from "./notify";
 import { clientMessage, formatWhen, ownerNewBooking } from "./notify-templates";
@@ -68,6 +69,8 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
   const req = parsed.data;
   if (now.getTime() - req.startedAt < MIN_FILL_MS) return { ok: false, error: "spam" };
 
+  if (!(await verifyTurnstile(req.turnstileToken, ip))) return { ok: false, error: "spam" };
+
   // Read directly (not from the page cache): a service switched off a second ago must not be bookable.
   const row = await db.service.findFirst({ where: { id: req.serviceId, isActive: true } });
   const service = row ? toServiceItem(row) : null;
@@ -100,7 +103,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
     await releaseExpiredHolds(now);
     const dateISO = zonedDateISO(start, schedule.timezone);
     const dayStart = zonedToUtc(dateISO, "00:00", schedule.timezone);
-    const busy = await getBusy(new Date(dayStart.getTime() - 86_400_000), new Date(dayStart.getTime() + 2 * 86_400_000));
+    const busy = await getBusy(new Date(dayStart.getTime() - 86_400_000), new Date(dayStart.getTime() + 2 * 86_400_000), { fresh: true });
     const offered = getAvailableSlots({ dateISO, durationMinutes: duration, settings: schedule, busy, now });
     if (!offered.some((s) => s.start.getTime() === start.getTime())) return { ok: false, error: "slot_unavailable" };
     startsAt = start;

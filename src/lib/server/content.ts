@@ -10,6 +10,21 @@ import { siteSettings as defaults } from "@/content/site";
  * static and fast; the admin panel calls updateTag(...) after a change and the next
  * visitor gets fresh content.
  */
+/**
+ * Docker images are built without a database (BUILD_WITHOUT_DB=1): then pages are prerendered from
+ * the initial content in the code (the same data the seed puts into the database), and the container
+ * refreshes every page from the database right after start (see docker/entrypoint.sh).
+ * Outside that explicit build mode a database error is a real error.
+ */
+async function orBuildFallback<T>(read: () => Promise<T>, fallback: () => T | Promise<T>): Promise<T> {
+  if (!process.env.BUILD_WITHOUT_DB) return read();
+  try {
+    return await read();
+  } catch {
+    return fallback();
+  }
+}
+
 export const TAGS = { services: "services", settings: "settings", portfolio: "portfolio", faq: "faq", testimonials: "testimonials", about: "about" } as const;
 
 type ServiceRow = Awaited<ReturnType<typeof db.service.findMany>>[number];
@@ -41,15 +56,17 @@ export async function getServices(): Promise<ServiceItem[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.services);
-  const rows = await db.service.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }] });
-  return rows.map(toServiceItem);
+  return orBuildFallback(
+    async () => (await db.service.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }] })).map(toServiceItem),
+    async () => (await import("@/content/services")).seedServices,
+  );
 }
 
 export async function getSettings(): Promise<SiteSettings> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.settings);
-  const r = await db.siteSettings.findUnique({ where: { id: 1 } });
+  const r = await orBuildFallback(() => db.siteSettings.findUnique({ where: { id: 1 } }), () => null);
   if (!r) return defaults;
   return {
     ...defaults,
@@ -76,11 +93,15 @@ export async function getPortfolio(): Promise<PortfolioTrack[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.portfolio);
-  const rows = await db.portfolioItem.findMany({
-    where: { isPublished: true, rightsConfirmed: true },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    include: { audio: true, compareAudio: true, cover: true },
-  });
+  const rows = await orBuildFallback(
+    () =>
+      db.portfolioItem.findMany({
+        where: { isPublished: true, rightsConfirmed: true },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+        include: { audio: true, compareAudio: true, cover: true },
+      }),
+    () => [],
+  );
   return rows.map((r) => ({
     id: r.id,
     title: r.title,
@@ -104,7 +125,10 @@ export async function getFaq(locale: "ru" | "lv" | "en"): Promise<FaqEntry[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.faq);
-  const rows = await db.faqItem.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
+  const rows: { id: string; question: unknown; answer: unknown }[] = await orBuildFallback<{ id: string; question: unknown; answer: unknown }[]>(
+    () => db.faqItem.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] }),
+    async () => (await import("@/content/faq-seed")).seedFaq.map((f, i) => ({ id: `seed-${i}`, question: f.question, answer: f.answer })),
+  );
   return rows
     .map((r) => ({ id: r.id, q: (r.question as L)[locale] ?? "", a: (r.answer as L)[locale] ?? "" }))
     .filter((f) => f.q && f.a);
@@ -117,10 +141,10 @@ export async function getTestimonials(): Promise<Review[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.testimonials);
-  const rows = await db.testimonial.findMany({
-    where: { isPublished: true, consentConfirmed: true },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-  });
+  const rows = await orBuildFallback(
+    () => db.testimonial.findMany({ where: { isPublished: true, consentConfirmed: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] }),
+    () => [],
+  );
   return rows.map((r) => ({ id: r.id, author: r.authorName, text: r.text, language: r.language }));
 }
 
@@ -130,7 +154,10 @@ export async function getStudioPhotos(): Promise<StudioPhotoView[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.about);
-  const rows = await db.studioPhoto.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], include: { media: true } });
+  const rows = await orBuildFallback(
+    () => db.studioPhoto.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], include: { media: true } }),
+    () => [],
+  );
   return rows.map((r) => ({ id: r.id, url: mediaUrl(r.media.storageKey), alt: r.alt as L }));
 }
 
@@ -140,6 +167,9 @@ export async function getEquipment(): Promise<EquipmentView[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.about);
-  const groups = await db.equipmentGroup.findMany({ orderBy: { sortOrder: "asc" }, include: { items: { orderBy: { sortOrder: "asc" } } } });
+  const groups = await orBuildFallback(
+    () => db.equipmentGroup.findMany({ orderBy: { sortOrder: "asc" }, include: { items: { orderBy: { sortOrder: "asc" } } } }),
+    () => [],
+  );
   return groups.filter((g) => g.items.length).map((g) => ({ id: g.id, title: g.title as L, items: g.items.map((i) => i.name) }));
 }

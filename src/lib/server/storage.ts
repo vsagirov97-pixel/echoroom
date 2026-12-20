@@ -1,15 +1,19 @@
 import "server-only";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, rename, rm, stat, open } from "node:fs/promises";
+import { mkdir, open, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { randomToken } from "./crypto";
 
 /**
- * File storage for uploaded media. Local disk for now (UPLOAD_DIR, default ./.data/uploads,
- * outside the source tree). The same four functions can later be implemented for
- * Cloudflare R2 / S3 without touching the rest of the app.
+ * File storage for uploaded media, with two drivers:
+ *  - local disk (default): UPLOAD_DIR, default ./.data/uploads, outside the source tree;
+ *  - S3-compatible (Cloudflare R2, AWS S3, MinIO): STORAGE_DRIVER=s3 + S3_BUCKET, S3_ENDPOINT,
+ *    S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY. The bucket stays PRIVATE: files are
+ *    always served through /media/…, which checks publication and supports Range requests.
+ * Uploads are first streamed to a local temp file (size cap + file-type check), then stored.
  */
 const ROOT = path.resolve(process.env.UPLOAD_DIR ?? ".data/uploads");
 
@@ -38,7 +42,7 @@ export class UploadError extends Error {
   }
 }
 
-/** Streams a request body to disk with a size cap, then validates the content type by its bytes. */
+/** Streams a request body to a temp file with a size cap, validates the type by its bytes, then stores it. */
 export async function saveUpload(body: ReadableStream<Uint8Array>, expected: Kind): Promise<{ storageKey: string; mime: string; size: number }> {
   await mkdir(path.join(ROOT, "tmp"), { recursive: true });
   const tmp = path.join(ROOT, "tmp", randomToken(12));
@@ -65,14 +69,76 @@ export async function saveUpload(body: ReadableStream<Uint8Array>, expected: Kin
     if (!detected) throw new UploadError("unsupported");
     if (detected.kind !== expected) throw new UploadError("wrong_kind");
     const storageKey = `${detected.kind === "AUDIO" ? "audio" : "img"}/${randomToken(18)}.${detected.ext}`;
-    await mkdir(path.dirname(path.join(ROOT, storageKey)), { recursive: true });
-    await rename(tmp, path.join(ROOT, storageKey));
+    await driver().put(storageKey, tmp, detected.mime, size);
     return { storageKey, mime: detected.mime, size };
-  } catch (e) {
+  } finally {
     await rm(tmp, { force: true });
-    throw e;
   }
 }
+
+type Driver = {
+  put(key: string, file: string, mime: string, size: number): Promise<void>;
+  info(key: string): Promise<{ size: number } | null>;
+  read(key: string, range?: { start: number; end: number }): Promise<ReadableStream<Uint8Array>>;
+  remove(key: string): Promise<void>;
+};
+
+const local: Driver = {
+  async put(key, file) {
+    const dest = resolveKey(key);
+    await mkdir(path.dirname(dest), { recursive: true });
+    await rename(file, dest);
+  },
+  async info(key) {
+    try {
+      return { size: (await stat(resolveKey(key))).size };
+    } catch {
+      return null;
+    }
+  },
+  async read(key, range) {
+    return Readable.toWeb(createReadStream(resolveKey(key), range)) as ReadableStream<Uint8Array>;
+  },
+  async remove(key) {
+    await rm(resolveKey(key), { force: true });
+  },
+};
+
+let s3client: S3Client | null = null;
+function s3() {
+  s3client ??= new S3Client({
+    region: process.env.S3_REGION || "auto",
+    endpoint: process.env.S3_ENDPOINT || undefined,
+    forcePathStyle: Boolean(process.env.S3_FORCE_PATH_STYLE), // MinIO
+    credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID ?? "", secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? "" },
+  });
+  return s3client;
+}
+const Bucket = () => process.env.S3_BUCKET ?? "";
+
+const s3driver: Driver = {
+  async put(key, file, mime, size) {
+    await s3().send(new PutObjectCommand({ Bucket: Bucket(), Key: key, Body: createReadStream(file), ContentType: mime, ContentLength: size }));
+  },
+  async info(key) {
+    try {
+      const h = await s3().send(new HeadObjectCommand({ Bucket: Bucket(), Key: key }));
+      return { size: Number(h.ContentLength ?? 0) };
+    } catch {
+      return null;
+    }
+  },
+  async read(key, range) {
+    const r = await s3().send(new GetObjectCommand({ Bucket: Bucket(), Key: key, Range: range ? `bytes=${range.start}-${range.end}` : undefined }));
+    return r.Body!.transformToWebStream() as ReadableStream<Uint8Array>;
+  },
+  async remove(key) {
+    await s3().send(new DeleteObjectCommand({ Bucket: Bucket(), Key: key }));
+  },
+};
+
+export const storageDriverName = () => (process.env.STORAGE_DRIVER === "s3" ? "s3" : "local");
+const driver = () => (storageDriverName() === "s3" ? s3driver : local);
 
 function resolveKey(key: string) {
   const full = path.resolve(ROOT, key);
@@ -80,18 +146,6 @@ function resolveKey(key: string) {
   return full;
 }
 
-export async function fileInfo(key: string) {
-  try {
-    return await stat(resolveKey(key));
-  } catch {
-    return null;
-  }
-}
-
-export function readStream(key: string, range?: { start: number; end: number }) {
-  return Readable.toWeb(createReadStream(resolveKey(key), range)) as ReadableStream<Uint8Array>;
-}
-
-export async function deleteFile(key: string) {
-  await rm(resolveKey(key), { force: true });
-}
+export const fileInfo = (key: string) => driver().info(key);
+export const readStream = (key: string, range?: { start: number; end: number }) => driver().read(key, range);
+export const deleteFile = (key: string) => driver().remove(key);

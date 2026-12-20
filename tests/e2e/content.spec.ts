@@ -595,6 +595,25 @@ test("GDPR: retention periods are off until the owner turns them on", async ({ p
   await expect(page.getByText("Автоочистка выключена.")).toBeVisible();
 });
 
+test("integrations: honest status without keys, test email really sent, Google connect refuses without keys", async ({ page }) => {
+  await adminLogin(page);
+  await page.goto("/admin/integrations");
+  await expect(page.getByText("Почта настроена")).toBeVisible();
+  await expect(page.getByText("Telegram не настроен")).toBeVisible();
+  await expect(page.getByText("Не настроено на сервере")).toBeVisible();
+  await expect(page.getByText(/\/api\/admin\/google\/callback/)).toBeVisible(); // redirect URI to register in Google
+  await expect(page.getByRole("link", { name: "Подключить Google Calendar" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Отправить тестовое письмо" }).click();
+  await expect(page.getByText("Отправлено на owner@example.com.")).toBeVisible();
+  await waitForMail((m) => m.to.includes("owner@example.com") && m.subject === "EchoRoom: тестовое сообщение");
+
+  // Direct call to the connect route without keys → back with a clear message, no redirect to Google.
+  await page.goto("/api/admin/google/connect");
+  await expect(page).toHaveURL(/\/admin\/integrations\?google=not_configured/);
+  await expect(page.getByRole("status")).toHaveText("Сначала нужно задать ключи Google на сервере.");
+});
+
 test("editor role can manage the portfolio but not prices or bookings", async ({ page }) => {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("e2e-editor@example.com");
@@ -608,7 +627,7 @@ test("editor role can manage the portfolio but not prices or bookings", async ({
   await expect(page.getByRole("heading", { name: "Частые вопросы" })).toBeVisible();
   await page.goto("/admin/testimonials");
   await expect(page.getByRole("heading", { name: "Отзывы", level: 1 })).toBeVisible();
-  for (const path of ["/admin/services", "/admin/settings", "/admin/schedule", "/admin/bookings", "/admin/notifications", "/admin/privacy"]) {
+  for (const path of ["/admin/services", "/admin/settings", "/admin/schedule", "/admin/bookings", "/admin/notifications", "/admin/privacy", "/admin/integrations"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\?error=forbidden/);
     await expect(page.locator("main").getByRole("alert")).toHaveText("У вашей роли нет доступа к этому разделу.");
@@ -618,7 +637,7 @@ test("editor role can manage the portfolio but not prices or bookings", async ({
 test("admin content pages fit on a phone", async ({ page }) => {
   await adminLogin(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/admin", "/admin/services", "/admin/services/vocal-solo", "/admin/schedule", "/admin/settings", "/admin/portfolio", "/admin/portfolio/new", "/admin/bookings", "/admin/faq", "/admin/faq/new", "/admin/testimonials", "/admin/testimonials/new", "/admin/users", "/admin/account", "/admin/audit", "/admin/about", "/admin/privacy"]) {
+  for (const path of ["/admin", "/admin/services", "/admin/services/vocal-solo", "/admin/schedule", "/admin/settings", "/admin/portfolio", "/admin/portfolio/new", "/admin/bookings", "/admin/faq", "/admin/faq/new", "/admin/testimonials", "/admin/testimonials/new", "/admin/users", "/admin/account", "/admin/audit", "/admin/about", "/admin/privacy", "/admin/integrations"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
     await expectNoHorizontalOverflow(page);

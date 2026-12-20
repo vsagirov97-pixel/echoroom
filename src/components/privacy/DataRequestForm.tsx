@@ -6,6 +6,7 @@ import { CircleCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
+import { Turnstile } from "@/components/site/Turnstile";
 
 type T = Dictionary["dataRequest"];
 const inputCls = "w-full rounded-md border border-line bg-elevated px-4 py-3 text-base text-fg focus:border-accent focus:outline-none";
@@ -20,6 +21,7 @@ function RequestForm({ t, locale }: { t: T; locale: Locale }) {
   const [startedAt] = useState(() => Date.now());
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error" | "limited">("idle");
   const [kind, setKind] = useState<"ACCESS" | "DELETE">("ACCESS");
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,7 +30,7 @@ function RequestForm({ t, locale }: { t: T; locale: Locale }) {
     const res = await fetch("/api/privacy-requests", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: form.get("email"), kind, locale, startedAt, website: form.get("website") ?? "" }),
+      body: JSON.stringify({ email: form.get("email"), kind, locale, startedAt, website: form.get("website") ?? "", turnstileToken: turnstileToken || undefined }),
     }).catch(() => null);
     setState(res?.ok ? "sent" : res?.status === 429 ? "limited" : "error");
   };
@@ -63,6 +65,7 @@ function RequestForm({ t, locale }: { t: T; locale: Locale }) {
         <input tabIndex={-1} autoComplete="off" name="website" />
       </div>
       <p className="text-sm text-muted">{t.note}</p>
+      <Turnstile onToken={setTurnstileToken} locale={locale} />
       {(state === "error" || state === "limited") && (
         <p role="alert" className="text-sm text-danger">
           {state === "limited" ? t.rateLimited : t.error}

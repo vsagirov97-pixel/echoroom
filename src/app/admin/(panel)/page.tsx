@@ -51,8 +51,8 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
     { ok: schedule.confirmedByOwner, href: "/admin/schedule", text: schedule.confirmedByOwner ? "Рабочие часы студии подтверждены" : "Подтвердите рабочие часы студии (сейчас действуют технические значения по умолчанию)" },
     { ok: draftPrices === 0, href: "/admin/services", text: draftPrices ? `Подтвердите цены: ${draftPrices} помечены как предварительные` : "Цены подтверждены" },
     { ok: hasContacts, href: "/admin/settings", text: hasContacts ? "Контакты студии заполнены" : "Заполните контакты и адрес студии" },
-    { ok: Boolean(ownerEmail()) && channels.email(), href: "/admin/notifications", text: "Email-уведомления владельцу (SMTP_HOST, MAIL_FROM, OWNER_NOTIFY_EMAIL)" },
-    { ok: channels.telegram(), href: "/admin/notifications", text: "Telegram-уведомления (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) — необязательно" },
+    { ok: Boolean(ownerEmail()) && channels.email(), href: "/admin/integrations", text: "Email-уведомления владельцу (SMTP_HOST, MAIL_FROM, OWNER_NOTIFY_EMAIL)" },
+    { ok: channels.telegram(), href: "/admin/integrations", text: "Telegram-уведомления (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) — необязательно" },
     { ok: gdpr === 0, href: "/admin/privacy", text: gdpr ? `Запросы о персональных данных ждут ответа: ${gdpr}` : "Нет открытых запросов о персональных данных" },
     { ok: failed === 0, href: "/admin/notifications", text: failed ? `Есть неотправленные уведомления: ${failed}` : "Все уведомления доставлены или в очереди" },
   ];

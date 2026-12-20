@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { googleBusy } from "./google-calendar";
 import { defaultSchedule } from "@/content/schedule";
 import type { Interval, ScheduleSettings, Weekday, TimeRange } from "@/domain/availability";
 
@@ -35,14 +36,19 @@ export async function releaseExpiredHolds(now = new Date()) {
   });
 }
 
-/** Busy time between two instants: slot-holding bookings and blocked periods. Only times, no details. */
-export async function getBusy(from: Date, to: Date): Promise<Interval[]> {
-  const [bookings, blocks] = await Promise.all([
+/**
+ * Busy time between two instants: slot-holding bookings, blocked periods and (if connected)
+ * busy times from the studio's Google Calendar. Only times, never details.
+ * `fresh` skips the Google cache — used right before a booking is stored.
+ */
+export async function getBusy(from: Date, to: Date, opts: { fresh?: boolean } = {}): Promise<Interval[]> {
+  const [bookings, blocks, google] = await Promise.all([
     db.booking.findMany({
       where: { holdsSlot: true, startsAt: { lt: to }, endsAt: { gt: from } },
       select: { startsAt: true, endsAt: true },
     }),
     db.blockedPeriod.findMany({ where: { startsAt: { lt: to }, endsAt: { gt: from } }, select: { startsAt: true, endsAt: true } }),
+    googleBusy(from, to, opts),
   ]);
-  return [...bookings, ...blocks].map((b) => ({ start: b.startsAt!, end: b.endsAt! }));
+  return [...[...bookings, ...blocks].map((b) => ({ start: b.startsAt!, end: b.endsAt! })), ...google];
 }

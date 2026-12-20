@@ -459,3 +459,21 @@ model PrivacySettings {
   lastRunAnonymized    Int      @default(0)
   updatedAt            DateTime @updatedAt
 }
+
+/// External integrations configured in the admin panel (currently Google Calendar, id = "google").
+model Integration {
+  id              String    @id
+  /// AES-256-GCM encrypted OAuth refresh token
+  refreshTokenEnc String?
+  accountEmail    String?
+  calendarId      String    @default("primary")
+  connectedAt     DateTime?
+  /// Cached free/busy intervals (times only) and when they were fetched
+  busyCache       Json?
+  busyCacheFrom   DateTime?
+  busyCacheTo     DateTime?
+  busyCachedAt    DateTime?
+  lastError       String?
+  lastErrorAt     DateTime?
+  updatedAt       DateTime  @updatedAt
+}

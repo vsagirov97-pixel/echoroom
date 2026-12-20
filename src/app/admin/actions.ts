@@ -8,6 +8,7 @@ import { login, logout, requireUser } from "@/lib/server/auth";
 import { changeStatus } from "@/lib/server/bookings";
 import { db } from "@/lib/server/db";
 import { processOutbox } from "@/lib/server/notify";
+import { syncBookingEvent } from "@/lib/server/google-calendar";
 import { getSchedule } from "@/lib/server/schedule";
 import { zonedToUtc } from "@/domain/availability";
 import { BookingStatus } from "@/generated/prisma/enums";
@@ -57,7 +58,12 @@ export async function changeStatusAction(_: FormState, form: FormData): Promise<
 
   const res = await changeStatus({ bookingId: id, to, byUserId: user.id, note, notifyClient: notify === "on", newStart });
   if (!res.ok) return { error: statusErrors[res.error] };
-  after(() => processOutbox().catch((e) => console.error("[outbox]", e)));
+  after(async () => {
+    await processOutbox().catch((e) => console.error("[outbox]", e));
+    // Mirror the change in the studio's Google Calendar (no-op when not connected).
+    const b = await db.booking.findUnique({ where: { id } });
+    if (b) await syncBookingEvent(b, to);
+  });
   refresh();
   return { ok: "Статус обновлён." };
 }

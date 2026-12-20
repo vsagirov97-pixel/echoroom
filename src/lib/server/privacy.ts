@@ -5,6 +5,7 @@ import { db } from "./db";
 import { keyedHash, randomToken, sha256 } from "./crypto";
 import { rateLimit } from "./rate-limit";
 import { enqueue, ownerEmail } from "./notify";
+import { verifyTurnstile } from "./turnstile";
 
 /**
  * GDPR tools: data access / deletion requests (confirmed by email), export, anonymization
@@ -58,8 +59,12 @@ export type CreateRequestResult = { ok: true } | { ok: false; error: "invalid" |
  * Always answers the same way whether or not we hold data for this email,
  * so the form can't be used to find out who is a client.
  */
-export async function createDataRequest(input: { email: string; kind: "ACCESS" | "DELETE"; locale: Locale; startedAt: number; website?: string }, ip: string): Promise<CreateRequestResult> {
+export async function createDataRequest(
+  input: { email: string; kind: "ACCESS" | "DELETE"; locale: Locale; startedAt: number; website?: string; turnstileToken?: string },
+  ip: string,
+): Promise<CreateRequestResult> {
   if (input.website) return { ok: false, error: "spam" };
+  if (!(await verifyTurnstile(input.turnstileToken, ip))) return { ok: false, error: "spam" };
   if (Date.now() - input.startedAt < 2000) return { ok: false, error: "spam" };
   const email = input.email.trim().toLowerCase();
   const perHour = Number(process.env.BOOKING_RATE_LIMIT_PER_HOUR) || 5;

@@ -10,6 +10,7 @@ const schema = z.object({
   locale: z.enum(["ru", "lv", "en"]),
   startedAt: z.number().int(),
   website: z.string().max(200).optional(),
+  turnstileToken: z.string().max(4000).optional(),
 });
 
 /** POST /api/privacy-requests — same answer whether or not the email is known. */
