@@ -21,7 +21,8 @@ const csp = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  ...(isProd ? ["upgrade-insecure-requests"] : []),
+  // Only once the site is really served over HTTPS (same switch as HSTS); on plain http it breaks loading.
+  ...(process.env.ENABLE_HSTS ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const securityHeaders = [

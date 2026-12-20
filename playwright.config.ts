@@ -44,8 +44,9 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npm run start -- -p ${PORT}`,
-        url: `${baseURL}/ru`,
+        // Same start sequence as production: server + page refresh from the database.
+        command: `START_CMD="npx next start -p ${PORT}" PORT=${PORT} sh docker/entrypoint.sh`,
+        url: `${baseURL}/api/health`,
         reuseExistingServer: !process.env.CI,
         // Server errors (e.g. failed background regeneration) show up in the test log.
         stdout: "pipe",
@@ -54,6 +55,7 @@ export default defineConfig({
         // Tests send many requests from one IP; production keeps the default limit.
         env: {
           BOOKING_RATE_LIMIT_PER_HOUR: "1000",
+          CRON_SECRET: "e2e-cron-secret-not-for-production",
           // Mail goes to the local SMTP sink from global-setup — nothing leaves the machine.
           SMTP_HOST: "127.0.0.1",
           SMTP_PORT: "2525",

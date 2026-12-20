@@ -79,7 +79,9 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on entering the time step / changing date or length
     if (step === "time") void loadAvailability(date, duration);
   }, [step, date, duration, loadAvailability]);
-  const days = avail?.days ?? [];
+  // Days for the CURRENT session length only: a list for another length must never be clickable.
+  const daysReady = !!avail && avail.forDuration === duration;
+  const days = daysReady ? avail!.days : [];
   const slotsReady = !!avail && avail.forDate === date && avail.forDuration === duration;
   const slots = useMemo(
     () => (date && slotsReady ? avail!.slots.map((iso) => ({ start: new Date(iso) })) : []),
@@ -399,7 +401,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                 <Button size="sm" variant="secondary" onClick={() => void loadAvailability(date, duration)}>{t.retry}</Button>
               </div>
             )}
-            {availState === "loading" && !avail && (
+            {availState === "loading" && !daysReady && (
               <p className="flex items-center gap-2 text-sm text-muted" role="status">
                 <Loader2 className="size-4 animate-spin" aria-hidden />
                 {t.loadingSlots}

@@ -9,6 +9,8 @@ import {
 } from "@/i18n/config";
 import { serviceCategorySlugs } from "@/content/slugs";
 
+const REWRITE_MARK = "x-echoroom-rewritten";
+
 function detectLocale(request: NextRequest): Locale {
   const cookie = request.cookies.get("locale")?.value;
   if (isLocale(cookie)) return cookie;
@@ -67,12 +69,16 @@ export function proxy(request: NextRequest) {
     if (internal === seg) return NextResponse.next();
     const url = request.nextUrl.clone();
     url.pathname = ["", locale, internal, ...parts.slice(2)].join("/");
-    return NextResponse.rewrite(url);
+    // Mark our own rewrite: some runtimes (the standalone server) pass the rewritten
+    // request through the proxy again, and it must not be redirected back (308 loop).
+    const headers = new Headers(request.headers);
+    headers.set(REWRITE_MARK, "1");
+    return NextResponse.rewrite(url, { request: { headers } });
   }
 
   // Internal (English) segment used under another locale → canonical localized URL.
   const byInternal = routes.find((k) => internalSegment[k] === seg && internalSegment[k] !== "");
-  if (byInternal) {
+  if (byInternal && !request.headers.has(REWRITE_MARK)) {
     const url = request.nextUrl.clone();
     url.pathname = ["", locale, pathnames[byInternal][locale], ...parts.slice(2)].join("/");
     return NextResponse.redirect(url, 308);
