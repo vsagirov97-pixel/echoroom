@@ -461,6 +461,16 @@ test("owner manages users: create, sign-in, own password, revoke access, last-ow
   await expect(page.getByRole("cell", { name: "Изменён пользователь" }).first()).toBeVisible();
 });
 
+test("seeded equipment shows the owner's bundled photos until one is uploaded", async ({ page }) => {
+  await page.goto("/ru");
+  for (const name of ["Genelec 8040B", "Telefunken TF11 FET"]) {
+    const img = page.getByRole("img", { name });
+    await img.scrollIntoViewIfNeeded(); // cards load lazily below the fold
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  }
+});
+
 test("about + home: real photos, equipment with per-item photos, both hidden while empty", async ({ page }) => {
   // The seed lists the studio's real equipment; take it out through the admin (so caches update) and put it back at the end.
   const seededGroups = await snapshot("EquipmentGroup", "true");
@@ -479,7 +489,10 @@ test("about + home: real photos, equipment with per-item photos, both hidden whi
     await expect(page.getByRole("heading", { name: ru.about.equipmentTitle, level: 2 })).toHaveCount(0);
     await page.goto("/ru");
     await expect(page.getByRole("heading", { name: ru.home.equipmentTitle, level: 2 })).toHaveCount(0);
-    await expect(page.locator("main img")).toHaveCount(0); // hero uses the neutral placeholder
+    // Until a studio photo is uploaded the hero shows the bundled microphone photo.
+    const heroImg = page.getByRole("img", { name: ru.hero.imageAlt });
+    await expect(heroImg).toBeVisible();
+    expect(await heroImg.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
 
     await page.goto("/admin/about");
     const add = page.locator("form", { has: page.getByRole("button", { name: "Добавить фото" }) });
@@ -531,6 +544,7 @@ test("about + home: real photos, equipment with per-item photos, both hidden whi
     await expect(micImg).toBeVisible();
     expect(await micImg.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
     await expect(page.getByRole("img", { name: "E2E Вокальная кабина" }).first()).toBeVisible(); // hero now shows the real photo
+    await expect(page.getByRole("img", { name: ru.hero.imageAlt })).toHaveCount(0); // uploaded photo replaces the bundled one
     const loaded = await page.getByRole("img", { name: "E2E Вокальная кабина" }).first().evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0);
     expect(loaded).toBe(true);
 
@@ -695,3 +709,4 @@ test("admin content pages fit on a phone", async ({ page }) => {
     await page.screenshot({ path: `test-results/screenshots/mobile/admin${path.replaceAll("/", "-").replace("-admin", "") || "-home"}.png`, fullPage: true });
   }
 });
+

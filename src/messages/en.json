@@ -58,7 +58,8 @@
     "titleLead": "Sound that lets you hear",
     "titleAccent": "yourself.",
     "location": "Riga, Latvia",
-    "languages": "RU · LV · EN"
+    "languages": "RU · LV · EN",
+    "imageAlt": "Studio microphone"
   },
   "home": {
     "advantagesTitle": "Why work with us",

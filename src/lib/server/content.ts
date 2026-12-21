@@ -1,4 +1,5 @@
 import "server-only";
+import { bundledEquipmentPhotos } from "@/content/equipment-seed";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./db";
 import type { L, PortfolioCategory, PortfolioTrack, ServiceItem } from "@/content/types";
@@ -174,5 +175,5 @@ export async function getEquipment(): Promise<EquipmentView[]> {
   );
   return groups
     .filter((g) => g.items.length)
-    .map((g) => ({ id: g.id, title: g.title as L, items: g.items.map((i) => ({ id: i.id, name: i.name, photoUrl: i.media ? mediaUrl(i.media.storageKey) : null })) }));
+    .map((g) => ({ id: g.id, title: g.title as L, items: g.items.map((i) => ({ id: i.id, name: i.name, photoUrl: i.media ? mediaUrl(i.media.storageKey) : (bundledEquipmentPhotos[i.name] ?? null) })) }));
 }

@@ -43,7 +43,7 @@ export default async function HomePage() {
     <>
       <LocalBusinessJsonLd locale={locale} />
       <FaqJsonLd locale={locale} />
-      <Hero dict={dict} locale={locale} imageUrl={heroPhoto?.url} imageAlt={heroPhoto ? heroPhoto.alt[locale] || heroPhoto.alt.ru : undefined} />
+      <Hero dict={dict} locale={locale} imageUrl={heroPhoto?.url ?? "/images/hero-microphone.jpg"} imageAlt={heroPhoto ? heroPhoto.alt[locale] || heroPhoto.alt.ru : dict.hero.imageAlt} />
       <Marquee items={categories.map((c) => c.title[locale])} />
 
       {/* (01) Services index */}

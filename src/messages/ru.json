@@ -58,7 +58,8 @@
     "titleLead": "Звук, в котором слышно",
     "titleAccent": "тебя.",
     "location": "Рига, Латвия",
-    "languages": "RU · LV · EN"
+    "languages": "RU · LV · EN",
+    "imageAlt": "Студийный микрофон"
   },
   "home": {
     "advantagesTitle": "Почему с нами удобно",
