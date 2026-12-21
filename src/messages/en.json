@@ -143,7 +143,8 @@
     "finalEyebrow": "Booking",
     "finalSecondary": "Ask a question",
     "equipmentEyebrow": "Equipment",
-    "equipmentTitle": "What we work with"
+    "equipmentTitle": "What we work with",
+    "aboutImageAlt": "Recording studio control room"
   },
   "services": {
     "title": "Services",

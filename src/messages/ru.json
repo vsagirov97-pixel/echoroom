@@ -143,7 +143,8 @@
     "finalEyebrow": "Бронирование",
     "finalSecondary": "Задать вопрос",
     "equipmentEyebrow": "Оборудование",
-    "equipmentTitle": "На чём мы работаем"
+    "equipmentTitle": "На чём мы работаем",
+    "aboutImageAlt": "Аппаратная студии звукозаписи"
   },
   "services": {
     "title": "Услуги",

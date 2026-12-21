@@ -153,7 +153,7 @@ export default async function HomePage() {
         <Container className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <div className="relative aspect-[4/5] overflow-hidden rounded-sm photo-placeholder">
-              {aboutPhoto && <Image src={aboutPhoto.url} alt={aboutPhoto.alt[locale] || aboutPhoto.alt.ru || ""} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />}
+              <Image src={aboutPhoto?.url ?? "/images/studio-control-room.jpg"} alt={aboutPhoto ? aboutPhoto.alt[locale] || aboutPhoto.alt.ru || "" : dict.home.aboutImageAlt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
             </div>
           </div>
           <div className="lg:col-span-7 lg:pl-8">
