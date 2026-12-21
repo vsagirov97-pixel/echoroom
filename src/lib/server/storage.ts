@@ -4,15 +4,20 @@ import { mkdir, open, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import os from "node:os";
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { del as blobDel, get as blobGet, head as blobHead, put as blobPut } from "@vercel/blob";
 import { randomToken } from "./crypto";
 
 /**
  * File storage for uploaded media, with two drivers:
  *  - local disk (default): UPLOAD_DIR, default ./.data/uploads, outside the source tree;
  *  - S3-compatible (Cloudflare R2, AWS S3, MinIO): STORAGE_DRIVER=s3 + S3_BUCKET, S3_ENDPOINT,
- *    S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY. The bucket stays PRIVATE: files are
- *    always served through /media/…, which checks publication and supports Range requests.
+ *    S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY;
+ *  - Vercel Blob (private store): used automatically when BLOB_READ_WRITE_TOKEN is set (Vercel adds it
+ *    when a Blob store is connected to the project).
+ * Buckets/stores stay PRIVATE: files are always served through /media/…, which checks publication
+ * and supports Range requests.
  * Uploads are first streamed to a local temp file (size cap + file-type check), then stored.
  */
 const ROOT = path.resolve(process.env.UPLOAD_DIR ?? ".data/uploads");
@@ -44,8 +49,10 @@ export class UploadError extends Error {
 
 /** Streams a request body to a temp file with a size cap, validates the type by its bytes, then stores it. */
 export async function saveUpload(body: ReadableStream<Uint8Array>, expected: Kind): Promise<{ storageKey: string; mime: string; size: number }> {
-  await mkdir(path.join(ROOT, "tmp"), { recursive: true });
-  const tmp = path.join(ROOT, "tmp", randomToken(12));
+  // OS temp dir: the app folder is read-only on serverless hosts (Vercel).
+  const tmpDir = path.join(os.tmpdir(), "echoroom-uploads");
+  await mkdir(tmpDir, { recursive: true });
+  const tmp = path.join(tmpDir, randomToken(12));
   let size = 0;
   const limit = LIMITS[expected];
   try {
@@ -87,7 +94,8 @@ const local: Driver = {
   async put(key, file) {
     const dest = resolveKey(key);
     await mkdir(path.dirname(dest), { recursive: true });
-    await rename(file, dest);
+    // rename() fails across filesystems (temp dir on another disk): fall back to copying.
+    await rename(file, dest).catch(async () => pipeline(createReadStream(file), createWriteStream(dest)));
   },
   async info(key) {
     try {
@@ -137,8 +145,30 @@ const s3driver: Driver = {
   },
 };
 
-export const storageDriverName = () => (process.env.STORAGE_DRIVER === "s3" ? "s3" : "local");
-const driver = () => (storageDriverName() === "s3" ? s3driver : local);
+const blobDriver: Driver = {
+  async put(key, file, mime) {
+    await blobPut(key, createReadStream(file), { access: "private", contentType: mime, addRandomSuffix: false });
+  },
+  async info(key) {
+    try {
+      return { size: (await blobHead(key)).size };
+    } catch {
+      return null;
+    }
+  },
+  async read(key, range) {
+    const r = await blobGet(key, { access: "private", headers: range ? { range: `bytes=${range.start}-${range.end}` } : undefined });
+    if (!r || !r.stream) throw new Error(`blob not found: ${key}`);
+    return r.stream;
+  },
+  async remove(key) {
+    await blobDel(key);
+  },
+};
+
+export const storageDriverName = () =>
+  process.env.STORAGE_DRIVER === "s3" ? "s3" : process.env.BLOB_READ_WRITE_TOKEN ? "vercel-blob" : "local";
+const driver = () => ({ s3: s3driver, "vercel-blob": blobDriver, local })[storageDriverName()];
 
 function resolveKey(key: string) {
   const full = path.resolve(ROOT, key);

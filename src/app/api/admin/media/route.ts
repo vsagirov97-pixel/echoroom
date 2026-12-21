@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
-import { saveUpload, UploadError } from "@/lib/server/storage";
+import { saveUpload, storageDriverName, UploadError } from "@/lib/server/storage";
 import { sameOrigin } from "@/lib/server/request";
 
 const messages: Record<UploadError["code"], string> = {
@@ -22,6 +22,10 @@ export async function POST(req: Request) {
   const kind = new URL(req.url).searchParams.get("kind");
   if (kind !== "AUDIO" && kind !== "IMAGE") return NextResponse.json({ error: "kind" }, { status: 400 });
   if (!req.body) return NextResponse.json({ error: messages.empty }, { status: 400 });
+  // Serverless hosts have no writable disk: a storage service must be connected first.
+  if (process.env.VERCEL && storageDriverName() === "local") {
+    return NextResponse.json({ error: "Хранилище файлов не подключено: Vercel → проект → Storage → Blob → Connect, затем Redeploy." }, { status: 503 });
+  }
   try {
     const saved = await saveUpload(req.body, kind);
     const name = decodeURIComponent(req.headers.get("x-file-name") ?? "file").slice(0, 200);

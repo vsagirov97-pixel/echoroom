@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "./site-url";
 import type { Locale } from "@/i18n/config";
 import { toServiceItem } from "./content";
 import { addDaysISO, getAvailableSlots, zonedDateISO, zonedToUtc } from "@/domain/availability";
@@ -152,7 +153,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
         email,
         phone: b.phone,
         contact: req.contact.preferredContact,
-        adminUrl: `${process.env.SITE_URL ?? process.env.RENDER_EXTERNAL_URL ?? ""}/admin/bookings/${b.id}`,
+        adminUrl: `${siteUrl()}/admin/bookings/${b.id}`,
       };
       const owner = ownerNewBooking(ownerInfo);
       const toClient = clientMessage(locale, "created", info);

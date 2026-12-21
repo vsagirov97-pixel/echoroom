@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "./site-url";
 import type { Interval } from "@/domain/availability";
 import { db } from "./db";
 import { decrypt, encrypt } from "./crypto";
@@ -23,7 +24,7 @@ export function googleConfigured() {
 }
 
 export function redirectUri() {
-  return `${process.env.SITE_URL ?? process.env.RENDER_EXTERNAL_URL ?? ""}/api/admin/google/callback`;
+  return `${siteUrl()}/api/admin/google/callback`;
 }
 
 export function authUrl(state: string) {

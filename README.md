@@ -6,7 +6,7 @@ Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind 
 
 - План проекта: [`docs/PLAN.md`](docs/PLAN.md)
 - Запуск, база данных, тесты: [`docs/SETUP.md`](docs/SETUP.md)
-- Тестовый сайт бесплатно на Render: [`docs/DEPLOY-RENDER.md`](docs/DEPLOY-RENDER.md)
+- Тестовый сайт бесплатно и без карты: Vercel + Neon — [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md); Render (просит карту) — [`docs/DEPLOY-RENDER.md`](docs/DEPLOY-RENDER.md)
 - Развёртывание (Docker, бэкапы, cron): [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - Инструкция для владельца: [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md)
 - Дизайн-концепция (Contemporary Music Editorial): [`docs/design-concept/`](docs/design-concept/)

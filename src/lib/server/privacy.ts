@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "./site-url";
 import type { Locale } from "@/i18n/config";
 import { localizedPath } from "@/i18n/config";
 import { db } from "./db";
@@ -73,7 +74,7 @@ export async function createDataRequest(
 
   const token = randomToken();
   const t = texts[input.locale];
-  const link = `${process.env.SITE_URL ?? process.env.RENDER_EXTERNAL_URL ?? ""}${localizedPath(input.locale, "dataRequest", { query: { token } })}`;
+  const link = `${siteUrl()}${localizedPath(input.locale, "dataRequest", { query: { token } })}`;
   await db.$transaction(async (tx) => {
     const r = await tx.dataRequest.create({
       data: { email, kind: input.kind, locale: input.locale, tokenHash: sha256(token), expiresAt: new Date(Date.now() + TOKEN_HOURS * 3_600_000), ipHash: keyedHash(ip) },
@@ -102,7 +103,7 @@ export async function confirmDataRequest(token: string): Promise<ConfirmResult> 
           kind: "privacy.owner",
           recipient: to,
           subject: `GDPR-запрос: ${r.kind === "ACCESS" ? "доступ к данным" : "удаление данных"}`,
-          body: `Подтверждён запрос (${r.kind === "ACCESS" ? "копия данных" : "удаление данных"}) от ${r.email}.\nПо GDPR ответить нужно в течение месяца.\nОткрыть: ${process.env.SITE_URL ?? process.env.RENDER_EXTERNAL_URL ?? ""}/admin/privacy`,
+          body: `Подтверждён запрос (${r.kind === "ACCESS" ? "копия данных" : "удаление данных"}) от ${r.email}.\nПо GDPR ответить нужно в течение месяца.\nОткрыть: ${siteUrl()}/admin/privacy`,
         },
       ]);
     }

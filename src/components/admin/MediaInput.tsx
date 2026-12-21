@@ -26,6 +26,7 @@ export function MediaInput({ name, label, kind, initial, required, hint }: { nam
         body: file,
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 413 && !data.error) throw new Error("Файл слишком большой для этого хостинга. На тестовом Vercel — до 4,5 МБ на файл.");
       if (!res.ok) throw new Error(data.error ?? `Ошибка загрузки (${res.status})`);
       setValue({ id: data.id, url: data.url, name: data.name });
       setState({ busy: false });

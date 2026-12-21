@@ -12,3 +12,6 @@ export async function POST(req: Request) {
   if (!secret || !safeEqual(given, secret)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   return NextResponse.json(await processOutbox(50));
 }
+
+/** Vercel Cron calls scheduled routes with GET (same Bearer secret). */
+export const GET = POST;
