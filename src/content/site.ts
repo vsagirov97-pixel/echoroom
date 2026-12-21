@@ -21,7 +21,8 @@ export type SiteSettings = {
 
 export const siteSettings: SiteSettings = {
   siteName: process.env.NEXT_PUBLIC_SITE_NAME ?? "EchoRoom",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Runtime SITE_URL first (server), then the host's own address (Render sets RENDER_EXTERNAL_URL).
+  siteUrl: process.env.SITE_URL ?? process.env.RENDER_EXTERNAL_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   currency: "EUR",
   phone: null,
   email: null,

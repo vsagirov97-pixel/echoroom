@@ -23,7 +23,7 @@ export function googleConfigured() {
 }
 
 export function redirectUri() {
-  return `${process.env.SITE_URL ?? ""}/api/admin/google/callback`;
+  return `${process.env.SITE_URL ?? process.env.RENDER_EXTERNAL_URL ?? ""}/api/admin/google/callback`;
 }
 
 export function authUrl(state: string) {
