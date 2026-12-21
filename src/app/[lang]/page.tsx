@@ -5,7 +5,8 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath, type Locale } from "@/i18n/config";
 import { categories, productionStages } from "@/content/services";
-import { getPortfolio, getServices, getStudioPhotos, getTestimonials } from "@/lib/server/content";
+import { getEquipment, getPortfolio, getServices, getStudioPhotos, getTestimonials } from "@/lib/server/content";
+import { EquipmentCards } from "@/components/sections/EquipmentCards";
 import type { Price, ServiceItem } from "@/content/types";
 import { Badge, ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
@@ -31,7 +32,7 @@ function minPrice(services: ServiceItem[], categoryId: string): Price | undefine
 export default async function HomePage() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
-  const [services, portfolioTracks, testimonials, photos] = await Promise.all([getServices(), getPortfolio(), getTestimonials(), getStudioPhotos()]);
+  const [services, portfolioTracks, testimonials, photos, equipment] = await Promise.all([getServices(), getPortfolio(), getTestimonials(), getStudioPhotos(), getEquipment()]);
   const heroPhoto = photos[0];
   const aboutPhoto = photos[1] ?? photos[0];
   const pricePreview = ["vocal-backing-track", "vocal-processing", "vocal-mix", "mastering"]
@@ -128,9 +129,9 @@ export default async function HomePage() {
           />
           <div className="grid border-t border-line-strong sm:grid-cols-2 lg:grid-cols-4">
             {pricePreview.map((s) => (
-              <div key={s.id} className="flex flex-col border-b border-line py-8 sm:odd:pr-8 sm:even:pl-8 lg:border-r lg:border-b-0 lg:px-8 lg:odd:pr-8 lg:even:pl-8 lg:first:pl-0 lg:last:border-r-0">
+              <div key={s.id} className="row-span-3 grid grid-rows-subgrid content-start gap-0 border-b border-line py-8 sm:odd:pr-8 sm:even:pl-8 lg:border-r lg:border-b-0 lg:px-8 lg:odd:pr-8 lg:even:pl-8 lg:first:pl-0 lg:last:border-r-0">
                 <h3 className="font-sans text-base font-semibold">{s.title[locale]}</h3>
-                <div className="mt-10 flex-1">
+                <div className="mt-10">
                   <PriceTag price={s.price} dict={dict} locale={locale} size="lg" />
                 </div>
                 {s.price.draft && (
@@ -173,6 +174,20 @@ export default async function HomePage() {
           </div>
         </Container>
       </Section>
+
+      {/* Equipment — only what the owner listed in the admin panel; hidden while empty */}
+      {equipment.length > 0 && (
+        <Section className="pt-0">
+          <Container>
+            <SectionHeading
+              eyebrow={dict.home.equipmentEyebrow}
+              title={dict.home.equipmentTitle}
+              action={<ButtonLink href={localizedPath(locale, "about")} variant="secondary">{dict.common.learnMore}</ButtonLink>}
+            />
+            <EquipmentCards groups={equipment} locale={locale} limit={6} />
+          </Container>
+        </Section>
+      )}
 
       {/* Testimonials — rendered only when real, consented reviews exist */}
       {testimonials.length > 0 && (

@@ -24,7 +24,7 @@ export default async function globalSetup() {
     await client.query(`DELETE FROM "LoginAttempt" WHERE "email" LIKE '%@example.com'`);
     await client.query(
       `INSERT INTO "User" ("id", "email", "name", "passwordHash", "role") VALUES ('e2e-admin', $1, $2, $3, 'OWNER')
-       ON CONFLICT ("email") DO UPDATE SET "passwordHash" = EXCLUDED."passwordHash", "isActive" = true`,
+       ON CONFLICT ("email") DO UPDATE SET "passwordHash" = EXCLUDED."passwordHash", "isActive" = true, "role" = 'OWNER'`,
       [E2E_ADMIN.email, E2E_ADMIN.name, await hash(password)],
     );
   } finally {

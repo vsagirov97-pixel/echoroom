@@ -140,7 +140,9 @@
     "faqEyebrow": "Questions",
     "contactsEyebrow": "Contacts",
     "finalEyebrow": "Booking",
-    "finalSecondary": "Ask a question"
+    "finalSecondary": "Ask a question",
+    "equipmentEyebrow": "Equipment",
+    "equipmentTitle": "What we work with"
   },
   "services": {
     "title": "Services",

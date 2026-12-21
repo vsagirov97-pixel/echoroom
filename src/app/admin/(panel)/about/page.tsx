@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
-import { addPhotoAction, deleteEquipmentGroupAction, deletePhotoAction, saveEquipmentGroupAction, updatePhotoAction } from "../../about-actions";
+import { addPhotoAction, deleteEquipmentGroupAction, deletePhotoAction, saveEquipmentGroupAction, setEquipmentPhotoAction, updatePhotoAction } from "../../about-actions";
 import { ActionForm } from "@/components/admin/Forms";
 import { Check, Field, LangFields, SaveButton, TextArea } from "@/components/admin/Fields";
 import { MediaInput } from "@/components/admin/MediaInput";
@@ -18,7 +18,7 @@ async function Content() {
   await requireUser(["OWNER", "ADMIN", "EDITOR"]);
   const [photos, groups] = await Promise.all([
     db.studioPhoto.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], include: { media: true } }),
-    db.equipmentGroup.findMany({ orderBy: { sortOrder: "asc" }, include: { items: { orderBy: { sortOrder: "asc" } } } }),
+    db.equipmentGroup.findMany({ orderBy: { sortOrder: "asc" }, include: { items: { orderBy: { sortOrder: "asc" }, include: { media: true } } } }),
   ]);
   return (
     <>
@@ -66,7 +66,9 @@ async function Content() {
 
       <section aria-labelledby="equipment">
         <h2 id="equipment" className="mb-2 text-3xl">Оборудование</h2>
-        <p className="mb-5 max-w-2xl text-sm text-muted">Указывайте только то, что действительно есть в студии. Пока список пуст, блок на сайте скрыт.</p>
+        <p className="mb-5 max-w-2xl text-sm text-muted">
+          Указывайте только то, что действительно есть в студии. Список показывается на главной (блок «На чём мы работаем») и на странице «О студии»; пока он пуст, блоки скрыты. К каждой позиции можно добавить своё фото — без фото на сайте показывается аккуратная карточка с названием.
+        </p>
         <div className="flex flex-col gap-4">
           {groups.map((g, i) => (
             <Panel key={g.id}>
@@ -79,6 +81,31 @@ async function Content() {
                   <SaveButton />
                 </div>
               </ActionForm>
+              {g.items.length > 0 && (
+                <div className="mt-6 border-t border-line pt-5">
+                  <h3 className="mb-3 font-sans text-sm font-semibold uppercase tracking-wider text-subtle">Фото позиций</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {g.items.map((it) => (
+                      <div key={it.id} className="rounded-lg border border-line p-4">
+                        <p className="mb-3 font-semibold">{it.name}</p>
+                        <ActionForm action={setEquipmentPhotoAction} className="flex flex-col gap-3">
+                          <input type="hidden" name="id" value={it.id} />
+                          <MediaInput
+                            name="mediaId"
+                            label={`Фото: ${it.name}`}
+                            kind="IMAGE"
+                            initial={it.media ? { id: it.media.id, url: `/media/${it.media.storageKey}`, name: it.media.originalName } : null}
+                            hint="Только своё фото этой техники. JPG, PNG или WebP. Чтобы убрать фото — «Убрать», затем «Сохранить фото»."
+                          />
+                          <div>
+                            <SaveButton>Сохранить фото</SaveButton>
+                          </div>
+                        </ActionForm>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               <form action={deleteEquipmentGroupAction} className="mt-3 text-right">
                 <input type="hidden" name="id" value={g.id} />
                 <ConfirmButton message="Удалить группу вместе с позициями?" className={dangerBtn}>Удалить группу {i + 1}</ConfirmButton>

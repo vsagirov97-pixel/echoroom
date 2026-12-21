@@ -161,15 +161,18 @@ export async function getStudioPhotos(): Promise<StudioPhotoView[]> {
   return rows.map((r) => ({ id: r.id, url: mediaUrl(r.media.storageKey), alt: r.alt as L }));
 }
 
-export type EquipmentView = { id: string; title: L; items: string[] };
+export type EquipmentItemView = { id: string; name: string; photoUrl: string | null };
+export type EquipmentView = { id: string; title: L; items: EquipmentItemView[] };
 
 export async function getEquipment(): Promise<EquipmentView[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.about);
   const groups = await orBuildFallback(
-    () => db.equipmentGroup.findMany({ orderBy: { sortOrder: "asc" }, include: { items: { orderBy: { sortOrder: "asc" } } } }),
+    () => db.equipmentGroup.findMany({ orderBy: { sortOrder: "asc" }, include: { items: { orderBy: { sortOrder: "asc" }, include: { media: true } } } }),
     () => [],
   );
-  return groups.filter((g) => g.items.length).map((g) => ({ id: g.id, title: g.title as L, items: g.items.map((i) => i.name) }));
+  return groups
+    .filter((g) => g.items.length)
+    .map((g) => ({ id: g.id, title: g.title as L, items: g.items.map((i) => ({ id: i.id, name: i.name, photoUrl: i.media ? mediaUrl(i.media.storageKey) : null })) }));
 }

@@ -140,7 +140,9 @@
     "faqEyebrow": "Вопросы",
     "contactsEyebrow": "Контакты",
     "finalEyebrow": "Бронирование",
-    "finalSecondary": "Задать вопрос"
+    "finalSecondary": "Задать вопрос",
+    "equipmentEyebrow": "Оборудование",
+    "equipmentTitle": "На чём мы работаем"
   },
   "services": {
     "title": "Услуги",

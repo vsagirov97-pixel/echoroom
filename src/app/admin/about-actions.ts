@@ -72,9 +72,24 @@ export async function saveEquipmentGroupAction(_: FormState, form: FormData): Pr
     .slice(0, 100);
   const sortOrder = order(form);
   await db.$transaction(async (tx) => {
+    // Lock the group so two quick saves (double click) can't both add the same new item.
+    if (id) await tx.$queryRaw`SELECT id FROM "EquipmentGroup" WHERE id = ${id} FOR UPDATE`;
     const group = id ? await tx.equipmentGroup.update({ where: { id }, data: { title, sortOrder } }) : await tx.equipmentGroup.create({ data: { title, sortOrder } });
-    await tx.equipmentItem.deleteMany({ where: { groupId: group.id } });
-    await tx.equipmentItem.createMany({ data: items.map((name, i) => ({ groupId: group.id, name, sortOrder: i })) });
+    // Keep existing rows (and their photos) for names that stay; only removed names are deleted.
+    const existing = await tx.equipmentItem.findMany({ where: { groupId: group.id } });
+    const byName = new Map(existing.map((x) => [x.name, x]));
+    const kept = new Set<string>();
+    for (const [i, name] of items.entries()) {
+      const row = byName.get(name);
+      if (row && !kept.has(row.id)) {
+        kept.add(row.id);
+        await tx.equipmentItem.update({ where: { id: row.id }, data: { sortOrder: i } });
+      } else {
+        const created = await tx.equipmentItem.create({ data: { groupId: group.id, name, sortOrder: i } });
+        kept.add(created.id);
+      }
+    }
+    await tx.equipmentItem.deleteMany({ where: { groupId: group.id, id: { notIn: [...kept] } } });
     await tx.auditLog.create({ data: { userId: user.id, action: id ? "equipment.update" : "equipment.create", entity: "EquipmentGroup", entityId: group.id } });
   });
   publish();
@@ -87,4 +102,20 @@ export async function deleteEquipmentGroupAction(form: FormData) {
   await db.equipmentGroup.delete({ where: { id } });
   await db.auditLog.create({ data: { userId: user.id, action: "equipment.delete", entity: "EquipmentGroup", entityId: id } });
   publish();
+}
+
+export async function setEquipmentPhotoAction(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser([...ROLES]);
+  const id = String(form.get("id") ?? "");
+  const mediaId = String(form.get("mediaId") ?? "") || null;
+  if (mediaId) {
+    const media = await db.media.findUnique({ where: { id: mediaId } });
+    if (!media || media.kind !== "IMAGE") return { error: "Сначала загрузите фото." };
+  }
+  const item = await db.equipmentItem.findUnique({ where: { id } });
+  if (!item) return { error: "Позиция не найдена — обновите страницу." };
+  await db.equipmentItem.update({ where: { id }, data: { mediaId } });
+  await db.auditLog.create({ data: { userId: user.id, action: mediaId ? "equipment.photo" : "equipment.photo_remove", entity: "EquipmentItem", entityId: id } });
+  publish();
+  return { ok: mediaId ? "Фото сохранено и опубликовано." : "Фото убрано." };
 }

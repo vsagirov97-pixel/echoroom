@@ -323,6 +323,7 @@ model Media {
   compareFor   PortfolioItem[] @relation("compare")
   coverFor     PortfolioItem[] @relation("cover")
   photoFor     StudioPhoto[]
+  equipmentFor EquipmentItem[]
 }
 
 enum PortfolioCategory {
@@ -398,6 +399,9 @@ model EquipmentItem {
   /// Exact model name as written by the owner, e.g. a microphone model
   name      String
   sortOrder Int            @default(0)
+  /// Optional real photo of this item, uploaded by the owner
+  mediaId   String?
+  media     Media?         @relation(fields: [mediaId], references: [id], onDelete: SetNull)
 }
 
 /// Real photos of the studio. The first published one replaces the placeholder on the home page.

@@ -8,6 +8,7 @@ import { db } from "../scripts/db";
 import { defaultSchedule } from "../src/content/schedule";
 import { seedServices } from "../src/content/services";
 import { seedFaq } from "../src/content/faq-seed";
+import { seedEquipment } from "../src/content/equipment-seed";
 
 async function main() {
   await db.scheduleSettings.upsert({
@@ -63,6 +64,16 @@ async function main() {
     faq = seedFaq.length;
   }
   // Testimonials: never seeded — only real reviews with the author's consent.
+
+  // Equipment: only what the owner named, and only into an empty list.
+  let equipment = 0;
+  if ((await db.equipmentGroup.count()) === 0) {
+    for (const [i, g] of seedEquipment.entries()) {
+      await db.equipmentGroup.create({ data: { title: g.title, sortOrder: i * 10, items: { create: g.items.map((name, k) => ({ name, sortOrder: k })) } } });
+      equipment += g.items.length;
+    }
+  }
+  console.log(`Equipment items created: ${equipment}.`);
 
   console.log(`FAQ items created: ${faq}.`);
   console.log(`Seed done: schedule defaults (not confirmed by owner), ${created} new services (prices marked preliminary), site settings.`);

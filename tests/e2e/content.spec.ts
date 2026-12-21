@@ -461,53 +461,104 @@ test("owner manages users: create, sign-in, own password, revoke access, last-ow
   await expect(page.getByRole("cell", { name: "Изменён пользователь" }).first()).toBeVisible();
 });
 
-test("about: real photos replace placeholders, equipment list, both hidden while empty", async ({ page }) => {
-  await page.goto(localizedPath("ru", "about"));
-  await expect(page.getByRole("heading", { name: ru.about.galleryTitle, level: 2 })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: ru.about.equipmentTitle, level: 2 })).toHaveCount(0);
-  await page.goto("/ru");
-  await expect(page.locator("main img")).toHaveCount(0); // hero uses the neutral placeholder
+test("about + home: real photos, equipment with per-item photos, both hidden while empty", async ({ page }) => {
+  // The seed lists the studio's real equipment; take it out through the admin (so caches update) and put it back at the end.
+  const seededGroups = await snapshot("EquipmentGroup", "true");
+  const seededItems = await snapshot("EquipmentItem", "true");
+  try {
+    await adminLogin(page);
+    page.on("dialog", (d) => d.accept());
+    await page.goto("/admin/about");
+    for (let left = seededGroups.length; left > 0; left--) {
+      await page.getByRole("button", { name: "Удалить группу 1" }).click();
+      await expect(page.getByRole("button", { name: `Удалить группу ${left}` })).toHaveCount(0);
+    }
 
-  await adminLogin(page);
-  page.on("dialog", (d) => d.accept());
-  await page.goto("/admin/about");
-  const add = page.locator("form", { has: page.getByRole("button", { name: "Добавить фото" }) });
-  await expect(add.getByLabel("Фото: выбрать файл")).toBeEnabled();
-  await add.getByRole("button", { name: "Добавить фото" }).click();
-  await expect(add.getByRole("alert")).toContainText("Сначала загрузите фото");
-  await add.getByLabel("Фото: выбрать файл").setInputFiles({ name: "room.png", mimeType: "image/png", buffer: pngCover });
-  await expect(add.getByText("room.png")).toBeVisible();
-  await add.getByLabel("Что на фото (RU)").fill("E2E Вокальная кабина");
-  await add.getByLabel("Что на фото (EN)").fill("E2E Vocal booth");
-  await add.getByRole("button", { name: "Добавить фото" }).click();
-  await expect(add.getByText("Фото добавлено")).toBeVisible();
+    await page.goto(localizedPath("ru", "about"));
+    await expect(page.getByRole("heading", { name: ru.about.galleryTitle, level: 2 })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: ru.about.equipmentTitle, level: 2 })).toHaveCount(0);
+    await page.goto("/ru");
+    await expect(page.getByRole("heading", { name: ru.home.equipmentTitle, level: 2 })).toHaveCount(0);
+    await expect(page.locator("main img")).toHaveCount(0); // hero uses the neutral placeholder
 
-  const group = page.locator("form", { has: page.getByRole("button", { name: "Добавить группу" }) });
-  await group.getByLabel("Название группы (RU)").fill("E2E Микрофоны");
-  await group.getByLabel("Позиции (по одной в строке)").fill("E2E Тестовый микрофон 1\n\nE2E Тестовый микрофон 2  ");
-  await group.getByRole("button", { name: "Добавить группу" }).click();
-  await expect(group.getByText("Группа добавлена.")).toBeVisible();
+    await page.goto("/admin/about");
+    const add = page.locator("form", { has: page.getByRole("button", { name: "Добавить фото" }) });
+    await expect(add.getByLabel("Фото: выбрать файл")).toBeEnabled();
+    await add.getByRole("button", { name: "Добавить фото" }).click();
+    await expect(add.getByRole("alert")).toContainText("Сначала загрузите фото");
+    await add.getByLabel("Фото: выбрать файл").setInputFiles({ name: "room.png", mimeType: "image/png", buffer: pngCover });
+    await expect(add.getByText("room.png")).toBeVisible();
+    await add.getByLabel("Что на фото (RU)").fill("E2E Вокальная кабина");
+    await add.getByLabel("Что на фото (EN)").fill("E2E Vocal booth");
+    await add.getByRole("button", { name: "Добавить фото" }).click();
+    await expect(add.getByText("Фото добавлено")).toBeVisible();
 
-  await page.goto(localizedPath("ru", "about"));
-  await expect(page.getByRole("img", { name: "E2E Вокальная кабина" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "E2E Микрофоны" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: /^E2E Тестовый микрофон \d$/ })).toHaveCount(2); // blank line dropped, spaces trimmed
-  await page.goto(localizedPath("en", "about"));
-  await expect(page.getByRole("img", { name: "E2E Vocal booth" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "E2E Микрофоны" })).toBeVisible(); // no EN title → Russian fallback
-  await page.goto("/ru");
-  await expect(page.getByRole("img", { name: "E2E Вокальная кабина" }).first()).toBeVisible(); // hero now shows the real photo
-  const loaded = await page.getByRole("img", { name: "E2E Вокальная кабина" }).first().evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0);
-  expect(loaded).toBe(true);
+    const group = page.locator("form", { has: page.getByRole("button", { name: "Добавить группу" }) });
+    await group.getByLabel("Название группы (RU)").fill("E2E Микрофоны");
+    await group.getByLabel("Позиции (по одной в строке)").fill("E2E Тестовый микрофон 1\n\nE2E Тестовый микрофон 2  ");
+    await group.getByRole("button", { name: "Добавить группу" }).click();
+    await expect(group.getByText("Группа добавлена.")).toBeVisible();
 
-  await page.goto("/admin/about");
-  await page.getByRole("button", { name: "Удалить фото 1" }).click();
-  await expect(page.getByRole("button", { name: "Удалить фото 1" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Удалить группу 1" }).click();
-  await expect(page.getByRole("button", { name: "Удалить группу 1" })).toHaveCount(0);
-  await page.goto(localizedPath("ru", "about"));
-  await expect(page.getByRole("heading", { name: ru.about.galleryTitle, level: 2 })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: ru.about.equipmentTitle, level: 2 })).toHaveCount(0);
+    // Per-item photo: upload, save, and it survives a later edit of the group's list.
+    await page.goto("/admin/about");
+    const item1 = page.locator("form", { has: page.getByLabel("Фото: E2E Тестовый микрофон 1: выбрать файл") });
+    await expect(item1.getByLabel("Фото: E2E Тестовый микрофон 1: выбрать файл")).toBeEnabled();
+    await item1.getByLabel("Фото: E2E Тестовый микрофон 1: выбрать файл").setInputFiles({ name: "mic.png", mimeType: "image/png", buffer: pngCover });
+    await expect(item1.getByText("mic.png")).toBeVisible();
+    await item1.getByRole("button", { name: "Сохранить фото" }).click();
+    await expect(item1.getByText("Фото сохранено и опубликовано.")).toBeVisible();
+    await page.goto("/admin/about");
+    await expect(page.getByLabel("Фото: E2E Тестовый микрофон 1: выбрать файл")).toBeEnabled(); // page is interactive
+    await page.getByLabel("Позиции группы 1 (по одной в строке)").fill("E2E Тестовый микрофон 1\nE2E Тестовый микрофон 2\nE2E Тестовый микрофон 3");
+    await page.getByLabel("Позиции группы 1 (по одной в строке)").locator("xpath=ancestor::form").getByRole("button", { name: "Сохранить" }).click();
+    await saved(page);
+
+    const cards = (p: Page) => p.getByRole("listitem").filter({ hasText: /E2E Тестовый микрофон \d$/ });
+    await page.goto(localizedPath("ru", "about"));
+    await expect(page.getByRole("img", { name: "E2E Вокальная кабина" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: ru.about.equipmentTitle, level: 2 })).toBeVisible();
+    await expect(cards(page)).toHaveCount(3); // blank line dropped, spaces trimmed, new item added
+    await expect(cards(page).first()).toContainText("E2E Микрофоны");
+    await expect(page.getByRole("img", { name: "E2E Тестовый микрофон 1" })).toBeVisible(); // photo kept after the list edit
+    await expect(page.getByRole("img", { name: "E2E Тестовый микрофон 2" })).toHaveCount(0); // no photo → icon card, no invented image
+    await page.goto(localizedPath("en", "about"));
+    await expect(page.getByRole("img", { name: "E2E Vocal booth" })).toBeVisible();
+    await expect(cards(page).first()).toContainText("E2E Микрофоны"); // no EN title → Russian fallback
+    await page.goto("/ru");
+    await expect(page.getByRole("heading", { name: ru.home.equipmentTitle, level: 2 })).toBeVisible();
+    await expect(cards(page)).toHaveCount(3);
+    const micImg = page.getByRole("img", { name: "E2E Тестовый микрофон 1" });
+    await expect(micImg).toBeVisible();
+    expect(await micImg.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    await expect(page.getByRole("img", { name: "E2E Вокальная кабина" }).first()).toBeVisible(); // hero now shows the real photo
+    const loaded = await page.getByRole("img", { name: "E2E Вокальная кабина" }).first().evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0);
+    expect(loaded).toBe(true);
+
+    // Removing the photo of an item.
+    await page.goto("/admin/about");
+    const again = page.locator("form", { has: page.getByLabel("Фото: E2E Тестовый микрофон 1: выбрать файл") });
+    await expect(again.getByLabel("Фото: E2E Тестовый микрофон 1: выбрать файл")).toBeEnabled();
+    await again.getByRole("button", { name: "Убрать" }).click();
+    await again.getByRole("button", { name: "Сохранить фото" }).click();
+    await expect(again.getByText("Фото убрано.")).toBeVisible();
+    await page.goto(localizedPath("ru", "about"));
+    await expect(page.getByRole("img", { name: "E2E Тестовый микрофон 1" })).toHaveCount(0);
+
+    await page.goto("/admin/about");
+    await page.getByRole("button", { name: "Удалить фото 1" }).click();
+    await expect(page.getByRole("button", { name: "Удалить фото 1" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Удалить группу 1" }).click();
+    await expect(page.getByRole("button", { name: "Удалить группу 1" })).toHaveCount(0);
+    await page.goto(localizedPath("ru", "about"));
+    await expect(page.getByRole("heading", { name: ru.about.galleryTitle, level: 2 })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: ru.about.equipmentTitle, level: 2 })).toHaveCount(0);
+  } finally {
+    await withDb(async (c) => {
+      await c.query(`DELETE FROM "EquipmentGroup" WHERE title->>'ru' LIKE 'E2E%'`);
+      for (const g of seededGroups) await c.query(`INSERT INTO "EquipmentGroup" SELECT * FROM json_populate_record(NULL::"EquipmentGroup", $1::json) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(g)]);
+      for (const it of seededItems) await c.query(`INSERT INTO "EquipmentItem" SELECT * FROM json_populate_record(NULL::"EquipmentItem", $1::json) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(it)]);
+    });
+  }
 });
 
 test("GDPR: request by email link, owner exports, anonymizes and closes it; client is told in their language", async ({ page, request, browser }) => {

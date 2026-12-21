@@ -140,7 +140,9 @@
     "faqEyebrow": "Jautājumi",
     "contactsEyebrow": "Kontakti",
     "finalEyebrow": "Rezervācija",
-    "finalSecondary": "Uzdot jautājumu"
+    "finalSecondary": "Uzdot jautājumu",
+    "equipmentEyebrow": "Aprīkojums",
+    "equipmentTitle": "Ar ko mēs strādājam"
   },
   "services": {
     "title": "Pakalpojumi",
