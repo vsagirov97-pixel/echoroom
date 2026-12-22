@@ -53,23 +53,13 @@ export function Section({ className, ...props }: ComponentProps<"section">) {
   return <section className={clsx("py-16 md:py-24", className)} {...props} />;
 }
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <p className={clsx("eyebrow mb-4 md:mb-5", !className?.includes("text-") && "text-accent-ink", className)}>
-      {children}
-    </p>
-  );
-}
-
 export function SectionHeading({
-  eyebrow,
   title,
   subtitle,
   align = "left",
   action,
   as: As = "h2",
 }: {
-  eyebrow?: string;
   title: string;
   subtitle?: string;
   align?: "left" | "center";
@@ -84,13 +74,12 @@ export function SectionHeading({
       )}
     >
       <div className={clsx(align === "center" ? "max-w-2xl" : subtitle || action ? "lg:col-span-7" : "lg:col-span-12")}>
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <As className={clsx("text-fg", As === "h1" ? "text-5xl md:text-7xl" : "text-[2.5rem] text-balance md:text-6xl lg:text-7xl")}>
           {nb(title)}
         </As>
       </div>
       {(subtitle || action) && (
-        <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5", align === "left" && (subtitle ? eyebrow && "lg:pt-12" : "lg:pb-3"))}>
+        <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5", align === "left" && (subtitle ? "lg:pt-2" : "lg:pb-3"))}>
           {subtitle && <p className="max-w-lg text-base text-pretty text-muted md:text-lg">{nb(subtitle)}</p>}
           {action}
         </div>
@@ -99,11 +88,10 @@ export function SectionHeading({
   );
 }
 
-export function PageHeader({ title, subtitle, eyebrow }: { title: string; subtitle?: string; eyebrow?: string }) {
+export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="border-b border-line">
       <Container className="pt-32 pb-14 md:pt-44 md:pb-20">
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <h1 className="max-w-5xl text-[2.5rem] sm:text-5xl md:text-7xl lg:text-8xl">{nb(title)}</h1>
         {subtitle && <p className="mt-8 max-w-2xl text-lg text-pretty text-muted">{nb(subtitle)}</p>}
       </Container>
@@ -116,7 +104,7 @@ export function Badge({ children, tone = "neutral", className }: { children: Rea
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]",
+        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium",
         tone === "neutral" && "border border-line-strong text-muted",
         tone === "accent" && "bg-accent-tint text-accent-ink",
         tone === "warning" && "bg-accent-tint text-accent-ink",

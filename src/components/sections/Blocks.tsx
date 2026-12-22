@@ -1,5 +1,5 @@
-import { ArrowRight, Check, Clock, MapPin, Plus } from "lucide-react";
-import { ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/components/ui";
+import { Check, Clock, MapPin, Plus } from "lucide-react";
+import { ButtonLink, Container, Section, SectionHeading } from "@/components/ui";
 import { ContactLinks } from "@/components/site/ContactLinks";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -10,12 +10,12 @@ export function Steps({ dict }: { dict: Dictionary }) {
   return (
     <Section>
       <Container>
-        <SectionHeading eyebrow={dict.home.stepsEyebrow} title={dict.home.stepsTitle} />
+        <SectionHeading title={dict.home.stepsTitle} />
         <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-5">
           {dict.home.steps.map((s, i) => (
             <li key={s.title} className="border-t border-line-strong pt-6 pb-10 sm:last:col-span-2 lg:last:col-span-1">
               <span className="font-display text-6xl leading-none text-accent tabular-nums">0{i + 1}</span>
-              <h3 className="mt-6 font-sans text-lg font-semibold">{s.title}</h3>
+              <h3 className="mt-6 font-sans text-xl leading-snug font-semibold">{s.title}</h3>
               <p className="mt-2 text-base text-pretty text-muted">{nb(s.text)}</p>
             </li>
           ))}
@@ -32,7 +32,6 @@ export async function Faq({ dict, locale, title }: { dict: Dictionary; locale: L
     <Section>
       <Container className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Eyebrow>{dict.home.faqEyebrow}</Eyebrow>
           <h2 className="text-[2.5rem] md:text-6xl">{title ?? dict.home.faqTitle}</h2>
         </div>
         <div className="border-t border-line lg:col-span-8">
@@ -68,8 +67,6 @@ export async function ContactsBlock({ dict, locale }: { dict: Dictionary; locale
     <Section className="pt-0">
       <Container>
         <SectionHeading
-          eyebrow={dict.home.contactsEyebrow}
-         
           title={dict.home.contactsTitle}
           action={<ButtonLink href={localizedPath(locale, "contact")} variant="secondary">{dict.nav.contact}</ButtonLink>}
         />
@@ -102,7 +99,6 @@ export function FinalCta({ dict, locale }: { dict: Dictionary; locale: Locale })
     <section className="inverse py-24 md:py-36">
       <Container className="grid gap-10 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
-          <Eyebrow className="text-accent-soft">{dict.home.finalEyebrow}</Eyebrow>
           <h2 className="text-5xl max-[359px]:text-[2.5rem] md:text-7xl xl:text-8xl">{nb(dict.home.finalTitle)}</h2>
         </div>
         <div className="lg:col-span-5 xl:pl-8">
@@ -110,7 +106,6 @@ export function FinalCta({ dict, locale }: { dict: Dictionary; locale: Locale })
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
               {dict.home.finalCta}
-              <ArrowRight className="size-4" aria-hidden />
             </ButtonLink>
             <ButtonLink href={localizedPath(locale, "contact")} size="lg" variant="outline-light">
               {dict.home.finalSecondary}

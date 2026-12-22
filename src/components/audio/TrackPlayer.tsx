@@ -134,7 +134,7 @@ export function TrackPlayer({ title, artist, category, coverUrl, src, compareSrc
           )}
         </div>
         <div className="min-w-0 flex-1">
-          {category && <p className="mb-1 text-xs font-medium uppercase tracking-wider text-accent-ink">{category}</p>}
+          {category && <p className="mb-1 text-sm font-medium text-accent-ink">{category}</p>}
           <h3 className="truncate text-lg sm:text-xl">{title}</h3>
           {artist && <p className="truncate text-sm text-muted">{artist}</p>}
         </div>

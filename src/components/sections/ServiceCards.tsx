@@ -21,7 +21,7 @@ export function CategoryCard({ category, locale, dict, minPrice }: { category: S
         <ArrowUpRight className="size-5 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
       </div>
       <h3 className="text-3xl">{category.title[locale]}</h3>
-      <p className="mt-2 flex-1 text-sm text-pretty text-muted">{nb(category.tagline[locale])}</p>
+      <p className="mt-2 flex-1 text-base text-pretty text-muted">{nb(category.tagline[locale])}</p>
       {minPrice && (
         <div className="mt-6 border-t border-line pt-4">
           <PriceTag price={minPrice} dict={dict} locale={locale} />
@@ -38,12 +38,12 @@ export function ServicePreviewCard({ service, locale, dict }: { service: Service
       href={localizedPath(locale, "services", { slug: categorySlug(service.categoryId, locale), hash: service.id })}
       className="card group flex h-full flex-col p-6 transition-colors hover:border-line-strong hover:bg-surface"
     >
-      <div className="mb-5 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-accent-ink">
+      <div className="mb-5 flex items-center gap-2 text-sm font-medium text-accent-ink">
         <CategoryIcon name={category.icon} className="size-4" />
         {category.title[locale]}
       </div>
       <h3 className="text-2xl">{service.title[locale]}</h3>
-      <p className="mt-2 flex-1 text-sm text-muted">{service.description[locale]}</p>
+      <p className="mt-2 flex-1 text-base text-muted">{service.description[locale]}</p>
       <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
         <PriceTag price={service.price} dict={dict} locale={locale} />
         <ArrowUpRight className="size-5 text-subtle group-hover:text-fg" aria-hidden />

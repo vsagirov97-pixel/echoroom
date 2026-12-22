@@ -50,15 +50,12 @@
     "preliminary": "Preliminary"
   },
   "hero": {
-    "eyebrow": "Recording studio · Riga",
     "title": "Your music starts here",
-    "subtitle": "Vocal recording, mixing, mastering and songs made from scratch. We guide you carefully from the first demo to a finished release.",
+    "subtitle": "A recording studio in Riga. Vocal recording, mixing, mastering and full song production, from the first demo to a finished release.",
     "primary": "Book a session",
     "secondary": "Our work",
-    "titleLead": "Sound that lets you hear",
-    "titleAccent": "yourself.",
-    "languages": "RU · LV · EN",
-    "imageAlt": "Studio microphone"
+    "imageAlt": "Studio microphone",
+    "headline": "Sound that lets you hear yourself."
   },
   "home": {
     "advantagesTitle": "Why work with us",
@@ -82,10 +79,8 @@
     ],
     "popularTitle": "Popular services",
     "popularSubtitle": "Where most of our clients start",
-    "fromScratchEyebrow": "Full song production",
-    "fromScratchTitle": "From idea to release — in one pair of hands.",
+    "fromScratchTitle": "Full song production: from idea to release",
     "fromScratchText": "Come with a melody in your head, a line in your notes or just the wish to make something. We build the whole song and show you every stage.",
-    "vocalEyebrow": "Vocal recording",
     "vocalTitle": "Record your voice in a professional studio",
     "vocalText": "Over a backing track, a cover, a duet or a song as a gift. We'll set up the mic for your voice, guide your delivery and record as many takes as needed.",
     "vocalPoints": [
@@ -93,10 +88,10 @@
       "We'll help you choose a song",
       "Processing and mixing after recording"
     ],
-    "worksTitle": "Listen",
+    "worksTitle": "Our work",
     "worksSubtitle": "Studio work with a before / after switch. Only one track plays at a time.",
     "worksEmpty": "Examples of our work will appear here soon.",
-    "pricesTitle": "Transparent",
+    "pricesTitle": "Prices",
     "pricesSubtitle": "Base rates. The final price depends on the task and is agreed with you before work begins.",
     "pricesAll": "All prices",
     "stepsTitle": "How we work",
@@ -128,22 +123,18 @@
     "finalTitle": "Ready to record your song?",
     "finalText": "Choose a service and a time. Your request goes to the studio — we check the schedule and confirm the time personally.",
     "finalCta": "Book a session",
-    "servicesEyebrow": "Services",
     "servicesTitle": "What we do",
     "servicesText": "Seven directions — from a single vocal part to a fully produced song. Prices are preliminary and confirmed before work begins.",
-    "worksEyebrow": "Portfolio",
-    "pricesEyebrow": "Prices",
-    "stepsEyebrow": "How it works",
-    "aboutEyebrow": "About",
     "aboutTitle": "Intimate. Attentive. Unhurried.",
     "aboutText": "EchoRoom is a studio for singers, songwriters and artists in Riga. Nobody rushes you here: a session leaves time to warm up, experiment and find your sound.",
-    "faqEyebrow": "Questions",
-    "contactsEyebrow": "Contacts",
-    "finalEyebrow": "Booking",
     "finalSecondary": "Ask a question",
-    "equipmentEyebrow": "Equipment",
     "equipmentTitle": "What we work with",
-    "aboutImageAlt": "Recording studio control room"
+    "aboutImageAlt": "Recording studio control room",
+    "shape": {
+      "title": "What vocal processing changes",
+      "text": "Quiet words come through, loud ones stop hurting, noise in the pauses goes away. Drag the line. This is a diagram, not a client recording.",
+      "slider": "Compare the vocal before and after processing"
+    }
   },
   "services": {
     "title": "Services",

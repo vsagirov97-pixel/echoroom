@@ -82,7 +82,7 @@ function InfoRow({ icon, title, children }: { icon: React.ReactNode; title: stri
     <div className="card flex gap-4 p-5">
       <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface text-accent-ink">{icon}</span>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-subtle">{title}</p>
+        <p className="text-sm text-muted">{title}</p>
         <p className="mt-1">{children}</p>
       </div>
     </div>

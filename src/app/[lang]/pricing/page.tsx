@@ -58,7 +58,7 @@ export default async function PricingPage() {
                           href={localizedPath(locale, "services", { slug: categorySlug(c.id, locale), hash: s.id })}
                           className="flex flex-col gap-1 px-6 py-4 transition-colors hover:bg-fg/[0.02] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                         >
-                          <span>{s.title[locale]}</span>
+                          <span className="text-lg">{s.title[locale]}</span>
                           <PriceTag price={s.price} dict={dict} locale={locale} />
                         </Link>
                       </li>
@@ -67,14 +67,14 @@ export default async function PricingPage() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-sm text-subtle">{dict.pricing.draftNote}</p>
+          <p className="mt-4 text-base text-subtle">{dict.pricing.draftNote}</p>
         </Container>
       </Section>
 
       <Section className="pt-0">
         <Container>
           <h2 className="text-4xl md:text-5xl">{dict.pricing.individualTitle}</h2>
-          <p className="mt-5 mb-8 max-w-2xl text-pretty text-muted">{nb(dict.pricing.individualText)}</p>
+          <p className="mt-5 mb-8 max-w-2xl text-lg text-pretty text-muted">{nb(dict.pricing.individualText)}</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {individualCats.map((c) => {
               const first = services.find((s) => s.categoryId === c.id);
@@ -82,8 +82,8 @@ export default async function PricingPage() {
                 <div key={c.id} className={clsx("card flex flex-col p-6", lastCard)}>
                   <CategoryIcon name={c.icon} className="size-6 text-accent-ink" />
                   <h3 className="mt-5 text-2xl">{c.title[locale]}</h3>
-                  <p className="mt-2 flex-1 text-sm text-pretty text-muted">{nb(c.tagline[locale])}</p>
-                  <p className="mt-5 text-sm font-medium text-muted">{dict.common.individual}</p>
+                  <p className="mt-2 flex-1 text-base text-pretty text-muted">{nb(c.tagline[locale])}</p>
+                  <p className="mt-5 text-base font-medium text-muted">{dict.common.individual}</p>
                   <ButtonLink
                     href={localizedPath(locale, "booking", { query: { service: first?.id ?? "" } })}
                     variant="secondary"

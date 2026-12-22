@@ -15,7 +15,7 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
       <div className="container-page grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
           <Logo name={siteName} className="font-display text-5xl leading-none tracking-tight" />
-          <p className="mt-4 text-sm text-muted">{dict.footer.tagline}</p>
+          <p className="mt-4 text-base text-muted">{dict.footer.tagline}</p>
           <ContactLinks className="mt-6" compact />
         </div>
 
@@ -48,7 +48,7 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
         </FooterCol>
       </div>
       <div className="border-t border-line">
-        <p className="container-page py-6 text-xs text-subtle">
+        <p className="container-page py-6 text-sm text-subtle">
           © {siteName}. {dict.footer.rights}
         </p>
       </div>
@@ -59,7 +59,7 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="mb-4 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{title}</h2>
+      <h2 className="mb-4 font-sans text-lg font-semibold">{title}</h2>
       <ul className="flex flex-col gap-2.5">{children}</ul>
     </div>
   );
@@ -68,7 +68,7 @@ function FooterCol({ title, children }: { title: string; children: React.ReactNo
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="text-sm text-muted transition-colors hover:text-fg">
+      <Link href={href} className="text-base text-muted transition-colors hover:text-fg">
         {children}
       </Link>
     </li>

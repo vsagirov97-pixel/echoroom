@@ -32,8 +32,8 @@ export function EquipmentCards({ groups, locale, limit }: { groups: EquipmentVie
               )}
             </div>
             <div className="flex flex-col gap-1 p-5">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-subtle">{it.group}</span>
-              <span className="font-display text-2xl leading-tight">{it.name}</span>
+              <span className="text-base text-muted">{it.group}</span>
+              <span className="font-display text-2xl leading-tight lg:text-3xl">{it.name}</span>
             </div>
           </li>
         );

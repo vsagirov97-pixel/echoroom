@@ -231,7 +231,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
         ))}
       </ol>
       <p className="mb-2 text-sm text-subtle sm:hidden">
-        {stepIndex + 1} / {steps.length} · {stepLabels[stepIndex]}
+        {stepIndex + 1} / {steps.length}. {stepLabels[stepIndex]}
       </p>
 
       <div className="card p-5 sm:p-8">
@@ -245,7 +245,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
             <div className="flex flex-col gap-6">
               {groups.map(([group, items]) => (
                 <div key={group}>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-subtle">{group}</p>
+                  <p className="mb-2 text-sm font-semibold text-muted">{group}</p>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {items.map((s) => (
                       <label
@@ -544,7 +544,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
             </h2>
             <dl className="divide-y divide-line rounded-xl border border-line">
               <Row k={t.steps[0]} v={service?.title} />
-              {slot && <Row k={t.steps[2]} v={`${fmtFull(slot)} · ${duration / 60} ${t.hours}`} />}
+              {slot && <Row k={t.steps[2]} v={`${fmtFull(slot)}, ${duration / 60} ${t.hours}`} />}
               <Row k={t.fields.task} v={answers.task as string} />
               <Row k={t.fields.name} v={contact.name} />
               <Row k={t.fields.email} v={contact.email} />

@@ -50,15 +50,12 @@
     "preliminary": "Provizoriski"
   },
   "hero": {
-    "eyebrow": "Skaņu ierakstu studija · Rīga",
     "title": "Tava mūzika sākas šeit",
-    "subtitle": "Vokāla ierakstīšana, miksēšana, māsterings un dziesmas pēc pasūtījuma. Rūpīgi vedam no pirmā demo līdz gatavam izdevumam.",
+    "subtitle": "Skaņu ierakstu studija Rīgā. Vokāla ierakstīšana, miksēšana, māsterings un dziesmas pēc pasūtījuma: no pirmā demo līdz gatavam izdevumam.",
     "primary": "Pieteikties studijā",
     "secondary": "Mūsu darbi",
-    "titleLead": "Skaņa, kurā dzirdams",
-    "titleAccent": "tu.",
-    "languages": "RU · LV · EN",
-    "imageAlt": "Studijas mikrofons"
+    "imageAlt": "Studijas mikrofons",
+    "headline": "Skaņa, kurā dzirdams tu."
   },
   "home": {
     "advantagesTitle": "Kāpēc ar mums ir ērti",
@@ -82,10 +79,8 @@
     ],
     "popularTitle": "Populārākie pakalpojumi",
     "popularSubtitle": "Ar ko visbiežāk sāk mūsu klienti",
-    "fromScratchEyebrow": "Dziesma no idejas",
-    "fromScratchTitle": "No idejas līdz izdevumam — vienās rokās.",
+    "fromScratchTitle": "Dziesma pēc pasūtījuma: no idejas līdz izdevumam",
     "fromScratchText": "Jūs atnākat ar melodiju galvā, rindu piezīmēs vai vienkārši ar vēlmi. Mēs izveidojam visu dziesmu un parādām katru posmu.",
-    "vocalEyebrow": "Vokāla ieraksts",
     "vocalTitle": "Ierakstiet savu balsi profesionālā studijā",
     "vocalText": "Ar gatavu minusu, kaverversija, duets vai dziesma dāvanā. Pielāgosim mikrofonu jūsu balsij, ieteiksim izpildījumā un ierakstīsim tik dubļu, cik vajag.",
     "vocalPoints": [
@@ -93,10 +88,10 @@
       "Palīdzēsim izvēlēties dziesmu",
       "Apstrāde un miksēšana pēc ieraksta"
     ],
-    "worksTitle": "Klausīties",
+    "worksTitle": "Mūsu darbi",
     "worksSubtitle": "Studijas darbi ar pārslēgu «pirms / pēc». Vienlaikus skan tikai viens ieraksts.",
     "worksEmpty": "Drīzumā šeit parādīsies mūsu darbu piemēri.",
-    "pricesTitle": "Caurskatāmi",
+    "pricesTitle": "Cenas",
     "pricesSubtitle": "Pamata likmes. Gala cena ir atkarīga no uzdevuma un tiek saskaņota ar jums pirms darba sākuma.",
     "pricesAll": "Visas cenas",
     "stepsTitle": "Kā mēs strādājam",
@@ -128,22 +123,18 @@
     "finalTitle": "Gatavi ierakstīt savu dziesmu?",
     "finalText": "Izvēlieties pakalpojumu un laiku. Pieteikums nonāks studijā — mēs pārbaudīsim grafiku un apstiprināsim laiku personīgi.",
     "finalCta": "Pieteikties studijā",
-    "servicesEyebrow": "Pakalpojumi",
     "servicesTitle": "Ko mēs darām",
     "servicesText": "Septiņi virzieni — no vienas vokāla partijas līdz pilnībā producētai dziesmai. Cenas ir provizoriskas un tiek precizētas pirms darba sākuma.",
-    "worksEyebrow": "Portfolio",
-    "pricesEyebrow": "Cenas",
-    "stepsEyebrow": "Kā tas notiek",
-    "aboutEyebrow": "Par studiju",
     "aboutTitle": "Mājīgi. Uzmanīgi. Bez steigas.",
     "aboutText": "EchoRoom ir studija vokālistiem, autoriem un māksliniekiem Rīgā. Šeit nesteidzina: sesijā ir laiks iesildīties, izmēģināt un atrast savu skanējumu.",
-    "faqEyebrow": "Jautājumi",
-    "contactsEyebrow": "Kontakti",
-    "finalEyebrow": "Rezervācija",
     "finalSecondary": "Uzdot jautājumu",
-    "equipmentEyebrow": "Aprīkojums",
     "equipmentTitle": "Ar ko mēs strādājam",
-    "aboutImageAlt": "Skaņu ierakstu studijas vadības telpa"
+    "aboutImageAlt": "Skaņu ierakstu studijas vadības telpa",
+    "shape": {
+      "title": "Ko maina vokāla apstrāde",
+      "text": "Klusie vārdi kļūst dzirdami, skaļie negriež ausīs, troksnis pauzēs pazūd. Pabīdiet līniju. Šī ir shēma, nevis klienta ieraksts.",
+      "slider": "Salīdzināt vokālu pirms un pēc apstrādes"
+    }
   },
   "services": {
     "title": "Pakalpojumi",

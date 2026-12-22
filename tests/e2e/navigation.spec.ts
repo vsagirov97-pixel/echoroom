@@ -108,3 +108,15 @@ test("a click during hydration does not make React re-render the page", async ({
     await expect(page.getByRole("heading", { name: ru.booking.chooseService })).toBeVisible();
   }
 });
+
+test("the before/after vocal diagram moves with the keyboard and the pointer", async ({ page }) => {
+  await page.goto("/ru");
+  const slider = page.getByRole("slider", { name: "Сравнить вокал до и после обработки" });
+  await expect(slider).toHaveValue("50");
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveValue("51");
+  const box = (await slider.boundingBox())!;
+  await slider.click({ position: { x: box.width * 0.2, y: box.height / 2 } });
+  expect(Number(await slider.inputValue())).toBeLessThan(30);
+});

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath, type Locale } from "@/i18n/config";
 import { categories, productionStages } from "@/content/services";
 import { getEquipment, getPortfolio, getServices, getStudioPhotos, getTestimonials } from "@/lib/server/content";
 import { EquipmentCards } from "@/components/sections/EquipmentCards";
 import type { Price, ServiceItem } from "@/content/types";
-import { Badge, ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/components/ui";
+import { VocalShape } from "@/components/sections/VocalShape";
+import { Badge, ButtonLink, Container, Section, SectionHeading } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { Hero } from "@/components/sections/Hero";
 import { ContactsBlock, Faq, FaqJsonLd, FinalCta, Steps } from "@/components/sections/Blocks";
@@ -45,13 +46,12 @@ export default async function HomePage() {
       <LocalBusinessJsonLd locale={locale} />
       <FaqJsonLd locale={locale} />
       <Hero dict={dict} locale={locale} imageUrl={heroPhoto?.url ?? "/images/hero-microphone.jpg"} imageAlt={heroPhoto ? heroPhoto.alt[locale] || heroPhoto.alt.ru : dict.hero.imageAlt} />
-      <Marquee items={categories.map((c) => c.title[locale])} />
+      <VocalShape labels={{ ...dict.home.shape, before: dict.player.before, after: dict.player.after }} />
 
       {/* Services index */}
       <Section>
         <Container>
           <SectionHeading
-            eyebrow={dict.home.servicesEyebrow}
             title={dict.home.servicesTitle}
             subtitle={dict.home.servicesText}
             action={<ButtonLink href={localizedPath(locale, "services")} variant="secondary">{dict.common.allServices}</ButtonLink>}
@@ -71,13 +71,11 @@ export default async function HomePage() {
         <Container>
           <div className="grid overflow-hidden rounded-sm bg-surface lg:grid-cols-12">
             <div className="p-6 md:p-12 lg:col-span-7 lg:p-16">
-              <Eyebrow>{dict.home.fromScratchEyebrow}</Eyebrow>
-              <h2 className="text-[2.5rem] text-balance md:text-6xl">{nb(dict.home.fromScratchTitle)}</h2>
+              <h2 className="text-[2rem] text-balance md:text-6xl">{nb(dict.home.fromScratchTitle)}</h2>
               <p className="mt-6 max-w-xl text-lg text-muted">{nb(dict.home.fromScratchText)}</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                 <ButtonLink href={localizedPath(locale, "booking", { query: { service: "full-production" } })} size="lg">
                   {dict.common.discussProject}
-                  <ArrowRight className="size-4" aria-hidden />
                 </ButtonLink>
                 <ButtonLink href={localizedPath(locale, "services", { slug: categorySlug("fullProduction", locale) })} size="lg" variant="secondary">
                   {dict.common.learnMore}
@@ -86,7 +84,7 @@ export default async function HomePage() {
             </div>
             <ol className="border-t border-line p-6 md:p-12 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-16">
               {productionStages.map((st, i) => (
-                <li key={i} className="border-b border-line py-3 text-lg last:border-b-0">
+                <li key={i} className="border-b border-line py-3.5 text-lg last:border-b-0 lg:text-xl">
                   <span className="font-medium">{st.title[locale]}</span>
                 </li>
               ))}
@@ -99,7 +97,6 @@ export default async function HomePage() {
       <Section id="works">
         <Container>
           <SectionHeading
-            eyebrow={dict.home.worksEyebrow}
             title={dict.home.worksTitle}
             subtitle={dict.home.worksSubtitle}
             action={portfolioTracks.length ? <ButtonLink href={localizedPath(locale, "portfolio")} variant="secondary">{dict.nav.portfolio}</ButtonLink> : undefined}
@@ -119,7 +116,6 @@ export default async function HomePage() {
       <Section>
         <Container>
           <SectionHeading
-            eyebrow={dict.home.pricesEyebrow}
             title={dict.home.pricesTitle}
             subtitle={dict.home.pricesSubtitle}
             action={<ButtonLink href={localizedPath(locale, "pricing")} variant="secondary">{dict.home.pricesAll}</ButtonLink>}
@@ -127,7 +123,7 @@ export default async function HomePage() {
           <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
             {pricePreview.map((s) => (
               <div key={s.id} className="row-span-3 grid grid-rows-subgrid content-start gap-0 border-t border-line-strong pt-6 pb-10">
-                <h3 className="font-sans text-lg leading-snug font-semibold">{s.title[locale]}</h3>
+                <h3 className="font-sans text-xl leading-snug font-semibold text-balance lg:text-[1.375rem]">{s.title[locale]}</h3>
                 <div className="mt-5 sm:mt-8">
                   <PriceTag price={s.price} dict={dict} locale={locale} size="lg" />
                 </div>
@@ -139,7 +135,7 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
-          <p className="mt-8 max-w-3xl text-sm text-muted">{dict.common.priceDisclaimer}</p>
+          <p className="mt-8 max-w-3xl text-base text-muted">{dict.common.priceDisclaimer}</p>
         </Container>
       </Section>
 
@@ -154,14 +150,13 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="lg:col-span-7 lg:pl-8">
-            <Eyebrow>{dict.home.aboutEyebrow}</Eyebrow>
             <h2 className="text-[2.5rem] text-balance md:text-6xl lg:text-7xl">{nb(dict.home.aboutTitle)}</h2>
             <p className="mt-6 max-w-xl text-lg text-muted">{nb(dict.home.aboutText)}</p>
             <dl className="mt-12 grid gap-x-8 border-t border-line sm:grid-cols-2">
               {dict.home.advantages.map((a) => (
                 <div key={a.title} className="border-b border-line py-5">
-                  <dt className="text-lg font-semibold">{a.title}</dt>
-                  <dd className="mt-1 text-base text-pretty text-muted">{nb(a.text)}</dd>
+                  <dt className="text-xl font-semibold">{a.title}</dt>
+                  <dd className="mt-2 text-base text-pretty text-muted">{nb(a.text)}</dd>
                 </div>
               ))}
             </dl>
@@ -177,7 +172,6 @@ export default async function HomePage() {
         <Section className="pt-0">
           <Container>
             <SectionHeading
-              eyebrow={dict.home.equipmentEyebrow}
               title={dict.home.equipmentTitle}
               action={<ButtonLink href={localizedPath(locale, "about")} variant="secondary">{dict.common.learnMore}</ButtonLink>}
             />
@@ -211,23 +205,6 @@ export default async function HomePage() {
   );
 }
 
-function Marquee({ items }: { items: string[] }) {
-  const row = items.map((t) => (
-    <span key={t} className="flex items-center gap-10 pr-10">
-      <span className="font-display text-3xl whitespace-nowrap md:text-5xl">{t}</span>
-      <span aria-hidden className="size-2 rounded-full bg-accent" />
-    </span>
-  ));
-  return (
-    <div className="inverse overflow-hidden py-6 md:py-8" aria-hidden>
-      <div className="flex w-max animate-marquee motion-reduce:animate-none">
-        {row}
-        {row}
-      </div>
-    </div>
-  );
-}
-
 function ServiceRow({ href, title, tagline, price, dict, locale }: {
   href: string; title: string; tagline: string; price?: Price; dict: Awaited<ReturnType<typeof getDictionary>>; locale: Locale;
 }) {
@@ -237,7 +214,7 @@ function ServiceRow({ href, title, tagline, price, dict, locale }: {
         <span className="font-display text-[1.875rem] leading-tight text-balance lg:text-4xl xl:text-[2.75rem]">{title}</span>
         <span className="text-base text-pretty text-muted lg:text-lg">{nb(tagline)}</span>
         <span className="flex items-center justify-between gap-4 md:justify-end">
-          {price ? <PriceTag price={price} dict={dict} locale={locale} size="row" /> : <span className="text-sm lg:text-base whitespace-nowrap text-muted">{dict.common.individual}</span>}
+          {price ? <PriceTag price={price} dict={dict} locale={locale} size="row" /> : <span className="text-base whitespace-nowrap text-muted">{dict.common.individual}</span>}
           <ArrowUpRight className="size-5 shrink-0 lg:size-6 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
         </span>
       </Link>

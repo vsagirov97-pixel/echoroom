@@ -2,13 +2,13 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Clock, Info } from "lucide-react";
+import { Clock, Info } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categoryIdBySlug, categorySlug, isLocale, localizedPath, locales } from "@/i18n/config";
 import { serviceCategorySlugs } from "@/content/slugs";
 import { genres, getCategory, productionStages } from "@/content/services";
 import { getPortfolio, getServices } from "@/lib/server/content";
-import { Badge, ButtonLink, Container, Eyebrow, Section } from "@/components/ui";
+import { Badge, ButtonLink, Container, Section } from "@/components/ui";
 import { CategoryIcon } from "@/components/ui/Icon";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { CheckList, FinalCta } from "@/components/sections/Blocks";
@@ -104,7 +104,6 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
             className="mt-8"
           >
             {ctaFor(category.bookingMode, dict)}
-            <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
         </Container>
       </div>
@@ -121,16 +120,15 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       {category.id === "fullProduction" && (
         <Section className="pb-0">
           <Container>
-            <Eyebrow>{dict.services.stagesTitle}</Eyebrow>
-            <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <h2 className="text-4xl md:text-5xl">{dict.services.stagesTitle}</h2>
+            <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {productionStages.map((st, i) => (
-                <li key={i} className="card flex items-center gap-4 p-4 sm:last:col-span-2">
-                  <span className="w-6 shrink-0 font-display text-lg font-semibold text-accent-ink tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                  <span>{st.title[locale]}</span>
+                <li key={i} className="card flex items-center p-5 sm:last:col-span-2">
+                  <span className="text-lg leading-snug">{st.title[locale]}</span>
                 </li>
               ))}
             </ol>
-            <p className="mt-4 text-sm text-muted">{dict.services.stagesNote}</p>
+            <p className="mt-4 text-base text-muted">{dict.services.stagesNote}</p>
           </Container>
         </Section>
       )}
@@ -138,15 +136,15 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       {category.id === "arrangement" && (
         <Section className="pb-0">
           <Container>
-            <Eyebrow>{dict.services.genresTitle}</Eyebrow>
-            <ul className="mt-4 flex flex-wrap gap-2">
+            <h2 className="text-4xl md:text-5xl">{dict.services.genresTitle}</h2>
+            <ul className="mt-8 flex flex-wrap gap-2">
               {genres[locale].map((g) => (
                 <li key={g}>
-                  <Badge className="px-4 py-1.5 text-sm">{g}</Badge>
+                  <Badge className="px-4 py-1.5 text-base">{g}</Badge>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm text-muted">{dict.services.genresNote}</p>
+            <p className="mt-4 text-base text-muted">{dict.services.genresNote}</p>
           </Container>
         </Section>
       )}
@@ -158,17 +156,17 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
             {items.map((s) => (
               <article key={s.id} id={s.id} className="card flex scroll-mt-28 flex-col p-6 md:p-8 lg:last:odd:col-span-2">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <h3 className="text-2xl">{s.title[locale]}</h3>
+                  <h3 className="text-2xl md:text-3xl">{s.title[locale]}</h3>
                   <div className="shrink-0">
                     <PriceTag price={s.price} dict={dict} locale={locale} />
                   </div>
                 </div>
                 <p className="mt-3 text-muted">{s.description[locale]}</p>
                 <div className="mt-6">
-                  <h4 className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-subtle">{dict.common.included}</h4>
+                  <h4 className="mb-3 font-sans text-base font-semibold">{dict.common.included}</h4>
                   <CheckList items={s.includes.map((i) => i[locale])} />
                 </div>
-                <p className="mt-6 flex items-center gap-2 text-sm text-muted">
+                <p className="mt-6 flex items-center gap-2 text-base text-muted">
                   <Clock className="size-4 text-subtle" aria-hidden />
                   {s.duration[locale]}
                 </p>
@@ -180,7 +178,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
               </article>
             ))}
           </div>
-          <p className="mt-6 max-w-3xl text-sm text-muted">{dict.common.priceDisclaimer}</p>
+          <p className="mt-6 max-w-3xl text-base text-muted">{dict.common.priceDisclaimer}</p>
         </Container>
       </Section>
 
