@@ -56,7 +56,7 @@ export default async function HomePage() {
             subtitle={dict.home.servicesText}
             action={<ButtonLink href={localizedPath(locale, "services")} variant="secondary">{dict.common.allServices}</ButtonLink>}
           />
-          <ul className="border-t border-line-strong">
+          <ul className="border-t border-line-strong lg:grid lg:grid-cols-[fit-content(24rem)_minmax(0,1fr)_auto] lg:gap-x-12 xl:auto-rows-fr xl:grid-cols-[max-content_minmax(0,1fr)_auto]">
             {categories.map((c) => (
               <ServiceRow key={c.id} locale={locale} href={localizedPath(locale, "services", { slug: categorySlug(c.id, locale) })}
                 title={c.title[locale]} tagline={c.tagline[locale]}
@@ -217,11 +217,12 @@ function ServiceRow({ href, title, tagline, price, dict, locale }: {
   href: string; title: string; tagline: string; price?: Price; dict: Awaited<ReturnType<typeof getDictionary>>; locale: Locale;
 }) {
   return (
-    <li className="border-b border-line">
-      <Link href={href} className="group grid gap-2 py-6 transition-colors hover:bg-surface/60 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_13rem] md:items-center md:gap-6 md:py-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_15rem] lg:gap-8">
-        <span className="font-display text-[1.875rem] leading-tight text-balance lg:text-4xl xl:text-[2.75rem]">{title}</span>
-        <span className="text-base text-balance text-muted lg:text-lg">{nb(tagline)}</span>
-        <span className="flex items-center justify-between gap-4 md:justify-end">
+    <li className="border-b border-line lg:col-span-3 lg:grid lg:grid-cols-subgrid">
+      {/* Laptops: one line per service, so all seven fit on one screen. Half-width windows: the text goes under the name. */}
+      <Link href={href} className="group grid gap-x-8 gap-y-1 py-5 transition-colors hover:bg-surface/60 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:py-4 lg:col-span-3 lg:grid-cols-subgrid lg:py-3.5">
+        <span className="font-display text-[1.75rem] leading-tight text-balance xl:text-[2.125rem]">{title}</span>
+        <span className="text-base text-pretty text-muted sm:row-start-2 lg:row-start-auto">{nb(tagline)}</span>
+        <span className="mt-1 flex items-center justify-between gap-4 sm:row-span-2 sm:mt-0 sm:justify-end lg:row-span-1">
           {price ? <PriceTag price={price} dict={dict} locale={locale} size="row" /> : <span className="text-base whitespace-nowrap text-muted">{dict.common.individual}</span>}
           <ArrowUpRight className="size-5 shrink-0 lg:size-6 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
         </span>
