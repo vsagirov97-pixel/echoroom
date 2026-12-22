@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 import nodemailer, { type Transporter } from "nodemailer";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
@@ -36,6 +37,10 @@ function mailer() {
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT ?? 587),
     secure: Number(process.env.SMTP_PORT) === 465,
+    // A mail server that hangs must give up well before the 30 s transaction in processOutbox.
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 12_000,
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD } : undefined,
   });
   return transport;
@@ -97,3 +102,18 @@ export async function processOutbox(limit = 20) {
   }
   return result;
 }
+
+/**
+ * Delivers whatever is due after the current response has been sent. Called from admin pages, so retries
+ * don't wait for the scheduler (which may run only once a day on a free hosting plan).
+ */
+export function deliverDueLater() {
+  after(() => processOutbox().catch((e) => console.error("[outbox]", e)));
+}
+
+/** Messages worth resending in bulk: recent ones only — nobody needs a "request received" email a month later. */
+export const RESEND_DAYS = 7;
+export const unsentWhere = () => {
+  const ready = [...(channels.email() ? (["EMAIL"] as const) : []), ...(channels.telegram() ? (["TELEGRAM"] as const) : [])];
+  return { status: { in: ["FAILED" as const, "SKIPPED" as const] }, channel: { in: ready }, createdAt: { gte: new Date(Date.now() - RESEND_DAYS * 86_400_000) } };
+};

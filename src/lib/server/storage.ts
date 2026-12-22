@@ -19,6 +19,8 @@ import { randomToken } from "./crypto";
  * Buckets/stores stay PRIVATE: files are always served through /media/…, which checks publication
  * and supports Range requests.
  * Uploads are first streamed to a local temp file (size cap + file-type check), then stored.
+ * Exception — Vercel Blob: functions there accept bodies up to 4.5 MB only, so the browser uploads straight
+ * to the private store with a one-file token, and checkDirectUpload() inspects the stored file afterwards.
  */
 const ROOT = path.resolve(/* turbopackIgnore: true */ process.env.UPLOAD_DIR ?? ".data/uploads");
 
@@ -46,6 +48,14 @@ export class UploadError extends Error {
     super(code);
   }
 }
+
+/** What the admin sees when a file is refused. */
+export const uploadMessages: Record<UploadError["code"], string> = {
+  too_large: "Файл слишком большой (аудио до 100 МБ, изображения до 10 МБ).",
+  unsupported: "Неподдерживаемый формат. Аудио: MP3, WAV, FLAC, M4A, OGG. Изображения: JPG, PNG, WebP.",
+  empty: "Файл пустой.",
+  wrong_kind: "Это не тот тип файла: ожидалось аудио или изображение.",
+};
 
 /** Streams a request body to a temp file with a size cap, validates the type by its bytes, then stores it. */
 export async function saveUpload(body: ReadableStream<Uint8Array>, expected: Kind): Promise<{ storageKey: string; mime: string; size: number }> {
@@ -80,6 +90,23 @@ export async function saveUpload(body: ReadableStream<Uint8Array>, expected: Kin
     return { storageKey, mime: detected.mime, size };
   } finally {
     await rm(tmp, { force: true });
+  }
+}
+
+/** Checks a file the browser has already put into the store; removes it when it isn't acceptable. */
+export async function checkDirectUpload(key: string, expected: Kind): Promise<{ mime: string; size: number }> {
+  try {
+    const info = await fileInfo(key);
+    if (!info || info.size === 0) throw new UploadError("empty");
+    if (info.size > LIMITS[expected]) throw new UploadError("too_large");
+    const head = Buffer.from(await new Response(await readStream(key, { start: 0, end: 15 })).arrayBuffer());
+    const detected = sniff(head);
+    if (!detected) throw new UploadError("unsupported");
+    if (detected.kind !== expected) throw new UploadError("wrong_kind");
+    return { mime: detected.mime, size: info.size };
+  } catch (e) {
+    if (e instanceof UploadError) await deleteFile(key).catch((err) => console.error("[storage] cleanup", err));
+    throw e;
   }
 }
 

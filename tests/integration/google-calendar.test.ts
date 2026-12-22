@@ -5,7 +5,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/server/db";
 import { connectWithCode, googleBusy, syncBookingEvent } from "@/lib/server/google-calendar";
-import { createBooking, getPublicAvailability } from "@/lib/server/bookings";
+import { changeStatus, createBooking, getPublicAvailability } from "@/lib/server/bookings";
 
 process.env.APP_SECRET ??= "integration-test-secret-0123456789abcdef";
 process.env.BOOKING_RATE_LIMIT_PER_HOUR = "1000";
@@ -142,5 +142,27 @@ describe("Google Calendar", () => {
     expect(await googleBusy(new Date(), new Date(Date.now() + 86_400_000), { fresh: true })).toEqual([]);
     expect(calls).toHaveLength(0);
     process.env.GOOGLE_CLIENT_ID = "test-client";
+  });
+
+  it("moving a session: other calendar events block the new time, its own event doesn't", async () => {
+    const admin = await db.user.create({ data: { email: "gcal-admin@example.com", name: "G", passwordHash: "x", role: "ADMIN" } });
+    const at = (h: string) => new Date(`2030-01-10T${h}:00Z`);
+    const b = await db.booking.create({
+      data: {
+        publicRef: "TEST-GMOVE", type: "SESSION", status: "CONFIRMED", serviceId: "vocal-solo", serviceTitle: "Vocal", answers: {}, name: "X", email: "gmove@example.com",
+        preferredContact: "EMAIL", locale: "ru", consentAt: new Date(), consentVersion: "t", holdsSlot: true, startsAt: at("10:00"), endsAt: at("11:00"), gcalEventId: "ev-1",
+      },
+    });
+    const move = (h: string) => changeStatus({ bookingId: b.id, to: "CONFIRMED", byUserId: admin.id, notifyClient: false, newStart: at(h).toISOString() });
+    try {
+      // Google merges touching events: 10:00–11:00 is ours, 12:00–13:00 is something else.
+      busy = [{ start: at("10:00").toISOString(), end: at("11:00").toISOString() }, { start: at("12:00").toISOString(), end: at("13:00").toISOString() }];
+      expect(await move("11:30")).toEqual({ ok: false, error: "blocked" });
+      expect(await move("10:30")).toEqual({ ok: true });
+    } finally {
+      await db.booking.delete({ where: { id: b.id } });
+      await db.auditLog.deleteMany({ where: { userId: admin.id } });
+      await db.user.delete({ where: { id: admin.id } });
+    }
   });
 });

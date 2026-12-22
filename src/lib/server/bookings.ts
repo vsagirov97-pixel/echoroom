@@ -1,8 +1,10 @@
 import "server-only";
 import { siteUrl } from "./site-url";
+import { siteName } from "./site-name";
+import { googleBusy } from "./google-calendar";
 import type { Locale } from "@/i18n/config";
 import { toServiceItem } from "./content";
-import { addDaysISO, getAvailableSlots, zonedDateISO, zonedToUtc } from "@/domain/availability";
+import { addDaysISO, getAvailableSlots, overlaps, subtractInterval, zonedDateISO, zonedToUtc } from "@/domain/availability";
 import { bookingRequestSchema, calendarAnswers, orderAnswers, projectAnswers } from "@/domain/booking-schema";
 import type { BookingStatus, ContactMethod, Prisma } from "@/generated/prisma/client";
 import { db, isOverlapError } from "./db";
@@ -17,6 +19,7 @@ import { clientMessage, formatWhen, ownerNewBooking } from "./notify-templates";
 export const CONSENT_VERSION = "privacy-draft-2026-12";
 /** Requests submitted faster than this after the form opened are treated as bots. */
 const MIN_FILL_MS = 3000;
+const DAY_MS = 86_400_000;
 
 export type CreateBookingResult =
   | { ok: true; ref: string }
@@ -116,6 +119,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
   const serviceTitle = service.title.ru;
   const clientServiceTitle = service.title[locale];
   const tz = schedule.timezone;
+  const site = await siteName();
 
   try {
     const booking = await db.$transaction(async (tx) => {
@@ -145,7 +149,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
         },
       });
 
-      const info = { ref, service: clientServiceTitle, name: b.name, when: startsAt && endsAt ? formatWhen(startsAt, endsAt, locale, tz) : undefined };
+      const info = { site, ref, service: clientServiceTitle, name: b.name, when: startsAt && endsAt ? formatWhen(startsAt, endsAt, locale, tz) : undefined };
       const ownerInfo = {
         ...info,
         service: serviceTitle,
@@ -196,30 +200,48 @@ export type ChangeStatusInput = {
   byUserId: string;
   note?: string;
   notifyClient: boolean;
-  /** Optional new start (ISO) when confirming at a different time. */
+  /** New start (ISO): confirm at a different time, or move a session that is already confirmed (to = CONFIRMED). */
   newStart?: string;
 };
 
-export type ChangeStatusResult = { ok: true } | { ok: false; error: "not_found" | "bad_transition" | "slot_taken" | "invalid_time" };
+export type ChangeStatusResult = { ok: true } | { ok: false; error: "not_found" | "bad_transition" | "slot_taken" | "blocked" | "past_time" | "same_time" | "invalid_time" };
 
 export async function changeStatus(input: ChangeStatusInput): Promise<ChangeStatusResult> {
-  const schedule = await getSchedule();
+  const [schedule, site] = await Promise.all([getSchedule(), siteName()]);
+  // An expired hold of another request must not get in the way of the owner's decision.
+  await releaseExpiredHolds();
+  const requested = input.newStart ? new Date(input.newStart) : null;
+  if (requested && Number.isNaN(requested.getTime())) return { ok: false, error: "invalid_time" };
+  // Asked outside the transaction: Google may take seconds to answer. A day around covers any session length.
+  const google = requested && input.to === "CONFIRMED" ? await googleBusy(new Date(requested.getTime() - DAY_MS), new Date(requested.getTime() + DAY_MS), { fresh: true }) : [];
   try {
     return await db.$transaction(async (tx) => {
+      // Lock the row: two admins (or a double click) are handled one after the other.
+      await tx.$queryRaw`SELECT "id" FROM "Booking" WHERE "id" = ${input.bookingId} FOR UPDATE`;
       const b = await tx.booking.findUnique({ where: { id: input.bookingId } });
       if (!b) return { ok: false, error: "not_found" } as const;
-      if (!transitions[b.status].includes(input.to)) return { ok: false, error: "bad_transition" } as const;
+      const moving = b.status === "CONFIRMED" && input.to === "CONFIRMED" && Boolean(b.startsAt);
+      if (!moving && !transitions[b.status].includes(input.to)) return { ok: false, error: "bad_transition" } as const;
 
       let startsAt = b.startsAt;
       let endsAt = b.endsAt;
       let rescheduled = false;
-      if (input.newStart && b.startsAt && b.endsAt) {
-        const start = new Date(input.newStart);
-        if (Number.isNaN(start.getTime())) return { ok: false, error: "invalid_time" } as const;
-        const length = b.endsAt.getTime() - b.startsAt.getTime();
-        rescheduled = start.getTime() !== b.startsAt.getTime();
-        startsAt = start;
-        endsAt = new Date(start.getTime() + length);
+      if (input.to === "CONFIRMED" && b.startsAt && b.endsAt) {
+        const own = { start: b.startsAt, end: b.endsAt };
+        const start = requested ?? own.start;
+        const target = { start, end: new Date(start.getTime() + (own.end.getTime() - own.start.getTime())) };
+        rescheduled = start.getTime() !== own.start.getTime();
+        startsAt = target.start;
+        endsAt = target.end;
+        if (moving && !rescheduled) return { ok: false, error: "same_time" } as const;
+        if (rescheduled && target.start <= new Date()) return { ok: false, error: "past_time" } as const;
+        if (await tx.blockedPeriod.count({ where: { startsAt: { lt: target.end }, endsAt: { gt: target.start } } })) return { ok: false, error: "blocked" } as const;
+        // Google is checked only for a new time: at the requested one the owner may have added an event by hand.
+        // This booking's own calendar event is not an obstacle to moving it.
+        if (rescheduled) {
+          const busy = b.gcalEventId ? google.flatMap((g) => subtractInterval(g, own)) : google;
+          if (busy.some((g) => overlaps(g, target))) return { ok: false, error: "blocked" } as const;
+        }
       }
 
       const active = input.to === "CONFIRMED" || input.to === "IN_REVIEW";
@@ -235,13 +257,14 @@ export async function changeStatus(input: ChangeStatusInput): Promise<ChangeStat
         data: { bookingId: b.id, from: b.status, to: input.to, byUserId: input.byUserId, note: input.note || null, notifiedClient: notify },
       });
       await tx.auditLog.create({
-        data: { userId: input.byUserId, action: `booking.status.${input.to}`, entity: "Booking", entityId: b.id, diff: { from: b.status, to: input.to, rescheduled } },
+        data: { userId: input.byUserId, action: moving ? "booking.reschedule" : `booking.status.${input.to}`, entity: "Booking", entityId: b.id, diff: { from: b.status, to: input.to, rescheduled, ...(rescheduled ? { oldStart: b.startsAt?.toISOString(), newStart: startsAt?.toISOString() } : {}) } },
       });
 
       if (notify) {
         const locale = (["ru", "lv", "en"].includes(b.locale) ? b.locale : "ru") as Locale;
         const event = input.to === "CONFIRMED" ? (rescheduled ? "rescheduled" : "confirmed") : input.to === "REJECTED" ? "rejected" : "cancelled";
         const msg = clientMessage(locale, event, {
+          site,
           ref: b.publicRef,
           service: ((await tx.service.findUnique({ where: { id: b.serviceId }, select: { title: true } }))?.title as Record<string, string> | undefined)?.[locale] ?? b.serviceTitle,
           name: b.name,

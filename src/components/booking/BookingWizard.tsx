@@ -11,7 +11,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { localizedPath, type Locale } from "@/i18n/config";
 import { calendarAnswers, contactSchema, invalidFields, orderAnswers, projectAnswers } from "@/domain/booking-schema";
 import { track } from "@/lib/analytics";
-import { Turnstile } from "@/components/site/Turnstile";
+import { Turnstile, turnstileOn } from "@/components/site/Turnstile";
 
 export type WizardService = { id: string; title: string; group: string; mode: BookingMode; fullProduction?: boolean };
 
@@ -43,6 +43,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
   const [website, setWebsite] = useState(""); // honeypot
   const [startedAt] = useState(() => Date.now());
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileRun, setTurnstileRun] = useState(0); // a token works once: every attempt needs a new widget
   const [submit, setSubmit] = useState<SubmitState>({ kind: "idle" });
   const [date, setDate] = useState<string | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
@@ -120,6 +121,11 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
 
   const send = async () => {
     setSubmit({ kind: "sending" });
+    const failed = (message: string) => {
+      setTurnstileToken("");
+      setTurnstileRun((n) => n + 1);
+      setSubmit({ kind: "error", message });
+    };
     const schema = mode === "calendar" ? calendarAnswers : mode === "order" ? orderAnswers : projectAnswers;
     const parsedAnswers = schema.safeParse(answers);
     const body = {
@@ -146,12 +152,12 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
         setSlot(null);
         setStepIndex(steps.indexOf("time"));
         void loadAvailability(date, duration);
-        setSubmit({ kind: "error", message: t.errorSlotTaken });
+        failed(t.errorSlotTaken);
         return;
       }
-      setSubmit({ kind: "error", message: data.error === "rate_limited" ? t.errorRateLimited : t.errorGeneric });
+      failed(data.error === "rate_limited" ? t.errorRateLimited : t.errorGeneric);
     } catch {
-      setSubmit({ kind: "error", message: t.errorGeneric });
+      failed(t.errorGeneric);
     }
   };
 
@@ -176,6 +182,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
   }, [services]);
 
   const err = (k: string) => errors.has(k);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(startedAt);
 
   if (submit.kind === "done") {
     return (
@@ -197,6 +204,10 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
               setSlot(null);
               setDate(null);
               setAnswers({ trackCount: "1" });
+              // Contacts stay filled in; consent is given for each request separately.
+              setContact((c) => ({ ...c, comment: "", consent: false }));
+              setTurnstileToken("");
+              setTurnstileRun((n) => n + 1);
             }}
           >
             {t.newRequest}
@@ -209,7 +220,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
   return (
     <div className="mx-auto max-w-3xl">
       {/* Progress */}
-      <ol className="mb-8 flex gap-1.5" aria-label="Progress">
+      <ol className="mb-8 flex gap-1.5" aria-label={t.progress}>
         {stepLabels.map((label, i) => (
           <li key={label} className="flex-1">
             <div className={clsx("h-1 rounded-full transition-colors", i <= stepIndex ? "bg-accent" : "bg-line")} />
@@ -294,10 +305,10 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                     <input type="number" min={1} max={100} inputMode="numeric" value={(answers.trackCount as string) ?? ""} onChange={(e) => set("trackCount", e.target.value)} className={inputCls(err("trackCount"))} />
                   </Field>
                   <Field label={t.fields.deadline}>
-                    <input type="date" value={(answers.deadline as string) ?? ""} onChange={(e) => set("deadline", e.target.value)} className={inputCls(false)} />
+                    <input type="date" min={today} value={(answers.deadline as string) ?? ""} onChange={(e) => set("deadline", e.target.value)} className={inputCls(false)} />
                   </Field>
                 </div>
-                <Field label={t.fields.filesLink} error={err("filesLink") ? t.required : undefined}>
+                <Field label={t.fields.filesLink} error={err("filesLink") ? t.errLink : undefined}>
                   <input type="url" inputMode="url" placeholder="https://" value={(answers.filesLink as string) ?? ""} onChange={(e) => set("filesLink", e.target.value)} className={inputCls(err("filesLink"))} />
                 </Field>
               </>
@@ -353,7 +364,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                     <input value={(answers.budget as string) ?? ""} onChange={(e) => set("budget", e.target.value)} className={inputCls(false)} />
                   </Field>
                   <Field label={t.fields.deadline}>
-                    <input type="date" value={(answers.deadline as string) ?? ""} onChange={(e) => set("deadline", e.target.value)} className={inputCls(false)} />
+                    <input type="date" min={today} value={(answers.deadline as string) ?? ""} onChange={(e) => set("deadline", e.target.value)} className={inputCls(false)} />
                   </Field>
                 </div>
               </>
@@ -408,7 +419,8 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
               </p>
             )}
             {/* Horizontal day strip: works well on phones, scrolls on desktop */}
-            <div className="-mx-5 overflow-x-auto px-5 sm:-mx-8 sm:px-8" role="listbox" aria-label={t.chooseDate}>
+            {daysReady && availState !== "error" && days.length === 0 && <p className="text-sm text-muted" role="status">{t.noDays}</p>}
+            <div className="-mx-5 overflow-x-auto px-5 sm:-mx-8 sm:px-8" role="group" aria-label={t.chooseDate}>
               <div className="flex gap-2 pb-2">
                 {days.map((d) => {
                   const f = fmtDay(d);
@@ -417,11 +429,11 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                     <button
                       key={d}
                       type="button"
-                      role="option"
-                      aria-selected={active}
+                      aria-pressed={active}
                       aria-label={f.full}
                       onClick={() => {
                         setDate(d);
+                        setErrors(new Set());
                         setSlot(null);
                       }}
                       className={clsx(
@@ -455,7 +467,11 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                           key={iso}
                           type="button"
                           aria-pressed={slot === iso}
-                          onClick={() => setSlot(iso)}
+                          onClick={() => {
+                            setSlot(iso);
+                            setErrors(new Set());
+                            setSubmit({ kind: "idle" }); // the "just taken" notice has done its job
+                          }}
                           className={clsx(
                             "rounded-xl border py-2.5 text-sm tabular-nums transition-colors",
                             slot === iso ? "border-accent/60 bg-accent/15 text-fg" : "border-line text-muted hover:border-line-strong hover:text-fg",
@@ -471,7 +487,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                 )}
               </fieldset>
             )}
-            {err("slot") && <ErrorText>{t.required}</ErrorText>}
+            {err("slot") && <ErrorText>{t.chooseSlot}</ErrorText>}
           </div>
         )}
 
@@ -484,10 +500,10 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
               <input autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} className={inputCls(err("name"))} />
             </Field>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label={t.fields.phone} required={contact.preferredContact !== "email"} error={err("phone") ? t.required : undefined}>
+              <Field label={t.fields.phone} required={contact.preferredContact !== "email"} error={err("phone") ? (contact.phone ? t.errPhone : t.required) : undefined}>
                 <input type="tel" autoComplete="tel" inputMode="tel" placeholder="+371" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} className={inputCls(err("phone"))} />
               </Field>
-              <Field label={t.fields.email} required error={err("email") ? t.required : undefined}>
+              <Field label={t.fields.email} required error={err("email") ? (contact.email ? t.errEmail : t.required) : undefined}>
                 <input type="email" autoComplete="email" inputMode="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} className={inputCls(err("email"))} />
               </Field>
             </div>
@@ -508,7 +524,6 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                 <input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
               </label>
             </div>
-            <Turnstile onToken={setTurnstileToken} locale={locale} />
             <label className={clsx("flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm", err("consent") ? "border-danger/60" : "border-line")}>
               <input type="checkbox" checked={contact.consent} onChange={(e) => setContact({ ...contact, consent: e.target.checked })} className="mt-0.5 accent-accent" />
               <span className="text-muted">
@@ -518,6 +533,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                 </Link>
               </span>
             </label>
+            {err("consent") && <ErrorText>{t.required}</ErrorText>}
           </div>
         )}
 
@@ -535,6 +551,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
               {contact.phone && <Row k={t.fields.phone} v={contact.phone} />}
               <Row k={t.fields.preferredContact} v={t.contactMethods[contact.preferredContact as keyof typeof t.contactMethods]} />
             </dl>
+            <Turnstile key={turnstileRun} onToken={setTurnstileToken} locale={locale} />
             {submit.kind === "error" && (
               <div role="alert" className="flex gap-3 rounded-xl border border-danger/30 p-4 text-sm text-danger">
                 <Info className="size-5 shrink-0" aria-hidden />
@@ -554,7 +571,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
             <span />
           )}
           {step === "review" ? (
-            <Button onClick={() => void send()} disabled={submit.kind === "sending"} aria-busy={submit.kind === "sending"}>
+            <Button onClick={() => void send()} disabled={submit.kind === "sending" || (turnstileOn && !turnstileToken)} aria-busy={submit.kind === "sending"}>
               {submit.kind === "sending" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
               {submit.kind === "sending" ? t.submitting : t.submit}
             </Button>

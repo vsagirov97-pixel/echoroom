@@ -7,8 +7,12 @@ import { requireUser } from "@/lib/server/auth";
 import { Loading, PageTitle, StatusBadge } from "@/components/admin/ui";
 import { fmtDateTime, fmtRange, statusLabel, typeLabel } from "@/components/admin/labels";
 import { BookingStatus } from "@/generated/prisma/enums";
+import type { Prisma } from "@/generated/prisma/client";
+import { deliverDueLater } from "@/lib/server/notify";
 
 export const metadata: Metadata = { title: "Заявки" };
+
+const PER_PAGE = 50;
 
 const filters: (BookingStatus | "ALL")[] = ["ALL", "NEW", "IN_REVIEW", "CONFIRMED", "COMPLETED", "REJECTED", "CANCELLED"];
 
@@ -18,14 +22,16 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
   const status = (Object.values(BookingStatus) as string[]).includes(String(sp.status)) ? (sp.status as BookingStatus) : null;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
   const now = new Date();
-  const bookings = await db.booking.findMany({
-    where: {
+  const where: Prisma.BookingWhereInput = {
       ...(status ? { status } : {}),
-      ...(q ? { OR: [{ publicRef: { contains: q, mode: "insensitive" } }, { name: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] } : {}),
-    },
-    orderBy: { createdAt: "desc" },
-    take: 200,
-  });
+      ...(q ? { OR: [{ publicRef: { contains: q, mode: "insensitive" } }, { name: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }, { phone: { contains: q } }] } : {}),
+  };
+  const total = await db.booking.count({ where });
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Math.floor(Number(sp.page)) || 1));
+  const bookings = await db.booking.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE });
+  const pageHref = (n: number) => `/admin/bookings?${new URLSearchParams({ ...(status ? { status } : {}), ...(q ? { q } : {}), page: String(n) })}`;
+  deliverDueLater();
 
   return (
     <>
@@ -46,7 +52,7 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
         })}
         <form className="ml-auto" role="search">
           {status && <input type="hidden" name="status" value={status} />}
-          <input name="q" defaultValue={q} placeholder="Номер, имя или email" aria-label="Поиск" className="w-56 rounded-full border border-line bg-elevated px-4 py-1.5 text-sm" />
+          <input name="q" defaultValue={q} placeholder="Номер, имя, email, тел." aria-label="Поиск" className="w-56 rounded-full border border-line bg-elevated px-4 py-1.5 text-sm" />
         </form>
       </div>
 
@@ -90,6 +96,13 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
             </tbody>
           </table>
         </div>
+      )}
+      {pages > 1 && (
+        <nav aria-label="Страницы" className="mt-4 flex items-center justify-between gap-3 text-sm">
+          {page > 1 ? <Link href={pageHref(page - 1)} className="font-semibold underline underline-offset-2">← Новее</Link> : <span />}
+          <span className="text-muted">Страница {page} из {pages} · всего {total}</span>
+          {page < pages ? <Link href={pageHref(page + 1)} className="font-semibold underline underline-offset-2">Старше →</Link> : <span />}
+        </nav>
       )}
     </>
   );

@@ -1,5 +1,6 @@
 import "server-only";
 import { siteUrl } from "./site-url";
+import { siteName } from "./site-name";
 import type { Interval } from "@/domain/availability";
 import { db } from "./db";
 import { decrypt, encrypt } from "./crypto";
@@ -168,9 +169,10 @@ export async function syncBookingEvent(b: EventBooking, status: string) {
     const base = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(i.calendarId)}/events`;
     if (status === "CONFIRMED") {
       // Booking number and service only — no client name, phone or email in someone's calendar.
+      const site = await siteName();
       const body = JSON.stringify({
-        summary: `EchoRoom: ${b.serviceTitle} (${b.publicRef})`,
-        description: `Бронь ${b.publicRef}. Детали — в админке EchoRoom.`,
+        summary: `${site}: ${b.serviceTitle} (${b.publicRef})`,
+        description: `Бронь ${b.publicRef}. Детали — в админке ${site}.`,
         start: { dateTime: b.startsAt.toISOString() },
         end: { dateTime: b.endsAt.toISOString() },
       });

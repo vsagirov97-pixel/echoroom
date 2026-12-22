@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest run --project unit",
     "typecheck": "next typegen && tsc --noEmit",
-    "e2e": "next build && playwright test",
+    "e2e": "NEXT_PUBLIC_GA_ID=G-E2ETEST next build && NEXT_PUBLIC_GA_ID=G-E2ETEST playwright test",
     "e2e:quick": "playwright test",
     "e2e:report": "playwright show-report test-results/report",
     "postinstall": "prisma generate",
@@ -61,6 +61,8 @@
   "overrides": {
     "@axe-core/playwright": {
       "playwright-core": "1.63.0"
-    }
+    },
+    "mysql2": "^3.27.0",
+    "effect": "^3.22.6"
   }
 }

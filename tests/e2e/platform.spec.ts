@@ -33,3 +33,43 @@ test("cron and internal routes refuse calls without the secret", async ({ reques
   }
   expect((await request.get("/api/admin/privacy/export?request=x")).status()).toBe(403);
 });
+
+test("a failed page shows a clear message in the visitor's language and a way out", async ({ page, problems }, info) => {
+  test.skip(info.project.name !== "desktop", "same page on every screen");
+  problems.allow(/./); // the failure is provoked on purpose
+  // Break the browser side of the player page: rendering throws, the error page must take over.
+  await page.addInitScript(() => {
+    const original = Intl.DateTimeFormat;
+    (window as unknown as { breakDates: () => void }).breakDates = () => {
+      Intl.DateTimeFormat = function () {
+        throw new Error("provoked by the test");
+      } as unknown as typeof Intl.DateTimeFormat;
+    };
+    (window as unknown as { fixDates: () => void }).fixDates = () => {
+      Intl.DateTimeFormat = original;
+    };
+  });
+  await page.goto("/lv/rezervacija");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+  await page.evaluate(() => (window as unknown as { breakDates: () => void }).breakDates());
+  await page.getByRole("radio").first().dispatchEvent("click"); // re-render → throws
+  await expect(page.getByRole("heading", { name: "Kaut kas nogāja greizi" })).toBeVisible();
+  await expect(page.locator("header")).toBeVisible(); // navigation still works
+  await page.evaluate(() => (window as unknown as { fixDates: () => void }).fixDates());
+  await page.getByRole("button", { name: "Mēģināt vēlreiz" }).click();
+  await expect(page.getByRole("radio").first()).toBeVisible();
+});
+
+test("link previews and icons exist", async ({ request }, info) => {
+  test.skip(info.project.name !== "desktop", "server-level check, once");
+  const html = await (await request.get("/lv/cenas")).text();
+  const og = /property="og:image" content="([^"]+)"/.exec(html)?.[1];
+  expect(og).toBeTruthy();
+  const img = await request.get(new URL(og!).pathname);
+  expect(img.headers()["content-type"]).toBe("image/jpeg");
+  expect(html).toContain('content="summary_large_image"');
+  for (const rel of ["icon", "apple-touch-icon"]) {
+    const href = new RegExp(`<link rel="${rel}" href="([^"]+)"`).exec(html)?.[1];
+    expect((await request.get(href!)).status(), rel).toBe(200);
+  }
+});

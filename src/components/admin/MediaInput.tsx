@@ -2,16 +2,73 @@
 
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { newUploadKey, type MediaKind } from "@/lib/upload-key";
 
 type Value = { id: string; url: string; name: string } | null;
 
+type Uploaded = { id: string; url: string; name: string };
+
+async function answer(res: Response): Promise<Uploaded> {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? `Ошибка загрузки (${res.status})`);
+  return data;
+}
+
+/** Where files go is a server setting; asked once per page load, asked again after a failure. */
+let direct: Promise<boolean> | null = null;
+function isDirect() {
+  direct ??= fetch("/api/admin/media", { cache: "no-store" })
+    .then(async (r) => {
+      if (r.status === 401) throw new Error("Сеанс закончился — войдите в админку заново.");
+      if (!r.ok) throw new Error(`Ошибка загрузки (${r.status})`);
+      return Boolean((await r.json()).direct);
+    })
+    .catch((e) => {
+      direct = null;
+      throw e;
+    });
+  return direct;
+}
+
+async function uploadThroughSite(file: File, kind: MediaKind) {
+  return answer(
+    await fetch(`/api/admin/media?kind=${kind}`, {
+      method: "POST",
+      headers: { "content-type": file.type || "application/octet-stream", "x-file-name": encodeURIComponent(file.name) },
+      body: file,
+    }),
+  );
+}
+
+/** Straight to the private file store (no 4.5 MB limit of hosting functions), then the site checks and registers it. */
+async function uploadDirect(file: File, kind: MediaKind, onPercent: (p: number) => void) {
+  const key = newUploadKey(kind, file.name);
+  if (!key) throw new Error(kind === "AUDIO" ? "Подходят файлы MP3, WAV, FLAC, M4A или OGG." : "Подходят фото JPG, PNG или WebP.");
+  const { upload } = await import("@vercel/blob/client"); // only needed here, keeps admin pages light
+  await upload(key, file, {
+    access: "private",
+    handleUploadUrl: "/api/admin/media/direct",
+    clientPayload: kind,
+    contentType: file.type || undefined,
+    multipart: file.size > 20 * 1024 * 1024,
+    onUploadProgress: (p) => onPercent(p.percentage),
+  });
+  return answer(
+    await fetch("/api/admin/media/direct", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ key, kind, name: file.name }),
+    }),
+  );
+}
+
 /**
- * File picker that uploads immediately to /api/admin/media and keeps the resulting media id
+ * File picker that uploads immediately and keeps the resulting media id
  * in a hidden input, so the surrounding form only submits ids (no large bodies in Server Actions).
  */
-export function MediaInput({ name, label, kind, initial, required, hint }: { name: string; label: string; kind: "AUDIO" | "IMAGE"; initial: Value; required?: boolean; hint?: string }) {
+export function MediaInput({ name, label, kind, initial, required, hint }: { name: string; label: string; kind: MediaKind; initial: Value; required?: boolean; hint?: string }) {
   const [value, setValue] = useState<Value>(initial);
-  const [state, setState] = useState<{ busy: boolean; error?: string }>({ busy: false });
+  const [state, setState] = useState<{ busy: boolean; percent?: number; error?: string }>({ busy: false });
   // A file chosen before the page is interactive would be silently lost — keep the picker disabled until then.
   const [ready, setReady] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- runs once after hydration
@@ -20,18 +77,15 @@ export function MediaInput({ name, label, kind, initial, required, hint }: { nam
   const upload = async (file: File) => {
     setState({ busy: true });
     try {
-      const res = await fetch(`/api/admin/media?kind=${kind}`, {
-        method: "POST",
-        headers: { "content-type": file.type || "application/octet-stream", "x-file-name": encodeURIComponent(file.name) },
-        body: file,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 413 && !data.error) throw new Error("Файл слишком большой для этого хостинга. На тестовом Vercel — до 4,5 МБ на файл.");
-      if (!res.ok) throw new Error(data.error ?? `Ошибка загрузки (${res.status})`);
+      const max = kind === "AUDIO" ? 100 : 10;
+      if (file.size > max * 1024 * 1024) throw new Error(`Файл слишком большой: ${(file.size / 1024 / 1024).toFixed(1)} МБ, а можно до ${max} МБ.`);
+      const data = (await isDirect()) ? await uploadDirect(file, kind, (percent) => setState({ busy: true, percent })) : await uploadThroughSite(file, kind);
       setValue({ id: data.id, url: data.url, name: data.name });
       setState({ busy: false });
     } catch (e) {
-      setState({ busy: false, error: e instanceof Error ? e.message : "Ошибка загрузки" });
+      // Browser network errors come in English ("Failed to fetch").
+      const known = e instanceof Error && /[а-яё]/i.test(e.message);
+      setState({ busy: false, error: known ? (e as Error).message : "Не удалось загрузить файл. Проверьте интернет и попробуйте ещё раз." });
     }
   };
 
@@ -75,7 +129,7 @@ export function MediaInput({ name, label, kind, initial, required, hint }: { nam
       </label>
       {state.busy && (
         <p className="flex items-center gap-2 text-sm text-muted" role="status">
-          <Loader2 className="size-4 animate-spin" aria-hidden /> Загружаем…
+          <Loader2 className="size-4 animate-spin" aria-hidden /> Загружаем…{state.percent !== undefined && ` ${Math.round(state.percent)}%`}
         </p>
       )}
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}

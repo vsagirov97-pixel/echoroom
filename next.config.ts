@@ -2,20 +2,25 @@ import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
 
+const ga = Boolean(process.env.NEXT_PUBLIC_GA_ID); // Google Analytics hosts only when it is really used
+const gaHosts = "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com";
+// Vercel Blob: the admin panel uploads files straight to the store (see /api/admin/media/direct).
+const blobHosts = process.env.BLOB_READ_WRITE_TOKEN ? " https://vercel.com/api/blob https://vercel.com/api/blob/" : "";
+
 /**
- * Content Security Policy. Only our own origin plus the two optional third parties:
- * Cloudflare Turnstile (anti-bot) and the OpenStreetMap embed on the contact page.
+ * Content Security Policy. Only our own origin plus optional third parties: Cloudflare Turnstile
+ * (anti-bot), the OpenStreetMap embed on the contact page and, when configured, GA4 and Vercel Blob.
  * 'unsafe-inline' for scripts is required by Next.js' inline bootstrap on statically
  * prerendered pages (nonces would force every page to render per request).
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} https://challenges.cloudflare.com`,
+  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} https://challenges.cloudflare.com${ga ? " https://www.googletagmanager.com" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${ga ? ` ${gaHosts}` : ""}`,
   "media-src 'self' blob:",
   "font-src 'self'",
-  "connect-src 'self' https://challenges.cloudflare.com",
+  `connect-src 'self' https://challenges.cloudflare.com${ga ? ` ${gaHosts}` : ""}${blobHosts}`,
   "frame-src https://challenges.cloudflare.com https://www.openstreetmap.org",
   "form-action 'self'",
   "base-uri 'self'",

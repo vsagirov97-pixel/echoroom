@@ -3,6 +3,7 @@ import { localizedPath, categorySlug, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { categories } from "@/content/services";
 import { getSettings } from "@/lib/server/content";
+import { GA_ID } from "@/lib/ga";
 import { Logo } from "./Logo";
 import { ContactLinks } from "./ContactLinks";
 import { CookieSettingsButton } from "./CookieConsent";
@@ -36,10 +37,14 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
 
         <FooterCol title={dict.footer.legalTitle}>
           <FooterLink href={localizedPath(locale, "privacy")}>{dict.footer.privacy}</FooterLink>
+          <FooterLink href={localizedPath(locale, "dataRequest")}>{dict.dataRequest.privacyLink}</FooterLink>
           <FooterLink href={localizedPath(locale, "cookies")}>{dict.footer.cookies}</FooterLink>
-          <li>
-            <CookieSettingsButton label={dict.footer.cookieSettings} />
-          </li>
+          {/* Without analytics there are only necessary cookies — nothing to choose. */}
+          {GA_ID && (
+            <li>
+              <CookieSettingsButton label={dict.footer.cookieSettings} />
+            </li>
+          )}
         </FooterCol>
       </div>
       <div className="border-t border-line">

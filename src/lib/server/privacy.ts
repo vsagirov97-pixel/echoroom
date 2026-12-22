@@ -1,5 +1,7 @@
 import "server-only";
 import { siteUrl } from "./site-url";
+import { siteName } from "./site-name";
+import { removeOrphanMedia } from "./media";
 import type { Locale } from "@/i18n/config";
 import { localizedPath } from "@/i18n/config";
 import { db } from "./db";
@@ -19,36 +21,36 @@ const TOKEN_HOURS = 48;
 const texts = {
   ru: {
     subject: "Подтвердите запрос о персональных данных",
-    body: (kind: string, link: string) =>
-      `Здравствуйте!\n\nКто-то (надеемся, вы) отправил на сайте EchoRoom запрос: ${kind}.\nЧтобы подтвердить, откройте ссылку и нажмите кнопку «Подтвердить» (ссылка действует 48 часов):\n${link}\n\nЕсли это были не вы — просто проигнорируйте письмо.\nEchoRoom`,
+    body: (site: string, kind: string, link: string) =>
+      `Здравствуйте!\n\nКто-то (надеемся, вы) отправил на сайте ${site} запрос: ${kind}.\nЧтобы подтвердить, откройте ссылку и нажмите кнопку «Подтвердить» (ссылка действует 48 часов):\n${link}\n\nЕсли это были не вы — просто проигнорируйте письмо.\n${site}`,
     access: "получить копию ваших данных",
     delete: "удалить ваши данные",
     doneSubject: "Ваш запрос о персональных данных выполнен",
-    done: (kind: string, note?: string | null) => `Здравствуйте!\n\nВаш запрос (${kind}) выполнен.${note ? `\n\n${note}` : ""}\n\nEchoRoom`,
+    done: (site: string, kind: string, note?: string | null) => `Здравствуйте!\n\nВаш запрос (${kind}) выполнен.${note ? `\n\n${note}` : ""}\n\n${site}`,
     rejectedSubject: "Ваш запрос о персональных данных",
-    rejected: (kind: string, note?: string | null) => `Здравствуйте!\n\nМы не можем выполнить запрос (${kind}).${note ? `\n\nПричина: ${note}` : ""}\n\nEchoRoom`,
+    rejected: (site: string, kind: string, note?: string | null) => `Здравствуйте!\n\nМы не можем выполнить запрос (${kind}).${note ? `\n\nПричина: ${note}` : ""}\n\n${site}`,
   },
   lv: {
     subject: "Apstipriniet pieprasījumu par personas datiem",
-    body: (kind: string, link: string) =>
-      `Labdien!\n\nKāds (cerams, jūs) EchoRoom vietnē nosūtīja pieprasījumu: ${kind}.\nLai apstiprinātu, atveriet saiti un nospiediet pogu “Apstiprināt” (saite derīga 48 stundas):\n${link}\n\nJa tas nebijāt jūs, vienkārši ignorējiet šo vēstuli.\nEchoRoom`,
+    body: (site: string, kind: string, link: string) =>
+      `Labdien!\n\nKāds (cerams, jūs) ${site} vietnē nosūtīja pieprasījumu: ${kind}.\nLai apstiprinātu, atveriet saiti un nospiediet pogu “Apstiprināt” (saite derīga 48 stundas):\n${link}\n\nJa tas nebijāt jūs, vienkārši ignorējiet šo vēstuli.\n${site}`,
     access: "saņemt jūsu datu kopiju",
     delete: "dzēst jūsu datus",
     doneSubject: "Jūsu pieprasījums par personas datiem ir izpildīts",
-    done: (kind: string, note?: string | null) => `Labdien!\n\nJūsu pieprasījums (${kind}) ir izpildīts.${note ? `\n\n${note}` : ""}\n\nEchoRoom`,
+    done: (site: string, kind: string, note?: string | null) => `Labdien!\n\nJūsu pieprasījums (${kind}) ir izpildīts.${note ? `\n\n${note}` : ""}\n\n${site}`,
     rejectedSubject: "Jūsu pieprasījums par personas datiem",
-    rejected: (kind: string, note?: string | null) => `Labdien!\n\nMēs nevaram izpildīt pieprasījumu (${kind}).${note ? `\n\nIemesls: ${note}` : ""}\n\nEchoRoom`,
+    rejected: (site: string, kind: string, note?: string | null) => `Labdien!\n\nMēs nevaram izpildīt pieprasījumu (${kind}).${note ? `\n\nIemesls: ${note}` : ""}\n\n${site}`,
   },
   en: {
     subject: "Confirm your personal data request",
-    body: (kind: string, link: string) =>
-      `Hello,\n\nSomeone (hopefully you) sent a request on the EchoRoom website to ${kind}.\nTo confirm, open the link and press “Confirm” (valid for 48 hours):\n${link}\n\nIf it wasn't you, just ignore this email.\nEchoRoom`,
+    body: (site: string, kind: string, link: string) =>
+      `Hello,\n\nSomeone (hopefully you) sent a request on the ${site} website to ${kind}.\nTo confirm, open the link and press “Confirm” (valid for 48 hours):\n${link}\n\nIf it wasn't you, just ignore this email.\n${site}`,
     access: "get a copy of your data",
     delete: "delete your data",
     doneSubject: "Your personal data request is complete",
-    done: (kind: string, note?: string | null) => `Hello,\n\nYour request (${kind}) has been completed.${note ? `\n\n${note}` : ""}\n\nEchoRoom`,
+    done: (site: string, kind: string, note?: string | null) => `Hello,\n\nYour request (${kind}) has been completed.${note ? `\n\n${note}` : ""}\n\n${site}`,
     rejectedSubject: "Your personal data request",
-    rejected: (kind: string, note?: string | null) => `Hello,\n\nWe can't complete the request (${kind}).${note ? `\n\nReason: ${note}` : ""}\n\nEchoRoom`,
+    rejected: (site: string, kind: string, note?: string | null) => `Hello,\n\nWe can't complete the request (${kind}).${note ? `\n\nReason: ${note}` : ""}\n\n${site}`,
   },
 } as const;
 
@@ -73,13 +75,14 @@ export async function createDataRequest(
   if (!ok) return { ok: false, error: "rate_limited" };
 
   const token = randomToken();
+  const site = await siteName();
   const t = texts[input.locale];
   const link = `${siteUrl()}${localizedPath(input.locale, "dataRequest", { query: { token } })}`;
   await db.$transaction(async (tx) => {
     const r = await tx.dataRequest.create({
       data: { email, kind: input.kind, locale: input.locale, tokenHash: sha256(token), expiresAt: new Date(Date.now() + TOKEN_HOURS * 3_600_000), ipHash: keyedHash(ip) },
     });
-    await enqueue(tx, [{ channel: "EMAIL", kind: "privacy.verify", recipient: email, subject: t.subject, body: t.body(input.kind === "ACCESS" ? t.access : t.delete, link) }]);
+    await enqueue(tx, [{ channel: "EMAIL", kind: "privacy.verify", recipient: email, subject: t.subject, body: t.body(site, input.kind === "ACCESS" ? t.access : t.delete, link) }]);
     void r;
   });
   return { ok: true };
@@ -123,7 +126,7 @@ export async function exportDataFor(email: string) {
   const requests = await db.dataRequest.findMany({ where: { email: e }, select: { kind: true, status: true, createdAt: true, verifiedAt: true, completedAt: true } });
   return {
     exportedAt: new Date().toISOString(),
-    controllerNote: "Export of personal data held by the EchoRoom website (GDPR Art. 15).",
+    controllerNote: `Export of personal data held by the ${await siteName()} website (GDPR Art. 15).`,
     email: e,
     // Explicit fields: internal notes and technical hashes are not personal data about the requester.
     bookings: bookings.map((b) => ({
@@ -192,14 +195,15 @@ export async function finishDataRequest(id: string, outcome: "COMPLETED" | "REJE
   const r = await db.dataRequest.findUnique({ where: { id } });
   if (!r || r.status !== "VERIFIED") return false;
   const t = texts[loc(r.locale)];
+  const site = await siteName();
   const kindText = r.kind === "ACCESS" ? t.access : t.delete;
   await db.$transaction(async (tx) => {
     await tx.dataRequest.update({ where: { id }, data: { status: outcome, completedAt: new Date(), note } });
     if (notify) {
       await enqueue(tx, [
         outcome === "COMPLETED"
-          ? { channel: "EMAIL", kind: "privacy.done", recipient: r.email, subject: t.doneSubject, body: t.done(kindText, note) }
-          : { channel: "EMAIL", kind: "privacy.rejected", recipient: r.email, subject: t.rejectedSubject, body: t.rejected(kindText, note) },
+          ? { channel: "EMAIL", kind: "privacy.done", recipient: r.email, subject: t.doneSubject, body: t.done(site, kindText, note) }
+          : { channel: "EMAIL", kind: "privacy.rejected", recipient: r.email, subject: t.rejectedSubject, body: t.rejected(site, kindText, note) },
       ]);
     }
   });
@@ -252,5 +256,10 @@ export async function runRetention(now = new Date()) {
     db.dataRequest.deleteMany({ where: { status: "UNVERIFIED", expiresAt: { lt: new Date(now.getTime() - 30 * day) } } }),
     db.privacySettings.upsert({ where: { id: 1 }, update: { lastRunAt: now, lastRunAnonymized: anonymized }, create: { id: 1, lastRunAt: now, lastRunAnonymized: anonymized } }),
   ]);
-  return { anonymized, retentionEnabled: s.retentionEnabled };
+  // Uploaded files nobody uses. A storage outage must not fail the job.
+  const removedFiles = await removeOrphanMedia(now).catch((e) => {
+    console.error("[retention] files", e);
+    return 0;
+  });
+  return { anonymized, removedFiles, retentionEnabled: s.retentionEnabled };
 }

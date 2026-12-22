@@ -59,7 +59,7 @@ test("vocal session: service → task → date/time → contacts → review", as
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
   await page.getByRole("button", { name: `2 ${t.hours}` }).click();
   await expect(page.getByRole("button", { name: `2 ${t.hours}` })).toHaveAttribute("aria-pressed", "true");
-  const days = page.getByRole("listbox", { name: t.chooseDate }).getByRole("option");
+  const days = page.getByRole("group", { name: t.chooseDate }).getByRole("button");
   await expect(days.first()).toBeVisible(); // free days arrive from the server
   expect(await days.count()).toBeGreaterThan(5);
   // Each viewport books on its own day so parallel runs don't compete for one slot.
@@ -70,7 +70,7 @@ test("vocal session: service → task → date/time → contacts → review", as
     // The strip can refresh (a day drops out as time passes), so follow the chosen day by its label, not its position.
     const label = (await days.nth(i).getAttribute("aria-label"))!;
     await days.nth(i).click();
-    await expect(page.getByRole("option", { name: label, exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("group", { name: t.chooseTime }).getByText(t.loadingSlots)).toHaveCount(0);
     const slot = page.getByRole("group", { name: t.chooseTime }).getByRole("button").first();
     if (await slot.isVisible()) {
@@ -162,10 +162,39 @@ test("mixing order: track count and files link validation", async ({ page }) => 
   await field(page, t.fields.trackCount).fill("1");
   await field(page, t.fields.filesLink).fill("not a link");
   await next(page);
-  await expect(page.locator("main").getByRole("alert")).toBeVisible();
+  await expect(page.locator("main").getByRole("alert")).toHaveText(t.errLink);
   await field(page, t.fields.filesLink).fill("https://example.com/files");
   await next(page);
   await expect(page.getByRole("heading", { name: t.contactsTitle })).toBeVisible();
+});
+
+test("contacts: errors say what is wrong, not just that a field is required", async ({ page }) => {
+  await page.goto(localizedPath("ru", "booking", { query: { service: "full-production" } }));
+  await settle(page);
+  await field(page, t.fields.task).fill("Проверка подсказок");
+  await next(page);
+  await field(page, t.fields.name).fill("Тест");
+  await choose(page, t.fields.preferredContact, t.contactMethods.phone);
+  await field(page, t.fields.phone).fill("12ab");
+  await field(page, t.fields.email).fill("name@");
+  await next(page);
+  const alerts = page.locator("main").getByRole("alert");
+  await expect(alerts).toHaveText([t.errPhone, t.errEmail, t.required]); // the last one is consent
+  await field(page, t.fields.phone).fill("");
+  await next(page);
+  await expect(alerts).toHaveText([t.required, t.errEmail, t.required]);
+});
+
+test("no free days → the visitor is told so", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "same component on every screen");
+  await page.route("**/api/availability*", (r) => r.fulfill({ json: { timezone: "Europe/Riga", allowedDurations: [60, 120], days: [], slots: [] } }));
+  await page.goto(localizedPath("ru", "booking", { query: { service: "vocal-solo" } }));
+  await settle(page);
+  await field(page, t.fields.task).fill("Проверка");
+  await choose(page, t.fields.hasBackingTrack, t.yes);
+  await choose(page, t.fields.needsProcessing, t.no);
+  await next(page);
+  await expect(page.getByText(t.noDays)).toBeVisible();
 });
 
 test("booking works in Latvian and English too", async ({ page }) => {
@@ -188,7 +217,7 @@ test("slot taken while the visitor was filling the form → clear message, back 
   await choose(page, t.fields.needsProcessing, t.no);
   await next(page);
 
-  const days = page.getByRole("listbox", { name: t.chooseDate }).getByRole("option");
+  const days = page.getByRole("group", { name: t.chooseDate }).getByRole("button");
   await expect(days.nth(15)).toBeVisible();
   // Capture exactly what the UI received for the chosen day, so the competing booking takes the same slot.
   const dayResponse = page.waitForResponse((r) => r.url().includes("/api/availability") && r.url().includes("date="));

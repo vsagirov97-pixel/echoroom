@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { disconnect, googleBusy } from "@/lib/server/google-calendar";
 import { channels, ownerEmail, processOutbox } from "@/lib/server/notify";
+import { siteName } from "@/lib/server/site-name";
 import type { FormState } from "./actions";
 
 export async function disconnectGoogleAction() {
@@ -33,7 +34,7 @@ export async function testChannelAction(_: FormState, form: FormData): Promise<F
   if (channel === "TELEGRAM" && !channels.telegram()) return { error: "Telegram не настроен." };
   const recipient = channel === "EMAIL" ? (ownerEmail() ?? user.email) : process.env.TELEGRAM_CHAT_ID!;
   const m = await db.outboxMessage.create({
-    data: { channel, kind: "test", recipient, subject: "EchoRoom: тестовое сообщение", body: "Если вы это читаете, уведомления работают." },
+    data: { channel, kind: "test", recipient, subject: `${await siteName()}: тестовое сообщение`, body: "Если вы это читаете, уведомления работают." },
   });
   await processOutbox(5);
   const after = await db.outboxMessage.findUniqueOrThrow({ where: { id: m.id } });

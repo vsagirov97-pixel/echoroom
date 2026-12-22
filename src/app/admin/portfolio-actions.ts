@@ -6,7 +6,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { TAGS } from "@/lib/server/content";
-import { deleteFile } from "@/lib/server/storage";
+import { removeOrphanMedia } from "@/lib/server/media";
 import type { FormState } from "./actions";
 
 /**
@@ -84,16 +84,4 @@ export async function deletePortfolioAction(form: FormData) {
   await removeOrphanMedia();
   publish(TAGS.portfolio);
   redirect("/admin/portfolio");
-}
-
-/** Files uploaded more than a day ago and not used by any work are deleted (replaced or abandoned uploads). */
-async function removeOrphanMedia() {
-  const orphans = await db.media.findMany({
-    where: { createdAt: { lt: new Date(Date.now() - 86_400_000) }, audioFor: { none: {} }, compareFor: { none: {} }, coverFor: { none: {} }, photoFor: { none: {} }, equipmentFor: { none: {} } },
-    take: 50,
-  });
-  for (const m of orphans) {
-    await deleteFile(m.storageKey);
-    await db.media.delete({ where: { id: m.id } });
-  }
 }

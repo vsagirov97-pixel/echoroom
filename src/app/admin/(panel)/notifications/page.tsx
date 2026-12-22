@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
-import { channels } from "@/lib/server/notify";
-import { retryOutboxAction } from "../../actions";
+import { channels, deliverDueLater, RESEND_DAYS, unsentWhere } from "@/lib/server/notify";
+import { retryAllOutboxAction, retryOutboxAction } from "../../actions";
 import { Loading, PageTitle, Panel } from "@/components/admin/ui";
 import { fmtDateTime, outboxLabel } from "@/components/admin/labels";
 
@@ -12,7 +12,11 @@ export const metadata: Metadata = { title: "Уведомления" };
 
 async function List() {
   await requireUser(["OWNER", "ADMIN"]);
-  const messages = await db.outboxMessage.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
+  const [messages, unsent] = await Promise.all([
+    db.outboxMessage.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
+    db.outboxMessage.count({ where: unsentWhere() }),
+  ]);
+  deliverDueLater();
   return (
     <>
       <PageTitle>Уведомления</PageTitle>
@@ -21,6 +25,11 @@ async function List() {
           Email: <strong>{channels.email() ? "подключён" : "не подключён"}</strong> · Telegram: <strong>{channels.telegram() ? "подключён" : "не подключён"}</strong>
         </p>
         <p className="mt-1 text-sm text-muted">Пока канал не подключён, сообщения сохраняются здесь со статусом «Канал не подключён» — заявки при этом не теряются.</p>
+        {unsent > 0 && (
+          <form action={retryAllOutboxAction} className="mt-4">
+            <button className="rounded-full border border-line px-4 py-1.5 text-sm font-semibold hover:border-fg">Отправить все неотправленные за {RESEND_DAYS} дней ({unsent})</button>
+          </form>
+        )}
       </Panel>
       {messages.length === 0 ? (
         <p className="text-muted">Уведомлений пока нет.</p>

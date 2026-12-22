@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
+import { getSettings } from "@/lib/server/content";
 
-export const metadata: Metadata = {
-  title: { default: "Админка", template: "%s · Админка EchoRoom" },
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteName } = await getSettings();
+  return {
+    title: { default: `Админка · ${siteName}`, template: `%s · Админка ${siteName}` },
+    robots: { index: false, follow: false },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#f4eee4", colorScheme: "light" };
 

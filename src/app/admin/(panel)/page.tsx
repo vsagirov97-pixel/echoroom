@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
-import { channels, ownerEmail } from "@/lib/server/notify";
+import { channels, deliverDueLater, ownerEmail } from "@/lib/server/notify";
 import { getSchedule } from "@/lib/server/schedule";
 import { Loading, PageTitle, Panel, StatusBadge } from "@/components/admin/ui";
 import { fmtDateTime, fmtRange } from "@/components/admin/labels";
@@ -24,14 +24,16 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
         <Panel title="Ваши разделы">
           <ul className="flex flex-wrap gap-4 font-semibold">
             <li><Link href="/admin/portfolio" className="underline underline-offset-2">Портфолио</Link></li>
+            <li><Link href="/admin/about" className="underline underline-offset-2">О студии</Link></li>
             <li><Link href="/admin/testimonials" className="underline underline-offset-2">Отзывы</Link></li>
             <li><Link href="/admin/faq" className="underline underline-offset-2">FAQ</Link></li>
           </ul>
-          <p className="mt-2 text-sm text-muted">Роль «редактор» управляет портфолио, отзывами и FAQ. Заявки, цены и настройки доступны владельцу и администраторам.</p>
+          <p className="mt-2 text-sm text-muted">Роль «редактор» управляет портфолио, страницей «О студии», отзывами и FAQ. Заявки, цены и настройки доступны владельцу и администраторам.</p>
         </Panel>
       </>
     );
   }
+  deliverDueLater(); // retries of failed notifications
   const now = new Date();
   const week = new Date(now.getTime() + 7 * 86_400_000);
   const [counts, upcoming, recent, schedule, failed, draftPrices, settings, gdpr] = await Promise.all([

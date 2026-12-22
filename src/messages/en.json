@@ -189,7 +189,8 @@
     "before": "Before",
     "after": "After",
     "compare": "Compare versions",
-    "nowPlaying": "Now playing"
+    "nowPlaying": "Now playing",
+    "error": "The recording could not be played. Please try again."
   },
   "about": {
     "title": "About the studio",
@@ -293,7 +294,13 @@
     "errorRateLimited": "Too many requests in a short time. Please try later or contact us directly.",
     "errorGeneric": "Couldn't send the request. Please try again.",
     "newRequest": "Send another request",
-    "toHome": "Home page"
+    "toHome": "Home page",
+    "errPhone": "Check the phone number, for example +371 20000000",
+    "errEmail": "Check the email address, for example name@example.com",
+    "errLink": "Paste the full link, starting with https://",
+    "noDays": "There are no free days for a session of this length right now. Choose another length or contact us.",
+    "chooseSlot": "Choose a date and time",
+    "progress": "Request steps"
   },
   "footer": {
     "tagline": "From idea to finished song. Vocal recording, music production and songwriting in Riga.",

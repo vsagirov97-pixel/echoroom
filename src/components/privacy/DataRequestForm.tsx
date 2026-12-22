@@ -6,7 +6,7 @@ import { CircleCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
-import { Turnstile } from "@/components/site/Turnstile";
+import { Turnstile, turnstileOn } from "@/components/site/Turnstile";
 
 type T = Dictionary["dataRequest"];
 const inputCls = "w-full rounded-md border border-line bg-elevated px-4 py-3 text-base text-fg focus:border-accent focus:outline-none";
@@ -22,6 +22,7 @@ function RequestForm({ t, locale }: { t: T; locale: Locale }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error" | "limited">("idle");
   const [kind, setKind] = useState<"ACCESS" | "DELETE">("ACCESS");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileRun, setTurnstileRun] = useState(0); // a token works once
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -33,6 +34,10 @@ function RequestForm({ t, locale }: { t: T; locale: Locale }) {
       body: JSON.stringify({ email: form.get("email"), kind, locale, startedAt, website: form.get("website") ?? "", turnstileToken: turnstileToken || undefined }),
     }).catch(() => null);
     setState(res?.ok ? "sent" : res?.status === 429 ? "limited" : "error");
+    if (!res?.ok) {
+      setTurnstileToken("");
+      setTurnstileRun((n) => n + 1);
+    }
   };
 
   if (state === "sent") {
@@ -65,14 +70,14 @@ function RequestForm({ t, locale }: { t: T; locale: Locale }) {
         <input tabIndex={-1} autoComplete="off" name="website" />
       </div>
       <p className="text-sm text-muted">{t.note}</p>
-      <Turnstile onToken={setTurnstileToken} locale={locale} />
+      <Turnstile key={turnstileRun} onToken={setTurnstileToken} locale={locale} />
       {(state === "error" || state === "limited") && (
         <p role="alert" className="text-sm text-danger">
           {state === "limited" ? t.rateLimited : t.error}
         </p>
       )}
       <div>
-        <Button type="submit" disabled={state === "sending"}>
+        <Button type="submit" disabled={state === "sending" || (turnstileOn && !turnstileToken)}>
           {state === "sending" && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {t.submit}
         </Button>

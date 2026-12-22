@@ -48,7 +48,11 @@ export const contactSchema = z
     comment: text(2000).optional(),
     consent: z.literal(true),
   })
-  .refine((v) => v.preferredContact === "email" || !!v.phone, { path: ["phone"], message: "phone_required" });
+  .refine((v) => v.preferredContact === "email" || !!v.phone, {
+    path: ["phone"],
+    message: "phone_required",
+    when: () => true, // report it together with the other errors, not after they are fixed
+  });
 
 export const slotSchema = z.object({
   start: z.iso.datetime(),

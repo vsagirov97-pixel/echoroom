@@ -144,6 +144,58 @@ describe("hold expiry and confirmation", () => {
   });
 });
 
+describe("moving a confirmed session", () => {
+  beforeEach(cleanup);
+  const confirmed = async (start: string) => {
+    const r = await createBooking(request(start), "10.0.8.1");
+    const b = await db.booking.findFirstOrThrow({ where: { publicRef: r.ok ? r.ref : "" } });
+    expect(await changeStatus({ bookingId: b.id, to: "CONFIRMED", byUserId: adminId, notifyClient: false })).toEqual({ ok: true });
+    return b;
+  };
+  const move = (id: string, newStart: string) => changeStatus({ bookingId: id, to: "CONFIRMED", byUserId: adminId, notifyClient: true, newStart });
+
+  it("moves the session, keeps its length, frees the old time, mails the client", async () => {
+    const { slots } = await freeSlot(8);
+    const b = await confirmed(slots[0]);
+    const target = slots[slots.length - 1];
+    expect(await move(b.id, target)).toEqual({ ok: true });
+    const after = await db.booking.findUniqueOrThrow({ where: { id: b.id } });
+    expect(after).toMatchObject({ status: "CONFIRMED", holdsSlot: true, startsAt: new Date(target) });
+    expect(after.endsAt!.getTime() - after.startsAt!.getTime()).toBe(3_600_000);
+    expect((await createBooking(request(slots[0]), "10.0.8.2")).ok).toBe(true);
+    const mail = await db.outboxMessage.findFirstOrThrow({ where: { bookingId: b.id, kind: "booking.rescheduled.client" } });
+    expect(mail.subject).toContain("jauns laiks");
+  });
+
+  it("refuses the same time, the past, someone else's time and blocked time", async () => {
+    const { slots } = await freeSlot(9);
+    const b = await confirmed(slots[0]);
+    expect(await move(b.id, slots[0])).toEqual({ ok: false, error: "same_time" });
+    expect(await move(b.id, new Date(Date.now() - 3_600_000).toISOString())).toEqual({ ok: false, error: "past_time" });
+    expect(await move(b.id, "nonsense")).toEqual({ ok: false, error: "invalid_time" });
+    const last = slots[slots.length - 1];
+    expect((await createBooking(request(last), "10.0.8.3")).ok).toBe(true);
+    expect(await move(b.id, last)).toEqual({ ok: false, error: "slot_taken" });
+    const start = new Date(slots[2]);
+    const block = await db.blockedPeriod.create({ data: { startsAt: start, endsAt: new Date(start.getTime() + 1_800_000), reason: "test" } });
+    try {
+      expect(await move(b.id, slots[2])).toEqual({ ok: false, error: "blocked" });
+    } finally {
+      await db.blockedPeriod.delete({ where: { id: block.id } });
+    }
+    expect((await db.booking.findUniqueOrThrow({ where: { id: b.id } })).startsAt).toEqual(new Date(slots[0]));
+  });
+
+  it("two admins confirming at once → one confirmation, one email", async () => {
+    const { slots } = await freeSlot(10);
+    const r = await createBooking(request(slots[0]), "10.0.8.4");
+    const b = await db.booking.findFirstOrThrow({ where: { publicRef: r.ok ? r.ref : "" } });
+    const results = await Promise.all([1, 2].map(() => changeStatus({ bookingId: b.id, to: "CONFIRMED", byUserId: adminId, notifyClient: true, newStart: slots[0] })));
+    expect(results.filter((x) => x.ok)).toHaveLength(1);
+    expect(await db.outboxMessage.count({ where: { bookingId: b.id, kind: "booking.confirmed.client" } })).toBe(1);
+  });
+});
+
 describe("request validation and anti-spam", () => {
   beforeEach(cleanup);
 

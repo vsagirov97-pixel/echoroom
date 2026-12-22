@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/config";
  * No invented facts: the studio address/phone are added only if set in the site settings.
  */
 type BookingInfo = {
+  site: string; // studio name from the settings
   ref: string;
   service: string;
   name: string;
@@ -20,75 +21,75 @@ const client = {
     created: (b: BookingInfo) =>
       `Здравствуйте, ${b.name}!\n\nМы получили вашу заявку ${b.ref}: ${b.service}.` +
       (b.when ? `\nЖелаемое время: ${b.when} (время Риги).` : "") +
-      `\n\nЭто ещё не подтверждение — мы проверим расписание и свяжемся с вами лично.\n\nEchoRoom`,
+      `\n\nЭто ещё не подтверждение — мы проверим расписание и свяжемся с вами лично.\n\n${b.site}`,
     confirmedSubject: (b: BookingInfo) => `Заявка ${b.ref} подтверждена`,
     confirmed: (b: BookingInfo) =>
       `Здравствуйте, ${b.name}!\n\nВаша заявка ${b.ref} подтверждена: ${b.service}.` +
       (b.when ? `\nДата и время: ${b.when} (время Риги).` : "") +
       (b.note ? `\n\nКомментарий студии: ${b.note}` : "") +
-      `\n\nДо встречи!\nEchoRoom`,
+      `\n\nДо встречи!\n${b.site}`,
     rejectedSubject: (b: BookingInfo) => `Заявка ${b.ref}`,
     rejected: (b: BookingInfo) =>
       `Здравствуйте, ${b.name}!\n\nК сожалению, мы не можем принять заявку ${b.ref} (${b.service}) в таком виде.` +
       (b.note ? `\n\nКомментарий студии: ${b.note}` : "") +
-      `\n\nВы можете выбрать другое время или ответить на это письмо.\nEchoRoom`,
+      `\n\nВы можете выбрать другое время или ответить на это письмо.\n${b.site}`,
     cancelledSubject: (b: BookingInfo) => `Заявка ${b.ref} отменена`,
     cancelled: (b: BookingInfo) =>
-      `Здравствуйте, ${b.name}!\n\nЗаявка ${b.ref} (${b.service}) отменена.` + (b.note ? `\n\nКомментарий студии: ${b.note}` : "") + `\n\nEchoRoom`,
+      `Здравствуйте, ${b.name}!\n\nЗаявка ${b.ref} (${b.service}) отменена.` + (b.note ? `\n\nКомментарий студии: ${b.note}` : "") + `\n\n${b.site}`,
     rescheduledSubject: (b: BookingInfo) => `Заявка ${b.ref}: новое время`,
     rescheduled: (b: BookingInfo) =>
       `Здравствуйте, ${b.name}!\n\nВремя по заявке ${b.ref} (${b.service}) изменено: ${b.when} (время Риги).` +
-      (b.note ? `\n\nКомментарий студии: ${b.note}` : "") + `\n\nEchoRoom`,
+      (b.note ? `\n\nКомментарий студии: ${b.note}` : "") + `\n\n${b.site}`,
   },
   lv: {
     createdSubject: (b: BookingInfo) => `Pieteikums ${b.ref} saņemts`,
     created: (b: BookingInfo) =>
       `Labdien, ${b.name}!\n\nMēs saņēmām jūsu pieteikumu ${b.ref}: ${b.service}.` +
       (b.when ? `\nVēlamais laiks: ${b.when} (Rīgas laiks).` : "") +
-      `\n\nTas vēl nav apstiprinājums — mēs pārbaudīsim grafiku un sazināsimies ar jums personīgi.\n\nEchoRoom`,
+      `\n\nTas vēl nav apstiprinājums — mēs pārbaudīsim grafiku un sazināsimies ar jums personīgi.\n\n${b.site}`,
     confirmedSubject: (b: BookingInfo) => `Pieteikums ${b.ref} apstiprināts`,
     confirmed: (b: BookingInfo) =>
       `Labdien, ${b.name}!\n\nJūsu pieteikums ${b.ref} ir apstiprināts: ${b.service}.` +
       (b.when ? `\nDatums un laiks: ${b.when} (Rīgas laiks).` : "") +
       (b.note ? `\n\nStudijas komentārs: ${b.note}` : "") +
-      `\n\nUz tikšanos!\nEchoRoom`,
+      `\n\nUz tikšanos!\n${b.site}`,
     rejectedSubject: (b: BookingInfo) => `Pieteikums ${b.ref}`,
     rejected: (b: BookingInfo) =>
       `Labdien, ${b.name}!\n\nDiemžēl mēs nevaram pieņemt pieteikumu ${b.ref} (${b.service}) šādā veidā.` +
       (b.note ? `\n\nStudijas komentārs: ${b.note}` : "") +
-      `\n\nVarat izvēlēties citu laiku vai atbildēt uz šo vēstuli.\nEchoRoom`,
+      `\n\nVarat izvēlēties citu laiku vai atbildēt uz šo vēstuli.\n${b.site}`,
     cancelledSubject: (b: BookingInfo) => `Pieteikums ${b.ref} atcelts`,
     cancelled: (b: BookingInfo) =>
-      `Labdien, ${b.name}!\n\nPieteikums ${b.ref} (${b.service}) ir atcelts.` + (b.note ? `\n\nStudijas komentārs: ${b.note}` : "") + `\n\nEchoRoom`,
+      `Labdien, ${b.name}!\n\nPieteikums ${b.ref} (${b.service}) ir atcelts.` + (b.note ? `\n\nStudijas komentārs: ${b.note}` : "") + `\n\n${b.site}`,
     rescheduledSubject: (b: BookingInfo) => `Pieteikums ${b.ref}: jauns laiks`,
     rescheduled: (b: BookingInfo) =>
       `Labdien, ${b.name}!\n\nPieteikuma ${b.ref} (${b.service}) laiks ir mainīts: ${b.when} (Rīgas laiks).` +
-      (b.note ? `\n\nStudijas komentārs: ${b.note}` : "") + `\n\nEchoRoom`,
+      (b.note ? `\n\nStudijas komentārs: ${b.note}` : "") + `\n\n${b.site}`,
   },
   en: {
     createdSubject: (b: BookingInfo) => `Request ${b.ref} received`,
     created: (b: BookingInfo) =>
       `Hello ${b.name},\n\nWe have received your request ${b.ref}: ${b.service}.` +
       (b.when ? `\nPreferred time: ${b.when} (Riga time).` : "") +
-      `\n\nThis is not a confirmation yet — we will check the schedule and get back to you personally.\n\nEchoRoom`,
+      `\n\nThis is not a confirmation yet — we will check the schedule and get back to you personally.\n\n${b.site}`,
     confirmedSubject: (b: BookingInfo) => `Request ${b.ref} confirmed`,
     confirmed: (b: BookingInfo) =>
       `Hello ${b.name},\n\nYour request ${b.ref} is confirmed: ${b.service}.` +
       (b.when ? `\nDate and time: ${b.when} (Riga time).` : "") +
       (b.note ? `\n\nNote from the studio: ${b.note}` : "") +
-      `\n\nSee you soon!\nEchoRoom`,
+      `\n\nSee you soon!\n${b.site}`,
     rejectedSubject: (b: BookingInfo) => `Request ${b.ref}`,
     rejected: (b: BookingInfo) =>
       `Hello ${b.name},\n\nUnfortunately we can't accept request ${b.ref} (${b.service}) as it is.` +
       (b.note ? `\n\nNote from the studio: ${b.note}` : "") +
-      `\n\nYou can pick another time or reply to this email.\nEchoRoom`,
+      `\n\nYou can pick another time or reply to this email.\n${b.site}`,
     cancelledSubject: (b: BookingInfo) => `Request ${b.ref} cancelled`,
     cancelled: (b: BookingInfo) =>
-      `Hello ${b.name},\n\nRequest ${b.ref} (${b.service}) has been cancelled.` + (b.note ? `\n\nNote from the studio: ${b.note}` : "") + `\n\nEchoRoom`,
+      `Hello ${b.name},\n\nRequest ${b.ref} (${b.service}) has been cancelled.` + (b.note ? `\n\nNote from the studio: ${b.note}` : "") + `\n\n${b.site}`,
     rescheduledSubject: (b: BookingInfo) => `Request ${b.ref}: new time`,
     rescheduled: (b: BookingInfo) =>
       `Hello ${b.name},\n\nThe time for request ${b.ref} (${b.service}) has changed: ${b.when} (Riga time).` +
-      (b.note ? `\n\nNote from the studio: ${b.note}` : "") + `\n\nEchoRoom`,
+      (b.note ? `\n\nNote from the studio: ${b.note}` : "") + `\n\n${b.site}`,
   },
 } satisfies Record<Locale, Record<string, (b: BookingInfo) => string>>;
 

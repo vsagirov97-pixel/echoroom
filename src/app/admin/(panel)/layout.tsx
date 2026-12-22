@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireUser } from "@/lib/server/auth";
 import { logoutAction } from "../actions";
+import { getSettings } from "@/lib/server/content";
 import { Logo } from "@/components/site/Logo";
 
 import type { Role } from "@/generated/prisma/enums";
@@ -56,14 +57,15 @@ async function UserBox() {
   );
 }
 
-export default function PanelLayout({ children }: { children: React.ReactNode }) {
+export default async function PanelLayout({ children }: { children: React.ReactNode }) {
+  const { siteName } = await getSettings();
   return (
     <div className="min-h-dvh">
       <header className="border-b border-line bg-elevated">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3 md:h-16 md:flex-nowrap md:py-0">
           <div className="contents md:flex md:min-w-0 md:items-center md:gap-8">
             <Link href="/admin" aria-label="Обзор" className="order-1 md:order-none">
-              <Logo name="EchoRoom" className="font-display text-2xl leading-none" />
+              <Logo name={siteName} className="font-display text-2xl leading-none" />
             </Link>
             <nav aria-label="Админка" className="order-3 -mx-2 flex w-full min-w-0 gap-1 overflow-x-auto md:order-none md:mx-0 md:w-auto">
               <Suspense fallback={null}>

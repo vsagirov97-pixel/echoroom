@@ -12,6 +12,7 @@ export type PlayerLabels = {
   before: string;
   after: string;
   compare: string;
+  error: string;
 };
 
 export type TrackPlayerProps = {
@@ -28,7 +29,7 @@ export type TrackPlayerProps = {
 };
 
 function fmt(sec: number) {
-  if (!Number.isFinite(sec)) return "0:00";
+  if (!Number.isFinite(sec)) return "–:––";
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${m}:${s.toString().padStart(2, "0")}`;
@@ -45,7 +46,9 @@ export function TrackPlayer({ title, artist, category, coverUrl, src, compareSrc
   const [version, setVersion] = useState<"after" | "before">("after");
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  // NaN until the browser knows it: files load only when played.
+  const [duration, setDuration] = useState(NaN);
+  const [failed, setFailed] = useState(false);
   const firstPlay = useRef(true);
 
   const active = () => (version === "after" ? after.current : before.current);
@@ -80,10 +83,19 @@ export function TrackPlayer({ title, artist, category, coverUrl, src, compareSrc
     };
   }, [version, onFirstPlay]);
 
+  const start = (el: HTMLAudioElement) => {
+    setFailed(false);
+    if (el.error) el.load(); // a new attempt after a network or file error
+    el.play().catch((e: unknown) => {
+      // AbortError = paused or switched before the sound started; anything else is a real failure.
+      if (!(e instanceof DOMException && e.name === "AbortError")) setFailed(true);
+    });
+  };
+
   const toggle = () => {
     const el = active();
     if (!el) return;
-    if (el.paused) void el.play();
+    if (el.paused) start(el);
     else el.pause();
   };
 
@@ -104,7 +116,7 @@ export function TrackPlayer({ title, artist, category, coverUrl, src, compareSrc
     to.currentTime = Math.min(pos, Number.isFinite(to.duration) ? to.duration : pos);
     from.pause();
     setVersion(next);
-    if (wasPlaying) void to.play();
+    if (wasPlaying) start(to);
   };
 
   const progress = duration ? (time / duration) * 100 : 0;
@@ -152,6 +164,8 @@ export function TrackPlayer({ title, artist, category, coverUrl, src, compareSrc
         />
         <span className="w-10 text-xs tabular-nums text-muted">{fmt(duration)}</span>
       </div>
+
+      {failed && <p role="alert" className="text-sm text-danger">{labels.error}</p>}
 
       {compareSrc && (
         <div role="radiogroup" aria-label={labels.compare} className="grid grid-cols-2 gap-1 rounded-full border border-line bg-surface p-1">

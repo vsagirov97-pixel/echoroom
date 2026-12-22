@@ -32,7 +32,7 @@ test("wrong password is rejected, repeated failures lock the account", async ({ 
 });
 
 test("owner confirms a session request; client gets the email in their language", async ({ page, request }, info) => {
-  const { slot } = await freeSlot(request, info.project.name, 4);
+  const { slot, slots } = await freeSlot(request, info.project.name, 4);
   const created = await createBookingViaApi(request, { serviceId: "vocal-backing-track", locale: "lv", slot, name: "Anna Bērziņa" });
   expect(created.status).toBe(201);
   const ref: string = created.body.ref;
@@ -69,6 +69,29 @@ test("owner confirms a session request; client gets the email in their language"
   // Confirmed → only "complete" or "cancel" remain.
   await expect(page.getByRole("button", { name: "Подтвердить" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Отметить завершённой" })).toBeVisible();
+
+  // Moving a confirmed session: same time is refused, a free one is saved and mailed to the client.
+  await page.getByRole("button", { name: "Перенести" }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("Время не изменилось");
+  const last = new Date(slots[slots.length - 1]);
+  const riga = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Riga" }).format(last);
+  await page.getByLabel("Новое время", { exact: true }).fill(riga);
+  await page.getByRole("button", { name: "Перенести" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Сессия перенесена." })).toBeVisible();
+  await expect(page.getByText("Время изменено")).toBeVisible();
+  const moved = await waitForMail((m) => m.to.includes(created.email) && m.subject === `Pieteikums ${ref}: jauns laiks`);
+  expect(moved.text).toContain(riga);
+});
+
+test("unknown admin address and booking show the admin's own not-found page", async ({ page, problems }, info) => {
+  test.skip(info.project.name !== "desktop", "same page on every screen");
+  problems.allow(/404/);
+  await adminLogin(page);
+  for (const path of ["/admin/nope", "/admin/bookings/nope"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "Ничего не найдено" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Заявки" })).toBeVisible();
+  }
 });
 
 test("reject a project request without notifying; notes are saved", async ({ page, request }) => {

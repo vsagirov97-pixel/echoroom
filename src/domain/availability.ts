@@ -77,6 +77,15 @@ export function overlaps(a: Interval, b: Interval): boolean {
   return a.start < b.end && b.start < a.end;
 }
 
+/** What is left of `a` after removing `b` (0, 1 or 2 pieces). */
+export function subtractInterval(a: Interval, b: Interval): Interval[] {
+  if (!overlaps(a, b)) return [a];
+  return [
+    ...(a.start < b.start ? [{ start: a.start, end: b.start }] : []),
+    ...(b.end < a.end ? [{ start: b.end, end: a.end }] : []),
+  ];
+}
+
 /**
  * Free start slots for a date.
  * @param busy  Existing bookings / blocked periods / external busy time. Buffer is applied around them.

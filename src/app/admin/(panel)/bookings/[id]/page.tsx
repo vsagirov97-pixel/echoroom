@@ -96,7 +96,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             <ol className="flex flex-col gap-3">
               {b.statusChanges.map((c) => (
                 <li key={c.id} className="text-sm">
-                  <span className="font-semibold">{c.from ? `${statusLabel[c.from]} → ` : ""}{statusLabel[c.to]}</span>
+                  <span className="font-semibold">{c.from === c.to ? "Время изменено" : `${c.from ? `${statusLabel[c.from]} → ` : ""}${statusLabel[c.to]}`}</span>
                   <span className="text-muted"> · {fmtDateTime(c.createdAt)} · {c.byUser?.name ?? "сайт"}{c.notifiedClient ? " · клиент уведомлён" : ""}</span>
                   {c.note && <p className="mt-1 whitespace-pre-line text-muted">«{c.note}»</p>}
                 </li>
@@ -160,6 +160,30 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                     </button>
                   ))}
                 </div>
+              </ActionForm>
+            </Panel>
+          )}
+
+          {canEdit && b.status === "CONFIRMED" && b.startsAt && (
+            <Panel title="Перенести сессию">
+              <ActionForm action={changeStatusAction} className="flex flex-col gap-4">
+                <input type="hidden" name="id" value={b.id} />
+                <input type="hidden" name="to" value="CONFIRMED" />
+                <input type="hidden" name="move" value="1" />
+                <div className="grid grid-cols-[1fr_140px] gap-2">
+                  <input type="date" name="newDate" required defaultValue={zonedDateISO(b.startsAt, TZ)} aria-label="Новая дата" className={inputCls} />
+                  <input type="time" name="newTime" required step={900} defaultValue={timeDefault} aria-label="Новое время" className={inputCls} />
+                </div>
+                <p className="text-xs text-subtle">Время по Риге, длительность сохраняется. Пересечения с другими бронями и блокировками проверяются.</p>
+                <label className="flex flex-col gap-1.5 text-sm font-medium">
+                  Комментарий к переносу (необязательно)
+                  <textarea name="note" rows={2} className={inputCls} />
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="notify" defaultChecked className="accent-accent" />
+                  Сообщить клиенту новое время по email
+                </label>
+                <button type="submit" className="h-11 rounded-full bg-accent font-semibold text-white hover:bg-accent-ink">Перенести</button>
               </ActionForm>
             </Panel>
           )}

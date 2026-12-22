@@ -9,6 +9,8 @@ import { Header, HeaderFallback } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MobileCtaBar } from "@/components/site/MobileCtaBar";
 import { CookieConsent } from "@/components/site/CookieConsent";
+import { Analytics } from "@/components/site/Analytics";
+import { GA_ID } from "@/lib/ga";
 import { SinglePlayback } from "@/components/audio/SinglePlayback";
 
 export async function generateStaticParams() {
@@ -56,7 +58,15 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <Suspense fallback={null}>
           <MobileCtaBar locale={locale} label={dict.nav.book} />
         </Suspense>
-        <CookieConsent labels={{ ...dict.cookies, policy: dict.footer.cookies }} policyHref={localizedPath(locale, "cookies")} />
+        {/* The banner asks about analytics; without analytics only necessary cookies exist and no question is needed. */}
+        {GA_ID && (
+          <>
+            <CookieConsent labels={{ ...dict.cookies, policy: dict.footer.cookies }} policyHref={localizedPath(locale, "cookies")} />
+            <Suspense fallback={null}>
+              <Analytics />
+            </Suspense>
+          </>
+        )}
         <SinglePlayback />
       </body>
     </html>

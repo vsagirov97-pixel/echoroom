@@ -189,7 +189,8 @@
     "before": "Pirms",
     "after": "Pēc",
     "compare": "Salīdzināt versijas",
-    "nowPlaying": "Pašlaik skan"
+    "nowPlaying": "Pašlaik skan",
+    "error": "Neizdevās atskaņot ierakstu. Mēģiniet vēlreiz."
   },
   "about": {
     "title": "Par studiju",
@@ -293,7 +294,13 @@
     "errorRateLimited": "Pārāk daudz pieteikumu īsā laikā. Mēģiniet vēlāk vai sazinieties ar mums tieši.",
     "errorGeneric": "Neizdevās nosūtīt pieteikumu. Mēģiniet vēlreiz.",
     "newRequest": "Nosūtīt vēl vienu pieteikumu",
-    "toHome": "Uz sākumlapu"
+    "toHome": "Uz sākumlapu",
+    "errPhone": "Pārbaudiet tālruņa numuru, piemēram, +371 20000000",
+    "errEmail": "Pārbaudiet e-pasta adresi, piemēram, name@example.com",
+    "errLink": "Ielīmējiet pilnu saiti, tā sākas ar https://",
+    "noDays": "Šāda ilguma sesijai pašlaik nav brīvu dienu. Izvēlieties citu ilgumu vai sazinieties ar mums.",
+    "chooseSlot": "Izvēlieties datumu un laiku",
+    "progress": "Pieteikuma soļi"
   },
   "footer": {
     "tagline": "No idejas līdz gatavai dziesmai. Vokāla ieraksts, mūzikas producēšana un dziesmu radīšana Rīgā.",

@@ -40,6 +40,7 @@ const href: Record<string, (id: string) => string> = {
 };
 
 function label(action: string) {
+  if (action === "booking.reschedule") return "Сессия перенесена";
   if (action.startsWith("booking.status.")) return `Статус заявки → ${action.split(".").pop()}`;
   return actionLabel[action] ?? action;
 }

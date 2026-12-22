@@ -4,6 +4,7 @@
  * must be reviewed by a lawyer before launch.
  */
 import type { Locale } from "@/i18n/config";
+import { GA_ID } from "@/lib/ga";
 
 type Section = { h: string; p: string[] };
 type Doc = Record<Locale, Section[]>;
@@ -35,20 +36,24 @@ export const privacyPolicy: Doc = {
   ],
 };
 
+/** With analytics switched on the text names the service; without it, says plainly that there is none. */
+const analytics = (on: string, off: string) => (GA_ID ? on : off);
+const onlyWithAnalytics = (s: Section) => (GA_ID ? [s] : []);
+
 export const cookiePolicy: Doc = {
   ru: [
     { h: "Необходимые cookie", p: ["consent — хранит ваш выбор по cookie (6 месяцев).", "locale — запоминает выбранный язык (12 месяцев).", "Сессионная cookie администратора — только в панели управления."] },
-    { h: "Аналитические cookie", p: ["Загружаются только после вашего согласия. Используемый сервис: [Google Analytics 4 / иной — указывается владельцем]."] },
-    { h: "Как изменить выбор", p: ["Нажмите «Настройки cookie» внизу любой страницы."] },
+    { h: "Аналитические cookie", p: [analytics("Загружаются только после вашего согласия. Используемый сервис: Google Analytics 4 (_ga, _ga_*, до 2 лет).", "Сейчас аналитика на сайте не подключена, такие cookie не используются.")] },
+    ...onlyWithAnalytics({ h: "Как изменить выбор", p: ["Нажмите «Настройки cookie» внизу любой страницы."] }),
   ],
   lv: [
     { h: "Nepieciešamās sīkdatnes", p: ["consent — saglabā jūsu sīkdatņu izvēli (6 mēneši).", "locale — atceras izvēlēto valodu (12 mēneši).", "Administratora sesijas sīkdatne — tikai vadības panelī."] },
-    { h: "Analītikas sīkdatnes", p: ["Tiek ielādētas tikai pēc jūsu piekrišanas. Izmantotais pakalpojums: [Google Analytics 4 / cits — norāda īpašnieks]."] },
-    { h: "Kā mainīt izvēli", p: ["Noklikšķiniet uz “Sīkdatņu iestatījumi” jebkuras lapas apakšā."] },
+    { h: "Analītikas sīkdatnes", p: [analytics("Tiek ielādētas tikai pēc jūsu piekrišanas. Izmantotais pakalpojums: Google Analytics 4 (_ga, _ga_*, līdz 2 gadiem).", "Pašlaik vietnē analītika nav pieslēgta, šādas sīkdatnes netiek izmantotas.")] },
+    ...onlyWithAnalytics({ h: "Kā mainīt izvēli", p: ["Noklikšķiniet uz “Sīkdatņu iestatījumi” jebkuras lapas apakšā."] }),
   ],
   en: [
     { h: "Necessary cookies", p: ["consent — stores your cookie choice (6 months).", "locale — remembers your language (12 months).", "Administrator session cookie — admin panel only."] },
-    { h: "Analytics cookies", p: ["Loaded only after you consent. Service used: [Google Analytics 4 / other — set by the owner]."] },
-    { h: "Changing your choice", p: ["Click “Cookie settings” at the bottom of any page."] },
+    { h: "Analytics cookies", p: [analytics("Loaded only after you consent. Service used: Google Analytics 4 (_ga, _ga_*, up to 2 years).", "Analytics is currently not connected on this site, so no such cookies are used.")] },
+    ...onlyWithAnalytics({ h: "Changing your choice", p: ["Click “Cookie settings” at the bottom of any page."] }),
   ],
 };
