@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import clsx from "clsx";
 import { Info } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath } from "@/i18n/config";
@@ -8,6 +9,7 @@ import { ButtonLink, Container, PageHeader, Section } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { CategoryIcon } from "@/components/ui/Icon";
 import { FinalCta } from "@/components/sections/Blocks";
+import { nb } from "@/lib/typography";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
@@ -23,6 +25,8 @@ export default async function PricingPage() {
   const services = await getServices();
   const pricedCats = categories.filter((c) => services.some((s) => s.categoryId === c.id && s.price.type !== "individual"));
   const individualCats = categories.filter((c) => !pricedCats.includes(c));
+  // The last card stretches over the free cells, so the grid has no hole at the end.
+  const lastCard = clsx(individualCats.length % 2 === 1 && "sm:last:col-span-2", ["lg:last:col-span-1", "lg:last:col-span-3", "lg:last:col-span-2"][individualCats.length % 3]);
 
   return (
     <>
@@ -70,15 +74,15 @@ export default async function PricingPage() {
       <Section className="pt-0">
         <Container>
           <h2 className="text-4xl md:text-5xl">{dict.pricing.individualTitle}</h2>
-          <p className="mt-3 mb-8 max-w-2xl text-muted">{dict.pricing.individualText}</p>
+          <p className="mt-5 mb-8 max-w-2xl text-pretty text-muted">{nb(dict.pricing.individualText)}</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {individualCats.map((c) => {
               const first = services.find((s) => s.categoryId === c.id);
               return (
-                <div key={c.id} className="card flex flex-col p-6">
+                <div key={c.id} className={clsx("card flex flex-col p-6", lastCard)}>
                   <CategoryIcon name={c.icon} className="size-6 text-accent-ink" />
                   <h3 className="mt-5 text-2xl">{c.title[locale]}</h3>
-                  <p className="mt-2 flex-1 text-sm text-muted">{c.tagline[locale]}</p>
+                  <p className="mt-2 flex-1 text-sm text-pretty text-muted">{nb(c.tagline[locale])}</p>
                   <p className="mt-5 text-sm font-medium text-muted">{dict.common.individual}</p>
                   <ButtonLink
                     href={localizedPath(locale, "booking", { query: { service: first?.id ?? "" } })}

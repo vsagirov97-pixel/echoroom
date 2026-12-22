@@ -17,7 +17,7 @@ export function EquipmentCards({ groups, locale, limit }: { groups: EquipmentVie
   const cards = groups.flatMap((g) => g.items.map((it) => ({ ...it, group: g.title[locale] || g.title.ru || "" })));
   const shown = limit ? cards.slice(0, limit) : cards;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={shown.length % 3 === 0 || shown.length > 4 ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
       {shown.map((it) => {
         const Icon = iconFor(it.group);
         return (
@@ -33,7 +33,7 @@ export function EquipmentCards({ groups, locale, limit }: { groups: EquipmentVie
             </div>
             <div className="flex flex-col gap-1 p-5">
               <span className="text-xs font-semibold uppercase tracking-[0.14em] text-subtle">{it.group}</span>
-              <span className="font-serif text-2xl leading-tight">{it.name}</span>
+              <span className="font-display text-2xl leading-tight">{it.name}</span>
             </div>
           </li>
         );

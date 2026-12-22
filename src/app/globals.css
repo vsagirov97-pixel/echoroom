@@ -86,9 +86,19 @@
     /* Long Russian/Latvian words must wrap instead of widening the page on phones. */
     overflow-wrap: break-word;
     hyphens: auto;
+    /* …but only really long words, and only on phones: elsewhere a heading always has room for a whole word. */
+    hyphenate-limit-chars: 16 6 6;
     letter-spacing: -0.02em;
     line-height: 1.02;
     text-wrap: balance;
+    /* Russian headings: Latin words, digits and punctuation come from the same face as the Cyrillic,
+       otherwise "Политика cookie" looks half bold. */
+    &:lang(ru) {
+      font-family: "Prata", "DM Serif Display", Georgia, serif;
+    }
+    @media (min-width: 640px) {
+      hyphens: manual;
+    }
   }
   p { text-wrap: pretty; }
   ::selection { background: var(--color-accent-tint); color: var(--color-fg); }

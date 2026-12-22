@@ -47,7 +47,7 @@ async function UserBox() {
   return (
     <div className="flex items-center gap-3 text-sm">
       <Link href="/admin/account" className="text-muted hover:text-fg">
-        <span className="hidden sm:inline">{user.name}</span>
+        <span className="hidden max-w-32 truncate sm:block">{user.name}</span>
         <span className="sm:hidden">Аккаунт</span>
       </Link>
       <form action={logoutAction}>

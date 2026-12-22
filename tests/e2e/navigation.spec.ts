@@ -27,6 +27,11 @@ test("mobile menu opens, navigates, closes on Escape", async ({ page }, info) =>
   const menu = page.locator("#mobile-menu");
   await expect(menu).toBeVisible();
   await expect(page.getByRole("button", { name: ru.nav.close })).toHaveAttribute("aria-expanded", "true");
+  // The sheet covers the whole screen below the header: its last control is on screen, not cut off.
+  const box = (await menu.boundingBox())!;
+  expect(box.y + box.height).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
+  await expect(menu.getByRole("link", { name: ru.nav.contact, exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(menu.getByRole("link", { name: ru.nav.book, exact: true })).toBeInViewport();
   // Page behind must not scroll while the menu is open.
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
 

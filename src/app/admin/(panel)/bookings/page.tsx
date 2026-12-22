@@ -60,7 +60,7 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
         <p className="rounded-lg border border-line bg-elevated p-8 text-center text-muted">Заявок нет.</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-line bg-elevated">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[860px] text-left text-sm">
             <thead className="border-b border-line text-xs uppercase tracking-wider text-subtle">
               <tr>
                 <th className="px-4 py-3 font-semibold">Номер</th>
@@ -76,7 +76,7 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
                 const expired = ["NEW", "IN_REVIEW"].includes(b.status) && b.startsAt && b.holdExpiresAt && b.holdExpiresAt < now;
                 return (
                   <tr key={b.id} className="hover:bg-surface/60">
-                    <td className="px-4 py-3 font-semibold">
+                    <td className="px-4 py-3 font-semibold whitespace-nowrap">
                       <Link href={`/admin/bookings/${b.id}`} className="hover:text-accent-ink">{b.publicRef}</Link>
                     </td>
                     <td className="px-4 py-3">
@@ -89,7 +89,7 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
                     </td>
                     <td className="px-4 py-3">{b.name}<span className="block text-xs text-subtle">{b.email}</span></td>
                     <td className="px-4 py-3"><StatusBadge status={b.status} /></td>
-                    <td className="px-4 py-3 text-muted">{fmtDateTime(b.createdAt)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-muted">{fmtDateTime(b.createdAt)}</td>
                   </tr>
                 );
               })}

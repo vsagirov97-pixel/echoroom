@@ -14,6 +14,7 @@ import { Hero } from "@/components/sections/Hero";
 import { ContactsBlock, Faq, FaqJsonLd, FinalCta, Steps } from "@/components/sections/Blocks";
 import { PortfolioGrid } from "@/components/sections/PortfolioGrid";
 import { LocalBusinessJsonLd } from "@/components/seo/JsonLd";
+import { nb } from "@/lib/typography";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -72,8 +73,8 @@ export default async function HomePage() {
           <div className="grid overflow-hidden rounded-sm bg-surface lg:grid-cols-12">
             <div className="p-6 md:p-12 lg:col-span-7 lg:p-16">
               <Eyebrow>{dict.home.fromScratchEyebrow}</Eyebrow>
-              <h2 className="text-[2.75rem] md:text-7xl">{dict.home.fromScratchTitle}</h2>
-              <p className="mt-6 max-w-xl text-lg text-muted">{dict.home.fromScratchText}</p>
+              <h2 className="text-[2.5rem] text-balance md:text-6xl">{nb(dict.home.fromScratchTitle)}</h2>
+              <p className="mt-6 max-w-xl text-lg text-muted">{nb(dict.home.fromScratchText)}</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                 <ButtonLink href={localizedPath(locale, "booking", { query: { service: "full-production" } })} size="lg">
                   {dict.common.discussProject}
@@ -131,7 +132,7 @@ export default async function HomePage() {
             {pricePreview.map((s) => (
               <div key={s.id} className="row-span-3 grid grid-rows-subgrid content-start gap-0 border-b border-line py-8 sm:odd:pr-8 sm:even:pl-8 lg:border-r lg:border-b-0 lg:px-8 lg:odd:pr-8 lg:even:pl-8 lg:first:pl-0 lg:last:border-r-0">
                 <h3 className="font-sans text-base font-semibold">{s.title[locale]}</h3>
-                <div className="mt-10">
+                <div className="mt-5 sm:mt-10">
                   <PriceTag price={s.price} dict={dict} locale={locale} size="lg" />
                 </div>
                 {s.price.draft && (
@@ -158,13 +159,13 @@ export default async function HomePage() {
           </div>
           <div className="lg:col-span-7 lg:pl-8">
             <Eyebrow index={5}>{dict.home.aboutEyebrow}</Eyebrow>
-            <h2 className="text-[2.75rem] md:text-7xl">{dict.home.aboutTitle}</h2>
-            <p className="mt-6 max-w-xl text-lg text-muted">{dict.home.aboutText}</p>
+            <h2 className="text-[2.5rem] text-balance md:text-6xl lg:text-7xl">{nb(dict.home.aboutTitle)}</h2>
+            <p className="mt-6 max-w-xl text-lg text-muted">{nb(dict.home.aboutText)}</p>
             <dl className="mt-12 grid gap-x-8 border-t border-line sm:grid-cols-2">
               {dict.home.advantages.map((a) => (
                 <div key={a.title} className="border-b border-line py-5">
                   <dt className="font-semibold">{a.title}</dt>
-                  <dd className="mt-1 text-sm text-muted">{a.text}</dd>
+                  <dd className="mt-1 text-sm text-muted">{nb(a.text)}</dd>
                 </div>
               ))}
             </dl>
@@ -239,7 +240,7 @@ function ServiceRow({ index, href, title, tagline, price, dict, locale }: {
       <Link href={href} className="group grid gap-2 py-6 transition-colors hover:bg-surface/60 md:grid-cols-[2rem_minmax(0,1.15fr)_minmax(0,1fr)_13.5rem] md:items-center md:gap-6 md:py-7 lg:gap-8">
         <span className="text-xs font-semibold text-accent-ink tabular-nums">{String(index).padStart(2, "0")}</span>
         <span className="font-display text-[1.75rem] leading-tight text-balance md:text-2xl lg:text-3xl xl:text-4xl">{title}</span>
-        <span className="text-base text-pretty text-muted">{tagline}</span>
+        <span className="text-base text-pretty text-muted">{nb(tagline)}</span>
         <span className="flex items-center justify-between gap-4 md:justify-end">
           {price ? <PriceTag price={price} dict={dict} locale={locale} /> : <span className="text-sm whitespace-nowrap text-muted">{dict.common.individual}</span>}
           <ArrowUpRight className="size-5 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />

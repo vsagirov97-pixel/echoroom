@@ -37,7 +37,7 @@ export default async function BookingPage() {
               t={dict.booking}
               services={wizardServices}
               stages={productionStages.map((s) => s.title[locale])}
-              genres={genres}
+              genres={genres[locale]}
               privacyHref={localizedPath(locale, "privacy")}
             />
           </Suspense>

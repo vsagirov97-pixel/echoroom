@@ -14,6 +14,7 @@ import { PriceTag } from "@/components/ui/PriceTag";
 import { CheckList, FinalCta } from "@/components/sections/Blocks";
 import { PortfolioGrid } from "@/components/sections/PortfolioGrid";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { nb } from "@/lib/typography";
 import { pageMetadata } from "@/lib/seo";
 import type { BookingMode, PortfolioCategory } from "@/content/types";
 
@@ -95,8 +96,8 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
           <span className="mb-6 inline-flex size-14 items-center justify-center rounded-2xl border border-line bg-surface text-accent-ink">
             <CategoryIcon name={category.icon} className="size-6" />
           </span>
-          <h1 className="max-w-4xl text-5xl md:text-8xl">{category.title[locale]}</h1>
-          <p className="mt-5 max-w-3xl text-lg text-muted md:text-xl">{category.intro[locale]}</p>
+          <h1 className="max-w-4xl text-[2.75rem] sm:text-5xl md:text-7xl lg:text-8xl">{nb(category.title[locale])}</h1>
+          <p className="mt-5 max-w-3xl text-lg text-muted md:text-xl">{nb(category.intro[locale])}</p>
           <ButtonLink
             href={localizedPath(locale, "booking", { query: { service: items[0]?.id ?? "" } })}
             size="lg"
@@ -123,8 +124,8 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
             <Eyebrow>{dict.services.stagesTitle}</Eyebrow>
             <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {productionStages.map((st, i) => (
-                <li key={i} className="card flex items-center gap-4 p-4">
-                  <span className="font-display text-lg font-semibold text-accent-ink tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <li key={i} className="card flex items-center gap-4 p-4 sm:last:col-span-2">
+                  <span className="w-6 shrink-0 font-display text-lg font-semibold text-accent-ink tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                   <span>{st.title[locale]}</span>
                 </li>
               ))}
@@ -139,7 +140,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
           <Container>
             <Eyebrow>{dict.services.genresTitle}</Eyebrow>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {genres.map((g) => (
+              {genres[locale].map((g) => (
                 <li key={g}>
                   <Badge className="px-4 py-1.5 text-sm">{g}</Badge>
                 </li>
@@ -155,7 +156,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
           <h2 className="mb-8 text-4xl md:text-5xl">{dict.services.servicesInCategory}</h2>
           <div className="grid gap-4 lg:grid-cols-2">
             {items.map((s) => (
-              <article key={s.id} id={s.id} className="card flex scroll-mt-28 flex-col p-6 md:p-8">
+              <article key={s.id} id={s.id} className="card flex scroll-mt-28 flex-col p-6 md:p-8 lg:last:odd:col-span-2">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <h3 className="text-2xl">{s.title[locale]}</h3>
                   <div className="shrink-0">

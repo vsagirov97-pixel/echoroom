@@ -1,3 +1,4 @@
+import { nb } from "@/lib/typography";
 import Link from "next/link";
 import clsx from "clsx";
 import type { ComponentProps, ReactNode } from "react";
@@ -82,18 +83,18 @@ export function SectionHeading({
     <div
       className={clsx(
         "mb-12 flex flex-col gap-6 md:mb-16",
-        align === "center" ? "items-center text-center" : "lg:grid lg:grid-cols-12 lg:items-end lg:gap-8",
+        align === "center" ? "items-center text-center" : clsx("lg:grid lg:grid-cols-12 lg:gap-8", subtitle ? "lg:items-start" : "lg:items-end"),
       )}
     >
       <div className={clsx(align === "center" ? "max-w-2xl" : "lg:col-span-7")}>
         {eyebrow && <Eyebrow index={index}>{eyebrow}</Eyebrow>}
         <As className={clsx("text-fg", As === "h1" ? "text-5xl md:text-7xl" : "text-[2.5rem] text-balance md:text-6xl lg:text-7xl")}>
-          {title}
+          {nb(title)}
         </As>
       </div>
       {(subtitle || action) && (
-        <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5 lg:pb-3")}>
-          {subtitle && <p className="max-w-lg text-base text-pretty text-muted md:text-lg">{subtitle}</p>}
+        <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5", align === "left" && (subtitle ? eyebrow && "lg:pt-10" : "lg:pb-3"))}>
+          {subtitle && <p className="max-w-lg text-base text-pretty text-muted md:text-lg">{nb(subtitle)}</p>}
           {action}
         </div>
       )}
@@ -106,8 +107,8 @@ export function PageHeader({ title, subtitle, eyebrow }: { title: string; subtit
     <div className="border-b border-line">
       <Container className="pt-32 pb-14 md:pt-44 md:pb-20">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="max-w-5xl text-[2.5rem] sm:text-5xl md:text-8xl">{title}</h1>
-        {subtitle && <p className="mt-8 max-w-2xl text-lg text-muted">{subtitle}</p>}
+        <h1 className="max-w-5xl text-[2.5rem] sm:text-5xl md:text-7xl lg:text-8xl">{nb(title)}</h1>
+        {subtitle && <p className="mt-8 max-w-2xl text-lg text-pretty text-muted">{nb(subtitle)}</p>}
       </Container>
     </div>
   );

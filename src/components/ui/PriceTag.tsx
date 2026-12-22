@@ -22,7 +22,7 @@ export function priceLabel(price: Price, dict: Dictionary, locale: Locale) {
 export function PriceTag({ price, dict, locale, size = "md" }: { price: Price; dict: Dictionary; locale: Locale; size?: "md" | "lg" }) {
   const individual = price.type === "individual" || price.amount == null;
   if (individual) {
-    return <span className={clsx("font-medium text-muted", size === "lg" ? "text-lg" : "text-sm")}>{dict.common.individual}</span>;
+    return <span className={clsx("inline-flex items-center font-medium whitespace-nowrap text-muted", /* as tall as a price, so neighbours line up */ size === "lg" ? "min-h-10 text-lg" : "min-h-8 text-sm")}>{dict.common.individual}</span>;
   }
   const unit =
     price.unit === "hour" ? dict.common.perHour : price.unit === "track" ? dict.common.perTrack : price.unit === "project" ? dict.common.perProject : "";

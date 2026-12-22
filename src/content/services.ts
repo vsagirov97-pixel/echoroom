@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 /**
  * Categories (structural, tied to URLs) + the INITIAL service list.
  * Services live in the database and are edited in Admin → Services; `seedServices`
@@ -475,8 +476,8 @@ export const seedServices: ServiceItem[] = [
     duration: agreedDuration,
     title: { ru: "Аранжировка песни", lv: "Dziesmas aranžējums", en: "Song arrangement" },
     description: {
-      ru: "Полноценная аранжировка в выбранном жанре — поп, эстрада, dance, electronic, баллада, рок и другие.",
-      lv: "Pilnvērtīgs aranžējums izvēlētajā žanrā — pops, estrāde, dance, electronic, balāde, roks un citi.",
+      ru: "Полноценная аранжировка в выбранном жанре — поп, эстрада, танцевальная, электронная, баллада, рок и другие.",
+      lv: "Pilnvērtīgs aranžējums izvēlētajā žanrā — pops, estrāde, deju mūzika, elektroniskā mūzika, balāde, roks un citi.",
       en: "A complete arrangement in your chosen genre — pop, estrada, dance, electronic, ballad, rock and more.",
     },
     includes: [
@@ -543,7 +544,11 @@ export const productionStages: { title: { ru: string; lv: string; en: string } }
 ];
 
 /** Genres for arrangements — editable in the admin panel later. */
-export const genres = ["Pop", "Estrada", "Dance", "Electronic", "Ballad", "Rock"];
+export const genres: Record<Locale, string[]> = {
+  ru: ["Поп", "Эстрада", "Танцевальная", "Электронная", "Баллада", "Рок"],
+  lv: ["Pops", "Estrāde", "Deju mūzika", "Elektroniskā", "Balāde", "Roks"],
+  en: ["Pop", "Estrada", "Dance", "Electronic", "Ballad", "Rock"],
+};
 
 export function getCategory(id: string) {
   return categories.find((c) => c.id === id);

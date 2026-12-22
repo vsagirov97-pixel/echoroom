@@ -105,11 +105,12 @@ export function Header({ locale, labels, siteName }: { locale: Locale; labels: N
         </div>
       </div>
 
-      {/* Mobile menu: full-screen sheet, not a shrunken desktop nav */}
+      {/* Mobile menu: full-screen sheet, not a shrunken desktop nav. Its height is explicit: the header's
+          backdrop blur makes the header the reference box, so `bottom-0` would squeeze the sheet to a strip. */}
       <div
         id="mobile-menu"
         hidden={!open}
-        className="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-canvas px-5 pt-6 pb-10 md:top-20 lg:hidden"
+        className="fixed inset-x-0 top-16 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-canvas px-5 pt-6 pb-10 md:top-20 md:h-[calc(100dvh-5rem)] md:px-10 lg:hidden"
       >
         <nav aria-label="Mobile">
           <ul className="flex flex-col">

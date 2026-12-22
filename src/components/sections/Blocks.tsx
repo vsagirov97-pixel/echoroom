@@ -3,6 +3,7 @@ import { ButtonLink, Container, Eyebrow, Section, SectionHeading } from "@/compo
 import { ContactLinks } from "@/components/site/ContactLinks";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { nb } from "@/lib/typography";
 import { getFaq, getSettings, hasAnyContact } from "@/lib/server/content";
 
 export function Steps({ dict, index }: { dict: Dictionary; index?: number }) {
@@ -12,10 +13,10 @@ export function Steps({ dict, index }: { dict: Dictionary; index?: number }) {
         <SectionHeading eyebrow={dict.home.stepsEyebrow} index={index} title={dict.home.stepsTitle} />
         <ol className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-5">
           {dict.home.steps.map((s, i) => (
-            <li key={s.title} className="border-b border-line py-8 sm:pr-8 lg:border-b-0 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0">
+            <li key={s.title} className="border-b border-line py-8 sm:pr-8 sm:last:col-span-2 lg:last:col-span-1 lg:border-b-0 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0">
               <span className="font-display text-6xl leading-none text-accent tabular-nums">0{i + 1}</span>
               <h3 className="mt-6 font-sans text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm text-muted">{s.text}</p>
+              <p className="mt-2 text-sm text-pretty text-muted">{nb(s.text)}</p>
             </li>
           ))}
         </ol>
@@ -100,13 +101,13 @@ export function FinalCta({ dict, locale }: { dict: Dictionary; locale: Locale })
   return (
     <section className="inverse py-24 md:py-36">
       <Container className="grid gap-10 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-7">
           <Eyebrow className="text-accent-soft">{dict.home.finalEyebrow}</Eyebrow>
-          <h2 className="text-5xl md:text-8xl">{dict.home.finalTitle}</h2>
+          <h2 className="text-5xl max-[359px]:text-[2.5rem] md:text-7xl xl:text-8xl">{nb(dict.home.finalTitle)}</h2>
         </div>
-        <div className="lg:col-span-4">
-          <p className="text-lg text-muted">{dict.home.finalText}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+        <div className="lg:col-span-5 xl:pl-8">
+          <p className="max-w-md text-lg text-pretty text-muted">{nb(dict.home.finalText)}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
               {dict.home.finalCta}
               <ArrowRight className="size-4" aria-hidden />

@@ -281,7 +281,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
           <div className="flex flex-col gap-5">
             <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold outline-none">
               {t.taskTitle}
-              <span className="mt-1 block text-base font-normal text-muted">{service?.title}</span>
+              <span className="mt-2 block font-sans text-base leading-snug font-normal tracking-normal text-muted">{service?.title}</span>
             </h2>
             <Field label={t.fields.task} required error={err("task") ? t.required : undefined}>
               <textarea rows={4} value={(answers.task as string) ?? ""} onChange={(e) => set("task", e.target.value)} className={inputCls(err("task"))} />
@@ -380,7 +380,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
           <div className="flex flex-col gap-6">
             <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold outline-none">
               {t.chooseDate}
-              <span className="mt-1 block text-sm font-normal text-muted">{t.timezone}</span>
+              <span className="mt-2 block font-sans text-sm leading-snug font-normal tracking-normal text-muted">{t.timezone}</span>
             </h2>
 
             <fieldset>
@@ -561,9 +561,9 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
           </div>
         )}
 
-        <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-6">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-line pt-6">
           {stepIndex > 0 ? (
-            <Button variant="ghost" onClick={() => go(-1)}>
+            <Button variant="ghost" className="-ml-5" onClick={() => go(-1)}>
               <ArrowLeft className="size-4" aria-hidden />
               {t.back}
             </Button>
@@ -571,7 +571,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
             <span />
           )}
           {step === "review" ? (
-            <Button onClick={() => void send()} disabled={submit.kind === "sending" || (turnstileOn && !turnstileToken)} aria-busy={submit.kind === "sending"}>
+            <Button className="ml-auto" onClick={() => void send()} disabled={submit.kind === "sending" || (turnstileOn && !turnstileToken)} aria-busy={submit.kind === "sending"}>
               {submit.kind === "sending" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
               {submit.kind === "sending" ? t.submitting : t.submit}
             </Button>

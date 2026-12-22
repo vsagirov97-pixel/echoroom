@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import clsx from "clsx";
 import { Clock, MapPin } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/config";
@@ -25,10 +26,10 @@ export default async function ContactPage() {
   return (
     <>
       <LocalBusinessJsonLd locale={locale} />
-      <PageHeader title={dict.contact.title} subtitle={dict.contact.subtitle} />
+      <PageHeader title={dict.contact.title} subtitle={items.length ? dict.contact.subtitle : undefined} />
       <Section>
-        <Container className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
-          <div className="flex flex-col gap-4">
+        <Container className={clsx("grid gap-6", s.geo && "lg:grid-cols-[1fr_1.3fr]")}>
+          <div className={clsx("flex flex-col gap-4", !s.geo && "max-w-3xl")}>
             {nothing && (
               <div className="card p-6">
                 <p className="text-muted">{dict.contact.pending}</p>
@@ -60,7 +61,8 @@ export default async function ContactPage() {
               </a>
             ))}
           </div>
-          <div className="min-h-80">
+          {/* No map until the owner sets the address: an empty frame would only repeat the text on the left. */}
+          {s.geo && <div className="min-h-80">
             <MapEmbed
               geo={s.geo}
               title={dict.contact.map}
@@ -68,7 +70,7 @@ export default async function ContactPage() {
               showLabel={dict.contact.mapShow}
               emptyText={dict.contact.pending}
             />
-          </div>
+          </div>}
         </Container>
       </Section>
     </>

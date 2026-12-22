@@ -34,9 +34,9 @@ async function List() {
           const items = services.filter((s) => s.categoryId === c.id);
           return (
             <section key={c.id}>
-              <div className="mb-3 flex items-end justify-between gap-4">
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                 <h2 className="text-3xl">{c.title.ru}</h2>
-                <Link href={`/admin/services/new?category=${c.id}`} className="rounded-full border border-line px-4 py-1.5 text-sm font-medium hover:border-fg">
+                <Link href={`/admin/services/new?category=${c.id}`} className="shrink-0 rounded-full border border-line px-4 py-1.5 text-sm font-medium whitespace-nowrap hover:border-fg">
                   + Добавить услугу
                 </Link>
               </div>
