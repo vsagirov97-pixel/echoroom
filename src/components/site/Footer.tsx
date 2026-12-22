@@ -12,8 +12,8 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
   const { siteName } = await getSettings();
   return (
     <footer className="inverse pb-24 sm:pb-0">
-      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:gap-12 lg:grid-cols-[1.4fr_0.8fr_1fr_1.2fr] lg:gap-8">
-        <div className="col-span-2 max-w-sm md:col-span-1">
+      <div className="container-page"><div className="grid grid-cols-2 gap-x-6 gap-y-10 footer-grid py-12 md:grid-cols-3 md:gap-x-8 md:py-14 lg:grid-cols-[1.4fr_0.8fr_1fr_1.2fr] lg:gap-8">
+        <div className="col-span-2 max-w-sm md:col-span-3 lg:col-span-1">
           <Logo name={siteName} className="font-display text-5xl leading-none tracking-tight" />
           <p className="mt-4 text-base text-muted">{dict.footer.tagline}</p>
           <ContactLinks className="mt-6" compact />
@@ -46,7 +46,7 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
             </li>
           )}
         </FooterCol>
-      </div>
+      </div></div>
       <div className="border-t border-line">
         <p className="container-page py-6 text-sm text-subtle">
           © {siteName}. {dict.footer.rights}

@@ -31,8 +31,8 @@ export default async function ServicesPage() {
       <Section>
         <Container>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((c) => (
-              <CategoryCard key={c.id} category={c} locale={locale} dict={dict} minPrice={minPrice(services, c.id)} />
+            {categories.map((c, i) => (
+              <CategoryCard key={c.id} category={c} locale={locale} dict={dict} minPrice={minPrice(services, c.id)} wide={i === categories.length - 1 && i % 3 === 0} />
             ))}
           </div>
         </Container>

@@ -175,3 +175,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* FAQ: the answer appears when a question is chosen */
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item[open] .faq-answer { animation: faq-answer 0.35s ease-out; }
+}
+@keyframes faq-answer { from { opacity: 0; } }
+
+/* One rhythm for the whole site: full space next to a coloured band, one shared gap between neighbours. */
+@layer components {
+  .section-block { padding-block: 3.5rem; }
+  .section-block + .section-block { padding-top: 1rem; }
+  @media (width >= 48rem) {
+    .section-block { padding-block: 5rem; }
+    .section-block + .section-block { padding-top: 1.75rem; }
+  }
+}
+
+/* The dark call to action runs into the dark footer: a line tells them apart. */
+main:has(> .inverse:last-of-type:last-child) ~ footer .footer-grid { border-top: 1px solid var(--color-line); }

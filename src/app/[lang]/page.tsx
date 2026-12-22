@@ -67,7 +67,7 @@ export default async function HomePage() {
       </Section>
 
       {/* Full production feature */}
-      <Section className="pt-0">
+      <Section>
         <Container>
           <div className="rounded-sm bg-surface p-6 md:p-12 lg:p-16">
             <CtaHeading
@@ -129,13 +129,13 @@ export default async function HomePage() {
           />
           <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
             {pricePreview.map((s) => (
-              <div key={s.id} className="row-span-3 grid grid-rows-subgrid content-start gap-0 border-t border-line-strong pt-6 pb-10 lg:pb-0">
+              <div key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 border-t border-line-strong py-5 sm:row-span-3 sm:grid-cols-1 sm:grid-rows-subgrid sm:content-start sm:gap-0 sm:pt-6 sm:pb-10 lg:pb-0">
                 <h3 className="font-sans text-xl leading-snug font-semibold text-balance lg:text-[1.375rem]">{s.title[locale]}</h3>
-                <div className="mt-5 sm:mt-8">
+                <div className="row-span-2 -mt-1.5 sm:row-span-1 sm:mt-8">
                   <PriceTag price={s.price} dict={dict} locale={locale} size="lg" />
                 </div>
                 {s.price.draft && (
-                  <div className="mt-6">
+                  <div className="mt-3 sm:mt-6">
                     <Badge>{dict.common.preliminary}</Badge>
                   </div>
                 )}
@@ -177,7 +177,7 @@ export default async function HomePage() {
 
       {/* Equipment — only what the owner listed in the admin panel; hidden while empty */}
       {equipment.length > 0 && (
-        <Section className="pt-0">
+        <Section>
           <Container>
             <SectionHeading
               title={dict.home.equipmentTitle}

@@ -39,7 +39,7 @@ export default async function AboutPage() {
 
       {/* Real photos only; the section is hidden until the owner uploads some. */}
       {studioPhotos.length > 0 && (
-        <Section className="pt-0">
+        <Section>
           <Container>
             <h2 className={`mb-8 ${sectionTitle}`}>{dict.about.galleryTitle}</h2>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -57,7 +57,7 @@ export default async function AboutPage() {
 
       {/* Only equipment the owner listed — no invented models. Hidden while empty. */}
       {equipment.length > 0 && (
-        <Section className="pt-0">
+        <Section>
           <Container>
             <h2 className={`mb-8 ${sectionTitle}`}>{dict.about.equipmentTitle}</h2>
             <EquipmentCards groups={equipment} locale={locale} />

@@ -8,11 +8,32 @@ import { CategoryIcon } from "@/components/ui/Icon";
 import { nb } from "@/lib/typography";
 import { PriceTag } from "@/components/ui/PriceTag";
 
-export function CategoryCard({ category, locale, dict, minPrice }: { category: ServiceCategory; locale: Locale; dict: Dictionary; minPrice?: ServiceItem["price"] }) {
+export function CategoryCard({ category, locale, dict, minPrice, wide }: { category: ServiceCategory; locale: Locale; dict: Dictionary; minPrice?: ServiceItem["price"]; wide?: boolean }) {
+  // The last card fills its row: on one line instead of a tall, mostly empty box.
+  if (wide) {
+    return (
+      <Link
+        href={localizedPath(locale, "services", { slug: categorySlug(category.id, locale) })}
+        className="group flex flex-col gap-6 rounded-lg bg-surface p-6 transition-colors hover:bg-surface-hover sm:col-span-2 sm:flex-row sm:items-center md:p-7 lg:col-span-3 lg:gap-8 lg:p-10"
+      >
+        <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-line-strong text-accent-ink">
+          <CategoryIcon name={category.icon} className="size-5" />
+        </span>
+        <div className="flex-1">
+          <h3 className="text-3xl lg:text-4xl">{category.title[locale]}</h3>
+          <p className="mt-2 text-base text-pretty text-muted lg:text-lg">{nb(category.tagline[locale])}</p>
+        </div>
+        <span className="flex items-center justify-between gap-6">
+          {minPrice && <PriceTag price={minPrice} dict={dict} locale={locale} />}
+          <ArrowUpRight className="size-5 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg lg:size-6" aria-hidden />
+        </span>
+      </Link>
+    );
+  }
   return (
     <Link
       href={localizedPath(locale, "services", { slug: categorySlug(category.id, locale) })}
-      className="card group relative flex h-full flex-col overflow-hidden p-6 sm:last:col-span-2 lg:last:col-span-3 transition-colors hover:border-line-strong hover:bg-surface md:p-7"
+      className="card group relative flex h-full flex-col overflow-hidden p-6 transition-colors hover:border-line-strong hover:bg-surface md:p-7"
     >
       <div className="mb-6 flex items-start justify-between">
         <span className="inline-flex size-12 items-center justify-center rounded-full border border-line text-accent-ink">

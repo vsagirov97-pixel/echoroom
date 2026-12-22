@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Clock, Info } from "lucide-react";
+import { Check, Clock, Info } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { categoryIdBySlug, categorySlug, isLocale, localizedPath, locales } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { categoryIdBySlug, categorySlug, isLocale, localizedPath, locales, type Locale } from "@/i18n/config";
 import { serviceCategorySlugs } from "@/content/slugs";
 import { genres, getCategory, productionStages } from "@/content/services";
 import { getPortfolio, getServices } from "@/lib/server/content";
@@ -15,7 +16,7 @@ import { PortfolioGrid } from "@/components/sections/PortfolioGrid";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { nb } from "@/lib/typography";
 import { pageMetadata } from "@/lib/seo";
-import type { BookingMode, PortfolioCategory } from "@/content/types";
+import type { BookingMode, PortfolioCategory, ServiceItem } from "@/content/types";
 
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   const lang = isLocale(params.lang) ? params.lang : locales[0];
@@ -114,7 +115,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       )}
 
       {category.id === "fullProduction" && (
-        <Section className="pb-0">
+        <Section>
           <Container>
             <h2 className={sectionTitle}>{dict.services.stagesTitle}</h2>
             <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -130,56 +131,62 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       )}
 
       {category.id === "arrangement" && (
-        <Section className="pb-0">
+        <Section>
           <Container>
-            <h2 className={sectionTitle}>{dict.services.genresTitle}</h2>
-            <ul className="mt-8 flex flex-wrap gap-2">
-              {genres[locale].map((g) => (
-                <li key={g}>
-                  <Badge className="px-4 py-1.5 text-base">{g}</Badge>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-base text-muted">{dict.services.genresNote}</p>
+            <div className="grid gap-6 lg:grid-cols-[2fr_3fr] lg:gap-12">
+              <h2 className={sectionTitle}>{dict.services.genresTitle}</h2>
+              <div className="lg:pt-3">
+                <ul className="flex flex-wrap gap-2">
+                  {genres[locale].map((g) => (
+                    <li key={g}>
+                      <Badge className="px-4 py-1.5 text-base">{g}</Badge>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-base text-muted">{dict.services.genresNote}</p>
+              </div>
+            </div>
           </Container>
         </Section>
       )}
 
       <Section>
         <Container>
-          <h2 className={`mb-8 ${sectionTitle}`}>{dict.services.servicesInCategory}</h2>
+          {items.length > 1 && <h2 className={`mb-8 ${sectionTitle}`}>{dict.services.servicesInCategory}</h2>}
           <div className="grid gap-4 lg:grid-cols-2">
-            {items.map((s) => (
-              <article key={s.id} id={s.id} className="card flex scroll-mt-28 flex-col p-6 md:p-8 lg:last:odd:col-span-2">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <h3 className="text-2xl text-balance xl:text-[1.75rem]">{s.title[locale]}</h3>
-                  <div className="shrink-0">
-                    <PriceTag price={s.price} dict={dict} locale={locale} />
+            {items.map((s, i) =>
+              i === items.length - 1 && i % 2 === 0 ? (
+                <WideService key={s.id} s={s} only={items.length === 1} category={category.title[locale]} dict={dict} locale={locale} />
+              ) : (
+                // Neighbours share rows, so prices, lists and buttons stand on one level.
+                <article key={s.id} id={s.id} className="card row-span-5 grid scroll-mt-28 grid-rows-subgrid gap-0 p-6 md:p-8">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <h3 className="text-2xl text-balance xl:text-[1.75rem]">{s.title[locale]}</h3>
+                    <div className="shrink-0">
+                      <PriceTag price={s.price} dict={dict} locale={locale} />
+                    </div>
                   </div>
-                </div>
-                <p className="mt-3 text-muted">{s.description[locale]}</p>
-                <div className="mt-6">
-                  <h4 className="mb-3 font-sans text-base font-semibold">{dict.common.included}</h4>
-                  <CheckList items={s.includes.map((i) => i[locale])} />
-                </div>
-                <p className="mt-6 flex items-center gap-2 text-base text-muted">
-                  <Clock className="size-4 text-subtle" aria-hidden />
-                  {s.duration[locale]}
-                </p>
-                <div className="mt-6 flex flex-1 items-end">
-                  <ButtonLink href={localizedPath(locale, "booking", { query: { service: s.id } })} variant="secondary" className="w-full sm:w-auto">
-                    {ctaFor(s.bookingMode, dict)}
-                  </ButtonLink>
-                </div>
-              </article>
-            ))}
+                  <p className="mt-3 text-pretty text-muted">{nb(s.description[locale])}</p>
+                  <div className="mt-6">
+                    <h4 className="mb-3 font-sans text-base font-semibold">{dict.common.included}</h4>
+                    <CheckList items={s.includes.map((x) => x[locale])} />
+                  </div>
+                  <Duration text={s.duration[locale]} />
+                  <div className="mt-6">
+                    <ButtonLink href={localizedPath(locale, "booking", { query: { service: s.id } })} variant="secondary" className="w-full sm:w-auto">
+                      {ctaFor(s.bookingMode, dict)}
+                    </ButtonLink>
+                  </div>
+                </article>
+              ),
+            )}
           </div>
           <p className="mt-6 max-w-3xl text-base text-muted">{dict.common.priceDisclaimer}</p>
         </Container>
       </Section>
 
       {works.length > 0 && (
-        <Section className="pt-0">
+        <Section>
           <Container>
             <h2 className={`mb-8 ${sectionTitle}`}>
               {showBeforeAfter ? dict.services.beforeAfterTitle : dict.home.worksTitle}
@@ -201,3 +208,46 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
   );
 }
 
+function Duration({ text }: { text: string }) {
+  return (
+    <p className="mt-6 flex items-center gap-2 text-base text-muted">
+      <Clock className="size-4 shrink-0 text-subtle" aria-hidden />
+      {text}
+    </p>
+  );
+}
+
+/** A service with no neighbour takes the whole line: what it is on the left, what it includes on the right. */
+function WideService({ s, only, category, dict, locale }: { s: ServiceItem; only: boolean; category: string; dict: Dictionary; locale: Locale }) {
+  const Title = only ? "h2" : "h3";
+  // The page is already named after the service: repeating the name says nothing new.
+  const sameName = only && s.title[locale] === category;
+  return (
+    <article id={s.id} className="card grid scroll-mt-28 gap-8 p-6 md:p-8 lg:col-span-2 lg:grid-cols-2 lg:grid-rows-[1fr_auto] lg:gap-x-12 lg:p-12">
+      <div className="flex flex-col items-start">
+        <Title className={only ? "text-3xl text-balance md:text-4xl lg:text-[2.75rem]" : "text-2xl text-balance xl:text-[1.75rem]"}>{nb(sameName ? dict.common.included : s.title[locale])}</Title>
+        <p className="mt-4 max-w-xl text-lg text-pretty text-muted">{nb(s.description[locale])}</p>
+        <Duration text={s.duration[locale]} />
+      </div>
+      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-line lg:pl-12">
+        {!sameName && <h3 className="mb-4 font-sans text-lg font-semibold">{dict.common.included}</h3>}
+        <ul className="divide-y divide-line border-y border-line">
+          {s.includes.map((x, i) => (
+            <li key={i} className="flex items-center gap-4 py-4 text-lg">
+              <Check className="size-5 shrink-0 text-accent-ink" aria-hidden />
+              {nb(x[locale])}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:gap-6">
+        <ButtonLink href={localizedPath(locale, "booking", { query: { service: s.id } })} variant="secondary" className="w-full sm:w-auto">
+          {ctaFor(s.bookingMode, dict)}
+        </ButtonLink>
+        <span className="sm:flex sm:h-11 sm:items-center">
+          <PriceTag price={s.price} dict={dict} locale={locale} />
+        </span>
+      </div>
+    </article>
+  );
+}

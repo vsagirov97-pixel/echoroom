@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import clsx from "clsx";
 import { Info } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath } from "@/i18n/config";
@@ -25,8 +24,6 @@ export default async function PricingPage() {
   const services = await getServices();
   const pricedCats = categories.filter((c) => services.some((s) => s.categoryId === c.id && s.price.type !== "individual"));
   const individualCats = categories.filter((c) => !pricedCats.includes(c));
-  // The last card stretches over the free cells, so the grid has no hole at the end.
-  const lastCard = clsx(individualCats.length % 2 === 1 && "sm:last:col-span-2", ["lg:last:col-span-1", "lg:last:col-span-3", "lg:last:col-span-2"][individualCats.length % 3]);
 
   return (
     <>
@@ -71,31 +68,24 @@ export default async function PricingPage() {
         </Container>
       </Section>
 
-      <Section className="pt-0">
+      <Section>
         <Container>
           <h2 className={sectionTitle}>{dict.pricing.individualTitle}</h2>
           <p className="mt-5 mb-8 max-w-2xl text-lg text-pretty text-muted">{nb(dict.pricing.individualText)}</p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="border-t border-line-strong">
             {individualCats.map((c) => {
               const first = services.find((s) => s.categoryId === c.id);
               return (
-                <div key={c.id} className={clsx("card flex flex-col p-6", lastCard)}>
-                  <CategoryIcon name={c.icon} className="size-6 text-accent-ink" />
-                  <h3 className="mt-5 text-2xl">{c.title[locale]}</h3>
-                  <p className="mt-2 flex-1 text-base text-pretty text-muted">{nb(c.tagline[locale])}</p>
-                  <p className="mt-5 text-base font-medium text-muted">{dict.common.individual}</p>
-                  <ButtonLink
-                    href={localizedPath(locale, "booking", { query: { service: first?.id ?? "" } })}
-                    variant="secondary"
-                    size="sm"
-                    className="mt-4 self-start"
-                  >
+                <li key={c.id} className="grid gap-x-8 gap-y-2 border-b border-line py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center">
+                  <h3 className="text-[1.75rem] leading-tight lg:text-4xl">{c.title[locale]}</h3>
+                  <p className="text-base text-pretty text-muted lg:text-lg">{nb(c.tagline[locale])}</p>
+                  <ButtonLink href={localizedPath(locale, "booking", { query: { service: first?.id ?? "" } })} variant="secondary" className="mt-3 justify-self-start md:mt-0">
                     {dict.common.discussProject}
                   </ButtonLink>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </Container>
       </Section>
 

@@ -49,8 +49,9 @@ export function Container({ className, ...props }: ComponentProps<"div">) {
   return <div className={clsx("container-page", className)} {...props} />;
 }
 
+/** Spacing between neighbouring blocks lives in one place: .section-block in globals.css. */
 export function Section({ className, ...props }: ComponentProps<"section">) {
-  return <section className={clsx("py-14 md:py-20", className)} {...props} />;
+  return <section className={clsx("section-block", className)} {...props} />;
 }
 
 /** The one size of section titles, so no block looks louder than its neighbours. */
