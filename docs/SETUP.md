@@ -29,5 +29,7 @@ npm run dev
 | `npm run test:integration` | реальная БД: 20 одновременных заявок → одна бронь, удержание слота, переходы статусов, антиспам |
 | `npm run e2e` | production-сборка в браузере (Playwright): все страницы × 3 языка × desktop/tablet/mobile, навигация, cookie, мастер заявки с реальной отправкой, письма через локальный SMTP-приёмник, админка, доступность (axe) |
 
+Все эти проверки GitHub запускает сам при каждом push в `main` и в pull request (вкладка **Actions**, файл `.github/workflows/ci.yml`).
+
 Скриншоты e2e: `test-results/screenshots/<desktop|tablet|mobile>/`, отчёт: `npm run e2e:report`.
 e2e создаёт только данные с адресами `@example.com` и удаляет их перед следующим прогоном.

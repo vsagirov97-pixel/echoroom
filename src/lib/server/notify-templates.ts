@@ -40,6 +40,10 @@ const client = {
     rescheduled: (b: BookingInfo) =>
       `Здравствуйте, ${b.name}!\n\nВремя по заявке ${b.ref} (${b.service}) изменено: ${b.when} (время Риги).` +
       (b.note ? `\n\nКомментарий студии: ${b.note}` : "") + `\n\n${b.site}`,
+    reminderSubject: (b: BookingInfo) => `Напоминание: завтра ваша запись ${b.ref}`,
+    reminder: (b: BookingInfo) =>
+      `Здравствуйте, ${b.name}!\n\nНапоминаем о вашей записи ${b.ref}: ${b.service}.\nДата и время: ${b.when} (время Риги).` +
+      `\n\nЕсли планы изменились, пожалуйста, сообщите нам заранее.\n\nДо встречи!\n${b.site}`,
   },
   lv: {
     createdSubject: (b: BookingInfo) => `Pieteikums ${b.ref} saņemts`,
@@ -65,6 +69,10 @@ const client = {
     rescheduled: (b: BookingInfo) =>
       `Labdien, ${b.name}!\n\nPieteikuma ${b.ref} (${b.service}) laiks ir mainīts: ${b.when} (Rīgas laiks).` +
       (b.note ? `\n\nStudijas komentārs: ${b.note}` : "") + `\n\n${b.site}`,
+    reminderSubject: (b: BookingInfo) => `Atgādinājums: rīt jūsu pieraksts ${b.ref}`,
+    reminder: (b: BookingInfo) =>
+      `Labdien, ${b.name}!\n\nAtgādinām par jūsu pierakstu ${b.ref}: ${b.service}.\nDatums un laiks: ${b.when} (Rīgas laiks).` +
+      `\n\nJa plāni ir mainījušies, lūdzu, informējiet mūs savlaicīgi.\n\nUz tikšanos!\n${b.site}`,
   },
   en: {
     createdSubject: (b: BookingInfo) => `Request ${b.ref} received`,
@@ -90,10 +98,14 @@ const client = {
     rescheduled: (b: BookingInfo) =>
       `Hello ${b.name},\n\nThe time for request ${b.ref} (${b.service}) has changed: ${b.when} (Riga time).` +
       (b.note ? `\n\nNote from the studio: ${b.note}` : "") + `\n\n${b.site}`,
+    reminderSubject: (b: BookingInfo) => `Reminder: your session ${b.ref} is tomorrow`,
+    reminder: (b: BookingInfo) =>
+      `Hello ${b.name},\n\nThis is a reminder of your session ${b.ref}: ${b.service}.\nDate and time: ${b.when} (Riga time).` +
+      `\n\nIf your plans have changed, please let us know in advance.\n\nSee you soon!\n${b.site}`,
   },
 } satisfies Record<Locale, Record<string, (b: BookingInfo) => string>>;
 
-export type ClientEvent = "created" | "confirmed" | "rejected" | "cancelled" | "rescheduled";
+export type ClientEvent = "created" | "confirmed" | "rejected" | "cancelled" | "rescheduled" | "reminder";
 
 export function clientMessage(locale: Locale, event: ClientEvent, b: BookingInfo) {
   const t = client[locale] ?? client.ru;

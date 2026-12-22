@@ -61,6 +61,14 @@ async function deliver(m: { channel: string; recipient: string; subject: string 
 }
 
 /**
+ * Sends one email right away, bypassing the outbox: for messages whose text must not be stored
+ * or shown in Admin → Notifications (password reset links).
+ */
+export async function sendDirect(recipient: string, subject: string, body: string) {
+  await deliver({ channel: "EMAIL", recipient, subject, body });
+}
+
+/**
  * Deliver due messages. Safe to run concurrently: each message is claimed with
  * FOR UPDATE SKIP LOCKED, so two workers never send the same message twice.
  */

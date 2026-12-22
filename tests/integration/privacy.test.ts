@@ -98,17 +98,22 @@ describe("retention", () => {
     await db.$executeRaw`UPDATE "Booking" SET "updatedAt" = ${yearsAgo(1)} WHERE id = ${oldRejected.id}`;
     const recentDone = await booking({ status: "COMPLETED", startsAt: yearsAgo(1), endsAt: hourLater(yearsAgo(1)) });
     const fresh = await booking({});
+    // Confirmed long ago but never marked as completed: same period as completed ones.
+    const oldConfirmed = await booking({ status: "CONFIRMED", startsAt: yearsAgo(4), endsAt: hourLater(yearsAgo(4)) });
+    const upcoming = await booking({ status: "CONFIRMED", startsAt: yearsAgo(-1), endsAt: hourLater(yearsAgo(-1)) });
 
     expect((await runRetention()).anonymized).toBe(0);
     expect((await db.booking.findUniqueOrThrow({ where: { id: oldDone.id } })).anonymizedAt).toBeNull();
 
     await db.privacySettings.update({ where: { id: 1 }, data: { retentionEnabled: true } });
     const r = await runRetention();
-    expect(r.anonymized).toBe(2);
+    expect(r.anonymized).toBe(3);
     const state = async (id: string) => (await db.booking.findUniqueOrThrow({ where: { id } })).anonymizedAt !== null;
     expect(await state(oldDone.id)).toBe(true);
     expect(await state(oldRejected.id)).toBe(true);
     expect(await state(recentDone.id)).toBe(false); // 1 year < 24 months
     expect(await state(fresh.id)).toBe(false);
+    expect(await state(oldConfirmed.id)).toBe(true);
+    expect(await state(upcoming.id)).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import { test, expect, expectNoHorizontalOverflow } from "./fixtures";
 import { adminLogin, createBookingViaApi, freeSlot } from "./api";
 import { readMailbox, waitForMail } from "./mailbox";
+import { withDb } from "./db";
 
 test("admin pages require login", async ({ page }) => {
   for (const path of ["/admin", "/admin/bookings", "/admin/notifications", "/admin/bookings/whatever"]) {
@@ -137,4 +138,60 @@ test("notifications page lists sent mail; logout ends the session", async ({ pag
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login$/);
+});
+
+test("forgotten password: emailed link sets a new one, once", async ({ page }, info) => {
+  const email = `forgot-${info.project.name}@example.com`;
+  // The stored hash matches no password: only the link can let this user in.
+  await withDb(async (c) => {
+    await c.query(`DELETE FROM "User" WHERE "email" = $1`, [email]);
+    await c.query(`DELETE FROM "RateLimitBucket" WHERE "key" LIKE 'reset:%'`);
+    await c.query(`INSERT INTO "User" ("id", "email", "name", "passwordHash", "role") VALUES ($1, $1, 'Забывчивый', 'none', 'EDITOR')`, [email]);
+  });
+  try {
+    await page.goto("/admin/login");
+    await page.getByRole("link", { name: "Забыли пароль?" }).click();
+    // Next keeps the previous page in the DOM, hidden: look only at visible fields.
+    await expect(page.getByRole("heading", { name: "Новый пароль" })).toBeVisible();
+    await page.getByLabel("Email").filter({ visible: true }).fill(email);
+    await page.getByRole("button", { name: "Отправить ссылку" }).click();
+    await expect(page.getByText("Если такой пользователь есть")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    const mail = await waitForMail((m) => m.to.includes(email) && m.subject === "Новый пароль для админки");
+    const link = /https?:\S+\/admin\/reset\?token=\S+/.exec(mail.text)![0];
+    // The link must not be readable in Admin → Notifications.
+    expect(await withDb(async (c) => (await c.query(`SELECT 1 FROM "OutboxMessage" WHERE "recipient" = $1`, [email])).rowCount)).toBe(0);
+
+    const setPassword = async (value: string) => {
+      await page.goto(link);
+      await page.getByLabel("Новый пароль").fill(value);
+      await page.getByLabel("Повторите пароль").fill(value);
+      await page.getByRole("button", { name: "Сохранить пароль" }).click();
+    };
+    await setPassword("brand-new-password-1");
+    await expect(page.getByText("Пароль изменён. Теперь войдите")).toBeVisible();
+    await setPassword("brand-new-password-2");
+    await expect(page.getByText("Ссылка уже использована или устарела")).toBeVisible();
+
+    await page.getByRole("link", { name: "Перейти ко входу" }).click();
+    await expect(page.getByRole("heading", { name: "Вход в админку" })).toBeVisible();
+    await page.getByLabel("Email").filter({ visible: true }).fill(email);
+    await page.getByLabel("Пароль").filter({ visible: true }).fill("brand-new-password-1");
+    await page.getByRole("button", { name: "Войти" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    // An editor has no access to clients' data.
+    expect((await page.request.get("/api/admin/bookings/export")).status()).toBe(403);
+  } finally {
+    await withDb((c) => c.query(`DELETE FROM "User" WHERE "email" = $1`, [email]));
+  }
+});
+
+test("all bookings download as an Excel file", async ({ page, request }) => {
+  expect((await request.get("/api/admin/bookings/export")).status()).toBe(403);
+  await createBookingViaApi(request, { serviceId: "lyrics", name: "Экспорт Тестов" });
+  await adminLogin(page);
+  await page.goto("/admin/bookings");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Скачать все (Excel)" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^bookings-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  await download.saveAs("test-results/bookings.xlsx");
 });

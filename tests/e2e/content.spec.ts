@@ -652,11 +652,11 @@ test("GDPR: retention periods are off until the owner turns them on", async ({ p
   await page.goto("/admin/privacy");
   const box = page.getByLabel("Автоматически анонимизировать старые заявки");
   await expect(box).not.toBeChecked();
-  await page.getByLabel("Выполненные заявки, мес.").fill("0");
+  await page.getByLabel("Выполненные и подтверждённые, мес.").fill("0");
   await page.getByRole("button", { name: "Сохранить" }).click();
   // Browser-side min=1 blocks it; nothing changes.
-  expect(await page.getByLabel("Выполненные заявки, мес.").evaluate((el: HTMLInputElement) => el.validity.rangeUnderflow)).toBe(true);
-  await page.getByLabel("Выполненные заявки, мес.").fill("24");
+  expect(await page.getByLabel("Выполненные и подтверждённые, мес.").evaluate((el: HTMLInputElement) => el.validity.rangeUnderflow)).toBe(true);
+  await page.getByLabel("Выполненные и подтверждённые, мес.").fill("24");
   await box.check();
   await page.getByRole("button", { name: "Сохранить" }).click();
   await expect(page.getByText("Автоочистка включена.")).toBeVisible();

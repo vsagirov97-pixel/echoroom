@@ -30,10 +30,11 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Admin: not localized. Without a session cookie go straight to the login page
+  // (password recovery is open too)
   // (the real session check happens on the server in every admin page and action).
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     const res =
-      pathname !== "/admin/login" && !request.cookies.has("er_admin")
+      pathname !== "/admin/login" && pathname !== "/admin/reset" && !request.cookies.has("er_admin")
         ? NextResponse.redirect(new URL("/admin/login", request.url))
         : NextResponse.next();
     res.headers.set("X-Robots-Tag", "noindex, nofollow");

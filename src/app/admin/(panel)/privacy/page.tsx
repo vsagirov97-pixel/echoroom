@@ -96,7 +96,7 @@ async function Content() {
           <>
             <ActionForm action={saveRetentionAction} className="flex flex-col gap-4">
               <div className="grid max-w-xl gap-4 sm:grid-cols-2">
-                <Field label="Выполненные заявки, мес." name="completedMonths" type="number" min={1} max={120} defaultValue={settings.completedMonths} />
+                <Field label="Выполненные и подтверждённые, мес." name="completedMonths" type="number" min={1} max={120} defaultValue={settings.completedMonths} />
                 <Field label="Отклонённые, отменённые, без ответа, мес." name="closedMonths" type="number" min={1} max={120} defaultValue={settings.closedMonths} />
               </div>
               <Check name="retentionEnabled" defaultChecked={settings.retentionEnabled} label="Автоматически анонимизировать старые заявки" />

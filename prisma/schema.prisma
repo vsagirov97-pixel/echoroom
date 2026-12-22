@@ -32,6 +32,22 @@ model User {
   sessions     AuthSession[]
   statusChanges BookingStatusChange[]
   auditLogs    AuditLog[]
+  passwordResets PasswordReset[]
+  /// argon2 hash of the last ADMIN_RESET_PASSWORD applied, so that one value works only once.
+  recoveryHash String?
+}
+
+/// One-time "forgot password" links sent by email.
+model PasswordReset {
+  id        String   @id @default(cuid())
+  /// SHA-256 of the token in the link — the raw token is never stored.
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model AuthSession {
@@ -117,6 +133,8 @@ model Booking {
   ipHash           String?
   internalNotes    String?
   gcalEventId      String?
+  /// Start time the "your session is tomorrow" email was queued for; a moved session gets a new one.
+  remindedFor      DateTime?
   anonymizedAt     DateTime?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt

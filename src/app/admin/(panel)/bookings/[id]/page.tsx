@@ -6,25 +6,15 @@ import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
 import { allowedTransitions } from "@/lib/server/bookings";
 import { zonedDateISO } from "@/domain/availability";
-import { productionStages } from "@/content/services";
-import ru from "@/messages/ru.json";
 import { changeStatusAction, saveNotesAction } from "../../../actions";
 import { anonymizeBookingAction } from "../../../privacy-actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { ActionForm, inputCls } from "@/components/admin/Forms";
 import { Loading, PageTitle, Panel, StatusBadge } from "@/components/admin/ui";
+import { answerValue, fieldLabels } from "@/components/admin/answers";
 import { contactLabel, fmtDateTime, fmtRange, outboxLabel, statusAction, statusLabel, typeLabel, TZ } from "@/components/admin/labels";
 
 export const metadata: Metadata = { title: "Заявка" };
-
-const fieldLabels = ru.booking.fields as Record<string, string>;
-const tri: Record<string, string> = { yes: ru.booking.yes, no: ru.booking.no, notSure: ru.booking.notSure };
-
-function answerValue(key: string, v: unknown): string {
-  if (key === "stages" && Array.isArray(v)) return v.map((i) => productionStages[i]?.title.ru ?? `#${i}`).join(", ");
-  if (typeof v === "string" && tri[v]) return tri[v];
-  return String(v ?? "—");
-}
 
 function contactLinks(b: { phone: string | null; email: string }) {
   const digits = b.phone?.replace(/[^\d+]/g, "") ?? "";

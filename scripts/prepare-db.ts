@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { db } from "./db";
 import { seed } from "../prisma/seed";
-import { bootstrapAdmin } from "./bootstrap-admin";
+import { bootstrapAdmin, recoverAdmin } from "./bootstrap-admin";
 
 async function migrationsPending(): Promise<boolean> {
   const local = readdirSync("prisma/migrations", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
@@ -27,6 +27,7 @@ async function main() {
   else console.log("[prepare-db] migrations up to date");
   await seed();
   await bootstrapAdmin();
+  await recoverAdmin();
 }
 
 main().finally(() => db.$disconnect());

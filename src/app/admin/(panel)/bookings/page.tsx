@@ -35,7 +35,16 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
 
   return (
     <>
-      <PageTitle>Заявки</PageTitle>
+      <PageTitle
+        aside={
+          // A plain link: this is a file, not a page to prefetch or navigate to.
+          <a href="/api/admin/bookings/export" download className="rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-fg">
+            Скачать все (Excel)
+          </a>
+        }
+      >
+        Заявки
+      </PageTitle>
       <div className="mb-6 flex flex-wrap items-center gap-2">
         {filters.map((f) => {
           const active = (f === "ALL" && !status) || f === status;

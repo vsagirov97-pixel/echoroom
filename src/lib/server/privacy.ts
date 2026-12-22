@@ -236,7 +236,8 @@ export async function runRetention(now = new Date()) {
         where: {
           anonymizedAt: null,
           OR: [
-            { status: "COMPLETED", OR: [{ endsAt: { lt: done } }, { endsAt: null, updatedAt: { lt: done } }] },
+            // CONFIRMED too: a session nobody marked as completed must not keep personal data forever.
+            { status: { in: ["COMPLETED", "CONFIRMED"] }, OR: [{ endsAt: { lt: done } }, { endsAt: null, updatedAt: { lt: done } }] },
             { status: { in: ["REJECTED", "CANCELLED"] }, updatedAt: { lt: closed } },
             // Requests nobody answered and whose time (if any) has long passed.
             { status: { in: ["NEW", "IN_REVIEW"] }, createdAt: { lt: closed }, OR: [{ startsAt: null }, { startsAt: { lt: closed } }] },
@@ -252,6 +253,7 @@ export async function runRetention(now = new Date()) {
   await db.$transaction([
     db.loginAttempt.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 90 * day) } } }),
     db.authSession.deleteMany({ where: { expiresAt: { lt: now } } }),
+    db.passwordReset.deleteMany({ where: { expiresAt: { lt: now } } }),
     db.rateLimitBucket.deleteMany({ where: { windowStart: { lt: new Date(now.getTime() - 2 * day) } } }),
     db.dataRequest.deleteMany({ where: { status: "UNVERIFIED", expiresAt: { lt: new Date(now.getTime() - 30 * day) } } }),
     db.privacySettings.upsert({ where: { id: 1 }, update: { lastRunAt: now, lastRunAnonymized: anonymized }, create: { id: 1, lastRunAt: now, lastRunAnonymized: anonymized } }),
