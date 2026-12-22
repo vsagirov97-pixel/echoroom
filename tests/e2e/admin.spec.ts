@@ -129,7 +129,9 @@ test("reject a project request without notifying; notes are saved", async ({ pag
   expect(readMailbox().filter((m) => m.to.includes(created.email) && !m.subject.includes("получена"))).toEqual([]);
 });
 
-test("notifications page lists sent mail; logout ends the session", async ({ page }) => {
+test("notifications page lists sent mail; logout ends the session", async ({ page, request }) => {
+  const { email } = await createBookingViaApi(request, { serviceId: "lyrics", locale: "ru" }); // its own mail: other tests may not have sent any yet
+  await waitForMail((m) => m.to.includes(email));
   await adminLogin(page);
   await page.getByRole("navigation", { name: "Админка" }).getByRole("link", { name: "Уведомления" }).click();
   await expect(page.getByText("Email: подключён")).toBeVisible();

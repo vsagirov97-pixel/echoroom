@@ -3,43 +3,52 @@ import Link from "next/link";
 import { requireUser } from "@/lib/server/auth";
 import { logoutAction } from "../actions";
 import { getSettings } from "@/lib/server/content";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { Logo } from "@/components/site/Logo";
 
 import type { Role } from "@/generated/prisma/enums";
 
 const ALL: Role[] = ["OWNER", "ADMIN", "EDITOR"];
 const MANAGERS: Role[] = ["OWNER", "ADMIN"];
-const nav: { href: string; label: string; roles: Role[] }[] = [
-  { href: "/admin", label: "Обзор", roles: ALL },
-  { href: "/admin/bookings", label: "Заявки", roles: MANAGERS },
-  { href: "/admin/services", label: "Услуги и цены", roles: MANAGERS },
-  { href: "/admin/schedule", label: "Расписание", roles: MANAGERS },
-  { href: "/admin/portfolio", label: "Портфолио", roles: ALL },
-  { href: "/admin/about", label: "О студии", roles: ALL },
-  { href: "/admin/testimonials", label: "Отзывы", roles: ALL },
-  { href: "/admin/faq", label: "FAQ", roles: ALL },
-  { href: "/admin/settings", label: "Настройки", roles: MANAGERS },
-  { href: "/admin/notifications", label: "Уведомления", roles: MANAGERS },
-  { href: "/admin/integrations", label: "Интеграции", roles: MANAGERS },
-  { href: "/admin/privacy", label: "GDPR", roles: MANAGERS },
-  { href: "/admin/users", label: "Пользователи", roles: ["OWNER"] },
-  { href: "/admin/audit", label: "Журнал", roles: ["OWNER"] },
+const nav: { title: string; items: { href: string; label: string; roles: Role[] }[] }[] = [
+  {
+    title: "Работа",
+    items: [
+      { href: "/admin", label: "Обзор", roles: ALL },
+      { href: "/admin/bookings", label: "Заявки", roles: MANAGERS },
+      { href: "/admin/schedule", label: "Расписание", roles: MANAGERS },
+    ],
+  },
+  {
+    title: "Сайт",
+    items: [
+      { href: "/admin/services", label: "Услуги и цены", roles: MANAGERS },
+      { href: "/admin/portfolio", label: "Портфолио", roles: ALL },
+      { href: "/admin/about", label: "О студии", roles: ALL },
+      { href: "/admin/testimonials", label: "Отзывы", roles: ALL },
+      { href: "/admin/faq", label: "FAQ", roles: ALL },
+      { href: "/admin/settings", label: "Настройки", roles: MANAGERS },
+    ],
+  },
+  {
+    title: "Система",
+    items: [
+      { href: "/admin/notifications", label: "Уведомления", roles: MANAGERS },
+      { href: "/admin/integrations", label: "Интеграции", roles: MANAGERS },
+      { href: "/admin/privacy", label: "GDPR", roles: MANAGERS },
+      { href: "/admin/users", label: "Пользователи", roles: ["OWNER"] },
+      { href: "/admin/audit", label: "Журнал", roles: ["OWNER"] },
+    ],
+  },
 ];
 
 /** Only the sections the signed-in role may open. */
 async function Nav() {
   const user = await requireUser();
-  return (
-    <>
-      {nav
-        .filter((n) => n.roles.includes(user.role))
-        .map((n) => (
-          <Link key={n.href} href={n.href} className="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-muted hover:bg-fg/5 hover:text-fg">
-            {n.label}
-          </Link>
-        ))}
-    </>
-  );
+  const groups = nav
+    .map((g) => ({ title: g.title, items: g.items.filter((n) => n.roles.includes(user.role)).map(({ href, label }) => ({ href, label })) }))
+    .filter((g) => g.items.length);
+  return <AdminNav groups={groups} />;
 }
 
 async function UserBox() {
@@ -62,25 +71,23 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh">
       <header className="border-b border-line bg-elevated">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3 md:h-16 md:flex-nowrap md:py-0">
-          <div className="contents md:flex md:min-w-0 md:items-center md:gap-8">
-            <Link href="/admin" aria-label="Обзор" className="order-1 md:order-none">
-              <Logo name={siteName} className="font-display text-2xl leading-none" />
-            </Link>
-            <nav aria-label="Админка" className="order-3 -mx-2 flex w-full min-w-0 gap-1 overflow-x-auto md:order-none md:mx-0 md:w-auto">
-              <Suspense fallback={null}>
-                <Nav />
-              </Suspense>
-            </nav>
-          </div>
-          <div className="order-2">
-            <Suspense fallback={<span className="h-8 w-20" />}>
-              <UserBox />
-            </Suspense>
-          </div>
+        <div className="mx-auto flex h-16 max-w-[88rem] items-center justify-between gap-6 px-5">
+          <Link href="/admin" aria-label="Обзор">
+            <Logo name={siteName} className="font-display text-2xl leading-none" />
+          </Link>
+          <Suspense fallback={<span className="h-8 w-20" />}>
+            <UserBox />
+          </Suspense>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-10">{children}</main>
+      <div className="mx-auto max-w-[88rem] px-5 xl:flex xl:gap-10">
+        <div className="pt-4 xl:sticky xl:top-0 xl:max-h-dvh xl:w-52 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:-ml-3 xl:py-10">
+          <Suspense fallback={<div className="h-8" />}>
+            <Nav />
+          </Suspense>
+        </div>
+        <main className="mx-auto w-full min-w-0 max-w-6xl py-8 xl:mx-0 xl:py-10">{children}</main>
+      </div>
     </div>
   );
 }

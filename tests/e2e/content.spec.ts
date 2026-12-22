@@ -732,6 +732,18 @@ test("editor role can manage the portfolio but not prices or bookings", async ({
   }
 });
 
+test("admin menu: the open section is marked and in view on a phone, all sections in view on a laptop", async ({ page }) => {
+  await adminLogin(page);
+  const menu = page.getByRole("navigation", { name: "Админка" });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/admin/audit");
+  await expect(menu.locator("[aria-current=page]")).toHaveText("Журнал");
+  for (const link of await menu.getByRole("link").all()) await expect(link).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(menu.locator("[aria-current=page]")).toBeInViewport({ ratio: 1 });
+});
+
 test("admin content pages fit on a phone", async ({ page }) => {
   await adminLogin(page);
   await page.setViewportSize({ width: 390, height: 844 });
