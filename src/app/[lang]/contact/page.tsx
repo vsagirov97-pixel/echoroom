@@ -29,11 +29,11 @@ export default async function ContactPage() {
       <PageHeader title={dict.contact.title} subtitle={items.length ? dict.contact.subtitle : undefined} />
       <Section>
         <Container className={clsx("grid gap-6", s.geo && "lg:grid-cols-[1fr_1.3fr]")}>
-          <div className={clsx("flex flex-col gap-4", !s.geo && "max-w-3xl")}>
+          <div className={clsx("flex flex-col gap-4", !s.geo && !nothing && "max-w-3xl")}>
             {nothing && (
-              <div className="card p-6">
-                <p className="text-muted">{dict.contact.pending}</p>
-                <ButtonLink href={localizedPath(locale, "booking")} className="mt-5">
+              <div className="card flex flex-col items-start gap-5 p-6 md:flex-row md:items-center md:justify-between md:p-8">
+                <p className="text-lg text-pretty text-muted">{dict.contact.pending}</p>
+                <ButtonLink href={localizedPath(locale, "booking")} className="shrink-0">
                   {dict.nav.book}
                 </ButtonLink>
               </div>

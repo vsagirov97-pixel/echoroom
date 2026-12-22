@@ -8,8 +8,7 @@ import { categoryIdBySlug, categorySlug, isLocale, localizedPath, locales } from
 import { serviceCategorySlugs } from "@/content/slugs";
 import { genres, getCategory, productionStages } from "@/content/services";
 import { getPortfolio, getServices } from "@/lib/server/content";
-import { Badge, ButtonLink, Container, Section, sectionTitle } from "@/components/ui";
-import { CategoryIcon } from "@/components/ui/Icon";
+import { Badge, ButtonLink, Container, Section, pageTitle, sectionTitle } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { CheckList, FinalCta } from "@/components/sections/Blocks";
 import { PortfolioGrid } from "@/components/sections/PortfolioGrid";
@@ -85,26 +84,23 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       />
 
       <div className="relative overflow-hidden border-b border-line">
-        <Container className="relative pt-28 pb-12 md:pt-36 md:pb-16">
-          <nav aria-label="Breadcrumb" className="mb-8 text-sm text-subtle">
+        <Container className="relative pt-28 pb-10 md:pt-32 md:pb-12">
+          <nav aria-label="Breadcrumb" className="mb-5 text-sm text-subtle">
             <Link href={localizedPath(locale, "services")} className="hover:text-fg">
               {dict.nav.services}
             </Link>
             <span aria-hidden> / </span>
             <span className="text-muted">{category.title[locale]}</span>
           </nav>
-          <span className="mb-6 inline-flex size-14 items-center justify-center rounded-2xl border border-line bg-surface text-accent-ink">
-            <CategoryIcon name={category.icon} className="size-6" />
-          </span>
-          <h1 className="max-w-4xl text-[2.75rem] sm:text-5xl md:text-7xl lg:text-8xl">{nb(category.title[locale])}</h1>
-          <p className="mt-5 max-w-3xl text-lg text-muted md:text-xl">{nb(category.intro[locale])}</p>
-          <ButtonLink
-            href={localizedPath(locale, "booking", { query: { service: items[0]?.id ?? "" } })}
-            size="lg"
-            className="mt-8"
-          >
-            {ctaFor(category.bookingMode, dict)}
-          </ButtonLink>
+          <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+            <div>
+              <h1 className={pageTitle}>{nb(category.title[locale])}</h1>
+              <p className="mt-5 max-w-3xl text-lg text-pretty text-muted">{nb(category.intro[locale])}</p>
+            </div>
+            <ButtonLink href={localizedPath(locale, "booking", { query: { service: items[0]?.id ?? "" } })} size="lg" className="shrink-0">
+              {ctaFor(category.bookingMode, dict)}
+            </ButtonLink>
+          </div>
         </Container>
       </div>
 
@@ -156,7 +152,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
             {items.map((s) => (
               <article key={s.id} id={s.id} className="card flex scroll-mt-28 flex-col p-6 md:p-8 lg:last:odd:col-span-2">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <h3 className="text-2xl md:text-3xl">{s.title[locale]}</h3>
+                  <h3 className="text-2xl text-balance xl:text-[1.75rem]">{s.title[locale]}</h3>
                   <div className="shrink-0">
                     <PriceTag price={s.price} dict={dict} locale={locale} />
                   </div>
@@ -182,7 +178,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
         </Container>
       </Section>
 
-      {(works.length > 0 || showBeforeAfter) && (
+      {works.length > 0 && (
         <Section className="pt-0">
           <Container>
             <h2 className={`mb-8 ${sectionTitle}`}>
@@ -193,7 +189,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
               withFilter={false}
               categoryLabels={dict.portfolio.categories}
               playerLabels={dict.player}
-              emptyText={showBeforeAfter ? dict.services.beforeAfterEmpty : dict.portfolio.empty}
+              emptyText={dict.portfolio.empty}
             />
           </Container>
         </Section>

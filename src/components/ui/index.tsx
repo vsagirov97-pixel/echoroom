@@ -87,12 +87,15 @@ export function SectionHeading({ title, subtitle, action, wide, inCard, classNam
   );
 }
 
+/** The one size of page titles on inner pages. */
+export const pageTitle = "text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl";
+
 export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="border-b border-line">
-      <Container className="pt-32 pb-14 md:pt-44 md:pb-20">
-        <h1 className="max-w-5xl text-[2.5rem] sm:text-5xl md:text-7xl lg:text-8xl">{nb(title)}</h1>
-        {subtitle && <p className="mt-8 max-w-2xl text-lg text-pretty text-muted">{nb(subtitle)}</p>}
+      <Container className="pt-28 pb-10 md:pt-32 md:pb-12">
+        <h1 className={pageTitle}>{nb(title)}</h1>
+        {subtitle && <p className="mt-5 max-w-3xl text-lg text-pretty text-muted">{nb(subtitle)}</p>}
       </Container>
     </div>
   );

@@ -18,11 +18,13 @@ export default async function DataRequestPage() {
     <>
       <PageHeader title={dict.dataRequest.title} subtitle={dict.dataRequest.subtitle} />
       <Section>
-        <Container className="max-w-2xl">
+        <Container>
+          <div className="max-w-3xl">
           {/* ?token= (from the email) is request-time data → Suspense */}
           <Suspense fallback={<div className="h-64" />}>
             <DataRequestForm t={dict.dataRequest} locale={locale} />
           </Suspense>
+          </div>
         </Container>
       </Section>
     </>

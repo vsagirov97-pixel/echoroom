@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
 import { Loading, PageTitle } from "@/components/admin/ui";
-import { fmtDateTime } from "@/components/admin/labels";
+import { fmtDateTime, statusLabel } from "@/components/admin/labels";
 
 export const metadata: Metadata = { title: "Журнал действий" };
 
@@ -29,6 +29,23 @@ const actionLabel: Record<string, string> = {
   "user.create": "Создан пользователь",
   "user.update": "Изменён пользователь",
   "user.password": "Сменён свой пароль",
+  "photo.create": "Добавлено фото студии",
+  "photo.update": "Изменено фото студии",
+  "photo.delete": "Удалено фото студии",
+  "equipment.create": "Добавлено оборудование",
+  "equipment.update": "Изменено оборудование",
+  "equipment.delete": "Удалено оборудование",
+  "equipment.photo": "Добавлено фото оборудования",
+  "equipment.photo_remove": "Удалено фото оборудования",
+  "google.connect": "Подключён Google Календарь",
+  "google.disconnect": "Отключён Google Календарь",
+  "booking.anonymize": "Удалены личные данные из заявки",
+  "privacy.anonymize": "Удалены личные данные по запросу",
+  "privacy.export": "Выгружены личные данные по запросу",
+  "privacy.completed": "Запрос о данных выполнен",
+  "privacy.rejected": "Запрос о данных отклонён",
+  "privacy.retention": "Изменены сроки хранения",
+  "privacy.retention.run": "Очищены старые данные",
 };
 
 const href: Record<string, (id: string) => string> = {
@@ -41,7 +58,10 @@ const href: Record<string, (id: string) => string> = {
 
 function label(action: string) {
   if (action === "booking.reschedule") return "Сессия перенесена";
-  if (action.startsWith("booking.status.")) return `Статус заявки → ${action.split(".").pop()}`;
+  if (action.startsWith("booking.status.")) {
+    const status = action.split(".").pop() ?? "";
+    return `Статус заявки → ${statusLabel[status as keyof typeof statusLabel] ?? status}`;
+  }
   return actionLabel[action] ?? action;
 }
 
@@ -53,20 +73,20 @@ async function List() {
       <PageTitle>Журнал действий</PageTitle>
       <p className="mb-6 text-sm text-muted">Последние 300 действий в админке. Записи не редактируются.</p>
       <div className="overflow-x-auto rounded-lg border border-line bg-elevated">
-        <table className="w-full min-w-[560px] text-left text-sm">
+        <table className="w-full text-left text-sm">
           <thead className="border-b border-line text-xs uppercase tracking-wider text-subtle">
             <tr>
-              <th className="px-4 py-3 font-semibold">Когда</th>
-              <th className="px-4 py-3 font-semibold">Кто</th>
-              <th className="px-4 py-3 font-semibold">Что</th>
+              <th className="px-3 py-3 sm:px-4 font-semibold">Когда</th>
+              <th className="px-3 py-3 sm:px-4 font-semibold">Кто</th>
+              <th className="px-3 py-3 sm:px-4 font-semibold">Что</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="px-4 py-2.5 whitespace-nowrap text-muted">{fmtDateTime(r.createdAt)}</td>
-                <td className="px-4 py-2.5">{r.user?.name ?? "система"}</td>
-                <td className="px-4 py-2.5">
+                <td className="px-3 py-2.5 text-muted sm:px-4 sm:whitespace-nowrap">{fmtDateTime(r.createdAt)}</td>
+                <td className="px-3 py-2.5 whitespace-normal sm:px-4">{r.user?.name ?? "система"}</td>
+                <td className="px-3 py-2.5 [overflow-wrap:anywhere] sm:px-4">
                   {r.entityId && href[r.entity] ? <Link href={href[r.entity](r.entityId)} className="underline underline-offset-2">{label(r.action)}</Link> : label(r.action)}
                 </td>
               </tr>

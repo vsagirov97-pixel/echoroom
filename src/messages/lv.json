@@ -145,8 +145,7 @@
     "genresNote": "Neatradāt savu žanru? Aprakstiet to pieteikumā.",
     "stagesTitle": "Producēšanas posmi",
     "stagesNote": "Ne visi posmi ir obligāti: projekta saturs tiek noteikts individuāli.",
-    "beforeAfterTitle": "Pirms un pēc",
-    "beforeAfterEmpty": "Piemēri “pirms/pēc” parādīsies portfolio."
+    "beforeAfterTitle": "Pirms un pēc"
   },
   "pricing": {
     "title": "Cenas",

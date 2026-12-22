@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { nb } from "@/lib/typography";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getEquipment, getStudioPhotos } from "@/lib/server/content";
 import { EquipmentCards } from "@/components/sections/EquipmentCards";
@@ -22,9 +23,17 @@ export default async function AboutPage() {
       <PageHeader title={dict.about.title} subtitle={dict.about.subtitle} />
 
       <Section>
-        <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-          <h2 className={sectionTitle}>{dict.about.approachTitle}</h2>
-          <p className="text-lg text-muted md:text-xl">{dict.about.approachText}</p>
+        <Container className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div>
+            <h2 className={sectionTitle}>{dict.about.approachTitle}</h2>
+            <p className="mt-5 max-w-xl text-lg text-pretty text-muted md:text-xl">{nb(dict.about.approachText)}</p>
+          </div>
+          {/* The same picture as on the home page, until the owner's own photos fill the gallery below. */}
+          {studioPhotos.length === 0 && (
+            <div className="relative aspect-[3/2] overflow-hidden rounded-sm photo-placeholder">
+              <Image src="/images/studio-control-room.jpg" alt={dict.home.aboutImageAlt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+            </div>
+          )}
         </Container>
       </Section>
 

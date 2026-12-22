@@ -145,8 +145,7 @@
     "genresNote": "Don't see your genre? Describe it in your request.",
     "stagesTitle": "Production stages",
     "stagesNote": "Not every stage is required — the scope is defined for each project.",
-    "beforeAfterTitle": "Before and after",
-    "beforeAfterEmpty": "Before/after examples will appear in the portfolio."
+    "beforeAfterTitle": "Before and after"
   },
   "pricing": {
     "title": "Pricing",

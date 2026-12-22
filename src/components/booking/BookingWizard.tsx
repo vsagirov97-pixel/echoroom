@@ -187,7 +187,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
 
   if (submit.kind === "done") {
     return (
-      <div className="card mx-auto max-w-3xl p-6 text-center sm:p-12" role="status">
+      <div className="card p-6 text-center sm:p-12" role="status">
         <CircleCheck className="mx-auto size-12 text-success" aria-hidden />
         <h2 ref={headingRef} tabIndex={-1} className="mt-6 text-4xl outline-none md:text-5xl">
           {t.successTitle}
@@ -219,7 +219,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       {/* Progress */}
       <ol className="mb-8 flex gap-1.5" aria-label={t.progress}>
         {stepLabels.map((label, i) => (
@@ -243,14 +243,17 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                 {t.chooseService}
               </h2>
             </legend>
-            <div className="flex flex-col gap-2 sm:gap-6">
+            <div className="grid gap-2 sm:grid-cols-2 sm:gap-y-6">
               {groups.map(([group, items], gi) => {
                 // Phones: sections with several services are folded; a single service is shown as is.
                 const folds = items.length > 1;
                 const open = !folds || openGroup === group;
                 const chosen = items.find((s) => s.id === serviceId);
+                // Single services stand in pairs; a last one without a pair takes the whole row.
+                const single = groups.slice(0, gi).filter(([, x]) => x.length === 1).length;
+                const wide = folds || (gi === groups.length - 1 && single % 2 === 0);
                 return (
-                <div key={group}>
+                <div key={group} className={clsx(wide && "sm:col-span-2")}>
                   <p className="mb-2 hidden text-sm font-semibold text-muted sm:block">{group}</p>
                   {folds && (
                     <button
@@ -267,7 +270,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                       <ChevronDown className={clsx("size-5 shrink-0 text-accent-ink transition-transform", open && "rotate-180")} aria-hidden />
                     </button>
                   )}
-                  <div id={`service-group-${gi}`} className={clsx("gap-2 sm:grid sm:grid-cols-2", open ? "grid" : "hidden", folds && "mt-2 mb-3 sm:my-0")}>
+                  <div id={`service-group-${gi}`} className={clsx("gap-2 sm:grid", folds && "sm:grid-cols-2", open ? "grid" : "hidden", folds && "mt-2 mb-3 sm:my-0")}>
                     {items.map((s) => (
                       <label
                         key={s.id}

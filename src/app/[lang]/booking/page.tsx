@@ -31,7 +31,7 @@ export default async function BookingPage() {
       <Section className="pt-10">
         <Container>
           {/* useSearchParams (?service=) is request-time data → Suspense boundary */}
-          <Suspense fallback={<div className="card mx-auto h-[28rem] max-w-3xl animate-pulse" />}>
+          <Suspense fallback={<div className="card h-[28rem] animate-pulse" />}>
             <BookingWizard
               locale={locale}
               t={dict.booking}

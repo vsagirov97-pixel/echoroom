@@ -7,7 +7,8 @@ export function LegalPage({ title, sections, dict, cta }: { title: string; secti
     <>
       <PageHeader title={title} />
       <Section>
-        <Container className="max-w-3xl">
+        <Container>
+          <div className="max-w-3xl">
           <p role="note" className="mb-10 flex gap-3 rounded-2xl border border-warning/30 bg-warning/5 p-4 text-sm text-warning">
             <TriangleAlert className="size-5 shrink-0" aria-hidden />
             {dict.legal.draftNotice}
@@ -25,6 +26,7 @@ export function LegalPage({ title, sections, dict, cta }: { title: string; secti
               {cta.label}
             </ButtonLink>
           )}
+          </div>
         </Container>
       </Section>
     </>
