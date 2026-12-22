@@ -96,24 +96,21 @@ export async function FinalCta({ dict, locale }: { dict: Dictionary; locale: Loc
   // A question needs a phone, email or messenger to go to; until one is set it goes through the request form.
   const askRoute = contactItems(await getSettings()).length ? "contact" : "booking";
   return (
-    <section className="inverse py-16 md:py-24">
+    <section className="inverse py-14 md:py-16 lg:py-20">
       <Container>
-        <SectionHeading
-          wide
-          className=""
-          title={dict.home.finalTitle}
-          subtitle={dict.home.finalText}
-          action={
-            <>
-              <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
-                {dict.home.finalCta}
-              </ButtonLink>
-              <ButtonLink href={localizedPath(locale, askRoute)} size="lg" variant="outline-light">
-                {dict.home.finalSecondary}
-              </ButtonLink>
-            </>
-          }
-        />
+        {/* The title takes one line on laptops; below it the text and the buttons share one level */}
+        <h2 className={sectionTitle}>{nb(dict.home.finalTitle)}</h2>
+        <div className="mt-5 flex flex-col items-start gap-7 lg:mt-7 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+          <p className="max-w-2xl text-lg text-pretty text-muted lg:text-xl">{nb(dict.home.finalText)}</p>
+          <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
+            <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
+              {dict.home.finalCta}
+            </ButtonLink>
+            <ButtonLink href={localizedPath(locale, askRoute)} size="lg" variant="outline-light">
+              {dict.home.finalSecondary}
+            </ButtonLink>
+          </div>
+        </div>
       </Container>
     </section>
   );
