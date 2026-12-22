@@ -236,13 +236,13 @@ function ServiceRow({ index, href, title, tagline, price, dict, locale }: {
 }) {
   return (
     <li className="border-b border-line">
-      <Link href={href} className="group grid items-baseline gap-2 py-6 transition-colors hover:bg-surface/60 md:grid-cols-12 md:gap-6 md:px-2 md:py-8">
-        <span className="text-xs font-semibold text-accent-ink tabular-nums md:col-span-1">{String(index).padStart(2, "0")}</span>
-        <span className="font-display text-3xl leading-tight md:col-span-5 md:text-5xl">{title}</span>
-        <span className="text-muted md:col-span-3">{tagline}</span>
-        <span className="flex items-center justify-between gap-4 md:col-span-3 md:justify-end">
-          {price ? <PriceTag price={price} dict={dict} locale={locale} /> : <span className="text-sm text-muted">{dict.common.individual}</span>}
-          <ArrowUpRight className="size-5 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
+      <Link href={href} className="group grid gap-2 py-6 transition-colors hover:bg-surface/60 md:grid-cols-[2rem_minmax(0,1.15fr)_minmax(0,1fr)_13.5rem] md:items-center md:gap-6 md:py-7 lg:gap-8">
+        <span className="text-xs font-semibold text-accent-ink tabular-nums">{String(index).padStart(2, "0")}</span>
+        <span className="font-display text-[1.75rem] leading-tight text-balance md:text-2xl lg:text-3xl xl:text-4xl">{title}</span>
+        <span className="text-base text-pretty text-muted">{tagline}</span>
+        <span className="flex items-center justify-between gap-4 md:justify-end">
+          {price ? <PriceTag price={price} dict={dict} locale={locale} /> : <span className="text-sm whitespace-nowrap text-muted">{dict.common.individual}</span>}
+          <ArrowUpRight className="size-5 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
         </span>
       </Link>
     </li>

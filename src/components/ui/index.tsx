@@ -87,13 +87,13 @@ export function SectionHeading({
     >
       <div className={clsx(align === "center" ? "max-w-2xl" : "lg:col-span-7")}>
         {eyebrow && <Eyebrow index={index}>{eyebrow}</Eyebrow>}
-        <As className={clsx("text-fg", As === "h1" ? "text-5xl md:text-7xl" : "text-[2.75rem] md:text-7xl lg:text-[5.5rem]")}>
+        <As className={clsx("text-fg", As === "h1" ? "text-5xl md:text-7xl" : "text-[2.5rem] text-balance md:text-6xl lg:text-7xl")}>
           {title}
         </As>
       </div>
       {(subtitle || action) && (
         <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5 lg:pb-3")}>
-          {subtitle && <p className="max-w-md text-base text-muted md:text-lg">{subtitle}</p>}
+          {subtitle && <p className="max-w-lg text-base text-pretty text-muted md:text-lg">{subtitle}</p>}
           {action}
         </div>
       )}
