@@ -71,7 +71,7 @@ export default async function HomePage() {
         <Container>
           <div className="grid overflow-hidden rounded-sm bg-surface lg:grid-cols-12">
             <div className="p-6 md:p-12 lg:col-span-7 lg:p-16">
-              <h2 className="text-[2rem] text-balance md:text-6xl">{nb(dict.home.fromScratchTitle)}</h2>
+              <h2 className="text-[2rem] max-[359px]:text-[1.625rem] text-balance md:text-6xl">{nb(dict.home.fromScratchTitle)}</h2>
               <p className="mt-6 max-w-xl text-lg text-muted">{nb(dict.home.fromScratchText)}</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                 <ButtonLink href={localizedPath(locale, "booking", { query: { service: "full-production" } })} size="lg">

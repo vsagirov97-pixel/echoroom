@@ -33,16 +33,16 @@ function Wave({ d, className }: { d: string; className: string }) {
   );
 }
 
-export function VocalShape({ labels }: { labels: { title: string; text: string; before: string; after: string; slider: string } }) {
+export function VocalShape({ labels }: { labels: { title: string; text: string; note: string; before: string; after: string; slider: string } }) {
   const [x, setX] = useState(50);
   return (
-    <section className="inverse py-14 md:py-20">
+    <section className="inverse py-9 md:py-11">
       <div className="container-page">
-        <div className="grid gap-4 lg:grid-cols-12 lg:gap-8">
-          <h2 className="text-[2rem] md:text-5xl lg:col-span-7">{labels.title}</h2>
-          <p className="max-w-lg text-base text-muted md:text-lg lg:col-span-5">{labels.text}</p>
+        <div className="grid gap-3 lg:grid-cols-12 lg:items-center lg:gap-8">
+          <h2 className="text-[1.75rem] md:text-4xl lg:col-span-7">{labels.title}</h2>
+          <p className="max-w-lg text-base text-muted lg:col-span-5">{labels.text}</p>
         </div>
-        <div className="relative mt-10 h-40 md:mt-14 md:h-60">
+        <div className="relative mt-6 h-24 md:mt-7 md:h-36">
           <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - x}% 0 0)` }}>
             <Wave d={before} className="text-canvas/50" />
           </div>
@@ -60,15 +60,16 @@ export function VocalShape({ labels }: { labels: { title: string; text: string; 
             className="peer absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
           />
           <div aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-canvas peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent-soft" style={{ left: `${x}%` }}>
-            <span className="absolute top-1/2 left-1/2 flex h-12 w-7 -translate-1/2 items-center justify-center gap-1 rounded-full bg-canvas">
+            <span className="absolute top-1/2 left-1/2 flex h-10 w-6 -translate-1/2 items-center justify-center gap-1 rounded-full bg-canvas">
               <span className="h-4 w-0.5 bg-fg/50" />
               <span className="h-4 w-0.5 bg-fg/50" />
             </span>
           </div>
         </div>
-        <div aria-hidden className="mt-4 flex justify-between text-base font-medium">
-          <span>{labels.before}</span>
-          <span className="text-accent-soft">{labels.after}</span>
+        <div className="mt-3 flex items-baseline justify-between gap-3 text-base font-medium">
+          <span aria-hidden>{labels.before}</span>
+          <span className="text-center text-sm font-normal text-muted">{labels.note}</span>
+          <span aria-hidden className="text-accent-soft">{labels.after}</span>
         </div>
       </div>
     </section>

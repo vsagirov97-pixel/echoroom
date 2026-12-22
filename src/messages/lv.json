@@ -132,8 +132,9 @@
     "aboutImageAlt": "Skaņu ierakstu studijas vadības telpa",
     "shape": {
       "title": "Ko maina vokāla apstrāde",
-      "text": "Klusie vārdi kļūst dzirdami, skaļie negriež ausīs, troksnis pauzēs pazūd. Pabīdiet līniju. Šī ir shēma, nevis klienta ieraksts.",
-      "slider": "Salīdzināt vokālu pirms un pēc apstrādes"
+      "text": "Klusie vārdi kļūst dzirdami, skaļie negriež ausīs, troksnis pauzēs pazūd. Pabīdiet līniju.",
+      "slider": "Salīdzināt vokālu pirms un pēc apstrādes",
+      "note": "Shēma, nevis klienta ieraksts"
     }
   },
   "services": {

@@ -132,8 +132,9 @@
     "aboutImageAlt": "Recording studio control room",
     "shape": {
       "title": "What vocal processing changes",
-      "text": "Quiet words come through, loud ones stop hurting, noise in the pauses goes away. Drag the line. This is a diagram, not a client recording.",
-      "slider": "Compare the vocal before and after processing"
+      "text": "Quiet words come through, loud ones stop hurting, noise in the pauses goes away. Drag the line.",
+      "slider": "Compare the vocal before and after processing",
+      "note": "A diagram, not a client recording"
     }
   },
   "services": {
