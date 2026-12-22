@@ -108,12 +108,12 @@ export default async function HomePage() {
               action={<ButtonLink href={localizedPath(locale, "portfolio")} variant="secondary">{dict.nav.portfolio}</ButtonLink>}
             />
             <PortfolioGrid
-              tracks={portfolioTracks}
-              limit={3}
+              tracks={portfolioTracks.slice(0, 3)}
               withFilter={false}
               categoryLabels={dict.portfolio.categories}
               playerLabels={dict.player}
               emptyText={dict.portfolio.empty}
+              moreText={dict.portfolio.more}
             />
           </Container>
         </Section>

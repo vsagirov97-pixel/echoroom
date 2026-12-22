@@ -11,7 +11,8 @@ import { db, isOverlapError } from "./db";
 import { keyedHash } from "./crypto";
 import { rateLimit } from "./rate-limit";
 import { verifyTurnstile } from "./turnstile";
-import { getBusy, getSchedule, releaseExpiredHolds } from "./schedule";
+import { forgetSnapshot, loadSnapshot, type Snapshot } from "./availability-snapshot";
+import { getBusy, getSchedule, mayHoldSlot, releaseExpiredHolds } from "./schedule";
 import { channels, enqueue, ownerEmail } from "./notify";
 import { clientMessage, formatWhen, ownerNewBooking } from "./notify-templates";
 
@@ -27,18 +28,21 @@ export type CreateBookingResult =
 
 // ——— Availability ———
 
-export async function getPublicAvailability(dateISO: string | null, durationMinutes: number) {
-  const schedule = await getSchedule();
+/** Free days and times. `snapshot` lets the public route answer from memory; without it the data is read now. */
+export async function getPublicAvailability(dateISO: string | null, durationMinutes: number, snapshot?: Snapshot) {
+  const { schedule, busy, daysByDuration } = snapshot ?? (await loadSnapshot());
   if (!schedule.allowedDurations.includes(durationMinutes)) return null;
-  await releaseExpiredHolds();
   const now = new Date();
-  const today = zonedDateISO(now, schedule.timezone);
-  const last = addDaysISO(today, schedule.maxAdvanceDays);
-  const busy = await getBusy(zonedToUtc(today, "00:00", schedule.timezone), zonedToUtc(addDaysISO(last, 1), "00:00", schedule.timezone));
-
   const slotsFor = (d: string) => getAvailableSlots({ dateISO: d, durationMinutes, settings: schedule, busy, now });
-  const days: string[] = [];
-  for (let d = today; d <= last && days.length < 30; d = addDaysISO(d, 1)) if (slotsFor(d).length) days.push(d);
+
+  let days = daysByDuration.get(durationMinutes);
+  if (!days) {
+    days = [];
+    const today = zonedDateISO(now, schedule.timezone);
+    const last = addDaysISO(today, schedule.maxAdvanceDays);
+    for (let d = today; d <= last && days.length < 30; d = addDaysISO(d, 1)) if (slotsFor(d).length) days.push(d);
+    daysByDuration.set(durationMinutes, days);
+  }
 
   return {
     timezone: schedule.timezone,
@@ -97,6 +101,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
   const schedule = await getSchedule();
   let startsAt: Date | null = null;
   let endsAt: Date | null = null;
+  let hold = false;
 
   if (service.bookingMode === "calendar") {
     if (!req.slot) return { ok: false, error: "invalid", fields: ["slot"] };
@@ -112,6 +117,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
     if (!offered.some((s) => s.start.getTime() === start.getTime())) return { ok: false, error: "slot_unavailable" };
     startsAt = start;
     endsAt = new Date(start.getTime() + duration * 60_000);
+    hold = await mayHoldSlot(dayStart, zonedToUtc(addDaysISO(dateISO, 1), "00:00", schedule.timezone), now);
   }
 
   const locale = req.locale as Locale;
@@ -134,8 +140,9 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
           startsAt,
           endsAt,
           bufferMinutes: startsAt ? schedule.bufferMinutes : 0,
-          holdsSlot: Boolean(startsAt),
-          holdExpiresAt: startsAt ? new Date(now.getTime() + schedule.pendingHoldHours * 3_600_000) : null,
+          holdsSlot: hold,
+          // Without a hold it counts as expired at once: the admin panel then warns that the time may be taken.
+          holdExpiresAt: startsAt ? new Date(now.getTime() + (hold ? schedule.pendingHoldHours * 3_600_000 : 0)) : null,
           name: req.contact.name,
           email,
           phone: req.contact.phone || null,
@@ -171,6 +178,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
       ]);
       return b;
     });
+    forgetSnapshot();
     return { ok: true, ref: booking.publicRef };
   } catch (e) {
     // Another request took an overlapping slot between our check and the insert.
@@ -215,7 +223,7 @@ export async function changeStatus(input: ChangeStatusInput): Promise<ChangeStat
   // Asked outside the transaction: Google may take seconds to answer. A day around covers any session length.
   const google = requested && input.to === "CONFIRMED" ? await googleBusy(new Date(requested.getTime() - DAY_MS), new Date(requested.getTime() + DAY_MS), { fresh: true }) : [];
   try {
-    return await db.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       // Lock the row: two admins (or a double click) are handled one after the other.
       await tx.$queryRaw`SELECT "id" FROM "Booking" WHERE "id" = ${input.bookingId} FOR UPDATE`;
       const b = await tx.booking.findUnique({ where: { id: input.bookingId } });
@@ -275,6 +283,8 @@ export async function changeStatus(input: ChangeStatusInput): Promise<ChangeStat
       }
       return { ok: true } as const;
     });
+    forgetSnapshot();
+    return result;
   } catch (e) {
     if (isOverlapError(e)) return { ok: false, error: "slot_taken" };
     throw e;

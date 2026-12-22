@@ -6,7 +6,7 @@ import { db } from "@/lib/server/db";
 import { xlsx } from "@/lib/server/xlsx";
 import { zonedDateISO } from "@/domain/availability";
 
-const time = (d: Date | null) => (d ? new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short", timeZone: TZ }).format(d) : null);
+const received = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short", timeZone: TZ });
 const year = (d: Date | null) => (d ? `${zonedDateISO(d, TZ).slice(0, 4)}, ` : "");
 
 /** GET /api/admin/bookings/export — every booking as an Excel file. Owner/admin only; recorded in the audit log. */
@@ -34,7 +34,7 @@ export async function GET() {
     ],
     bookings.map((b) => [
       b.publicRef,
-      time(b.createdAt),
+      received.format(b.createdAt),
       statusLabel[b.status],
       typeLabel[b.type],
       b.serviceTitle,

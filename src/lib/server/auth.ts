@@ -5,6 +5,7 @@ import { hash, verify } from "@node-rs/argon2";
 import type { Role, User } from "@/generated/prisma/client";
 import { db } from "./db";
 import { keyedHash, randomToken, sha256 } from "./crypto";
+import { ipFrom } from "./request";
 
 /**
  * Admin authentication: email + password (argon2id), opaque session token in an
@@ -21,8 +22,7 @@ const LOCK_MINUTES = 15;
 let dummyHash: Promise<string> | null = null;
 
 async function ipHash() {
-  const h = await headers();
-  return keyedHash(h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown");
+  return keyedHash(ipFrom(await headers()));
 }
 
 export type LoginResult = { ok: true } | { ok: false; error: "invalid" | "locked" };

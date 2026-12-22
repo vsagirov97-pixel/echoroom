@@ -18,7 +18,7 @@
     "admin:create": "tsx scripts/create-admin.ts",
     "test:integration": "vitest run --project integration",
     "serve": "START_CMD=\"next start\" sh docker/entrypoint.sh",
-    "vercel-build": "node scripts/check-env.mjs && tsx scripts/prepare-db.ts && next build"
+    "vercel-build": "node scripts/check-env.mjs && node scripts/verify.mjs && tsx scripts/prepare-db.ts && next build"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",

@@ -190,6 +190,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
               categoryLabels={dict.portfolio.categories}
               playerLabels={dict.player}
               emptyText={dict.portfolio.empty}
+              moreText={dict.portfolio.more}
             />
           </Container>
         </Section>

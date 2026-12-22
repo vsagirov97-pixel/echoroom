@@ -4,7 +4,8 @@ import "server-only";
  * Cloudflare Turnstile (optional anti-bot check, no tracking cookies).
  * Active only when TURNSTILE_SECRET_KEY (server) and NEXT_PUBLIC_TURNSTILE_SITE_KEY (browser) are set.
  */
-export const turnstileEnabled = () => Boolean(process.env.TURNSTILE_SECRET_KEY);
+// Both keys, or no check at all: with the secret alone no form could ever be sent.
+export const turnstileEnabled = () => Boolean(process.env.TURNSTILE_SECRET_KEY && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
 export async function verifyTurnstile(token: string | undefined, ip: string): Promise<boolean> {
   if (!turnstileEnabled()) return true;

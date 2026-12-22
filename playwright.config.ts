@@ -55,6 +55,7 @@ export default defineConfig({
         // Tests send many requests from one IP; production keeps the default limit.
         env: {
           BOOKING_RATE_LIMIT_PER_HOUR: "1000",
+          BOOKING_MAX_PENDING_HOLDS: "1000",
           CRON_SECRET: "e2e-cron-secret-not-for-production",
           // Mail goes to the local SMTP sink from global-setup — nothing leaves the machine.
           SMTP_HOST: "127.0.0.1",

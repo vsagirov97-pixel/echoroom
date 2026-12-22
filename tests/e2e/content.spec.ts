@@ -320,6 +320,32 @@ test("portfolio: upload, rights gate, publish, players play one at a time, A/B k
   await expect(page.getByText(ru.portfolio.empty)).toBeVisible();
 });
 
+test("a long portfolio opens in portions", async ({ page, request }) => {
+  const refreshSite = async () => expect((await request.post("/api/internal/revalidate", { headers: { authorization: "Bearer e2e-cron-secret-not-for-production" } })).ok()).toBe(true);
+  const clean = () =>
+    withDb(async (c) => {
+      await c.query(`DELETE FROM "PortfolioItem" WHERE title LIKE 'E2E Длинный%'`);
+      await c.query(`DELETE FROM "Media" WHERE id LIKE 'e2e-long-%'`);
+    });
+  await clean();
+  try {
+    await withDb(async (c) => {
+      await c.query(`INSERT INTO "Media" (id, kind, "storageKey", "originalName", "mimeType", "sizeBytes") SELECT 'e2e-long-' || i, 'AUDIO', 'e2e-long/' || i, 'x.mp3', 'audio/mpeg', 1 FROM generate_series(1, 14) i`);
+      await c.query(`INSERT INTO "PortfolioItem" (id, title, category, "audioId", "rightsConfirmed", "isPublished", "updatedAt") SELECT 'e2e-long-' || i, 'E2E Длинный ' || i, 'VOCAL', 'e2e-long-' || i, true, true, now() FROM generate_series(1, 14) i`);
+    });
+    await refreshSite();
+    await page.goto(localizedPath("ru", "portfolio"));
+    const works = page.getByText(/^E2E Длинный \d+$/);
+    await expect(works).toHaveCount(12);
+    await page.getByRole("button", { name: ru.portfolio.more }).click();
+    await expect(works).toHaveCount(14);
+    await expect(page.getByRole("button", { name: ru.portfolio.more })).toHaveCount(0);
+  } finally {
+    await clean();
+    await refreshSite();
+  }
+});
+
 
 test("FAQ: a new question appears in its languages and in search markup; hide and delete work", async ({ page }) => {
   await adminLogin(page);

@@ -85,9 +85,11 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
   const daysReady = !!avail && avail.forDuration === duration;
   const days = daysReady ? avail!.days : [];
   const slotsReady = !!avail && avail.forDate === date && avail.forDuration === duration;
+  // Times the server has just refused: a cached list may still offer them for a few seconds.
+  const [refused, setRefused] = useState<string[]>([]);
   const slots = useMemo(
-    () => (date && slotsReady ? avail!.slots.map((iso) => ({ start: new Date(iso) })) : []),
-    [avail, date, slotsReady],
+    () => (date && slotsReady ? avail!.slots.filter((iso) => !refused.includes(`${duration} ${iso}`)).map((iso) => ({ start: new Date(iso) })) : []),
+    [avail, date, slotsReady, refused, duration],
   );
   const durations = avail?.allowedDurations ?? [60, 120, 180];
 
@@ -150,6 +152,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
       }
       if (data.error === "slot_taken" || data.error === "slot_unavailable") {
         // Send the visitor back to pick another time, with fresh availability.
+        if (slot) setRefused((r) => [...r, `${duration} ${slot}`]);
         setSlot(null);
         setStepIndex(steps.indexOf("time"));
         void loadAvailability(date, duration);

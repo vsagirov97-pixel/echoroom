@@ -36,14 +36,16 @@ export const outboxLabel: Record<OutboxStatus, string> = { PENDING: "В очер
 
 export const TZ = "Europe/Riga";
 
+// Created once: a long list or the Excel export formats thousands of dates.
+const dateTimeFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: TZ, hourCycle: "h23" });
+const dayFormat = new Intl.DateTimeFormat("ru-RU", { weekday: "short", day: "numeric", month: "long", timeZone: TZ });
+const timeFormat = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TZ });
+
 export function fmtDateTime(d: Date | null | undefined) {
-  if (!d) return "—";
-  return new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: TZ, hourCycle: "h23" }).format(d);
+  return d ? dateTimeFormat.format(d) : "—";
 }
 
 export function fmtRange(start: Date | null, end: Date | null) {
   if (!start || !end) return "—";
-  const day = new Intl.DateTimeFormat("ru-RU", { weekday: "short", day: "numeric", month: "long", timeZone: TZ }).format(start);
-  const t = (d: Date) => new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TZ }).format(d);
-  return `${day}, ${t(start)}–${t(end)}`;
+  return `${dayFormat.format(start)}, ${timeFormat.format(start)}–${timeFormat.format(end)}`;
 }

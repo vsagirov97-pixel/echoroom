@@ -7,6 +7,16 @@ test("health check reports app and database", async ({ request }, info) => {
   expect(await res.json()).toMatchObject({ ok: true, db: "up" });
 });
 
+test("free times: odd parameters are refused before any work, answers may be cached by the CDN only", async ({ request }, info) => {
+  test.skip(info.project.name !== "desktop", "server-level check, once");
+  for (const q of ["duration=60&x=1", "duration=60&duration=60", "duration=abc", "duration=060", "duration=60&date=soon", "duration=61"]) {
+    expect((await request.get(`/api/availability?${q}`)).status(), q).toBe(400);
+  }
+  const res = await request.get("/api/availability?duration=60");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["cache-control"]).toBe("no-store");
+});
+
 test("security headers on pages", async ({ request }, info) => {
   test.skip(info.project.name !== "desktop", "server-level check, once");
   const h = (await request.get("/ru")).headers();

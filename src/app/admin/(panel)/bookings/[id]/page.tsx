@@ -53,7 +53,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           <Panel title="Что нужно">
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[200px_1fr]">
               <dt className="text-sm text-subtle">Услуга</dt><dd>{b.serviceTitle} <span className="text-sm text-subtle">· {typeLabel[b.type]}</span></dd>
-              {b.startsAt && (<><dt className="text-sm text-subtle">Время (Рига)</dt><dd className="font-semibold">{fmtRange(b.startsAt, b.endsAt)}{expired && <span className="ml-2 text-sm font-normal text-warning">удержание слота истекло — время может быть занято</span>}</dd></>)}
+              {b.startsAt && (<><dt className="text-sm text-subtle">Время (Рига)</dt><dd className="font-semibold">{fmtRange(b.startsAt, b.endsAt)}{expired && <span className="ml-2 text-sm font-normal text-warning">время не удерживается — его может занять другой клиент</span>}</dd></>)}
               {answers.map(([k, v]) => (
                 <div key={k} className="contents">
                   <dt className="text-sm text-subtle">{fieldLabels[k] ?? k}</dt>

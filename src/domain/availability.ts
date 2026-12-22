@@ -24,18 +24,24 @@ export type Interval = { start: Date; end: Date };
 
 const WEEKDAYS: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
+/** Creating a formatter is ~100× slower than using one, and slot lists need thousands of conversions. */
+function perZone(options: Intl.DateTimeFormatOptions, locale: string) {
+  const cache = new Map<string, Intl.DateTimeFormat>();
+  return (timeZone: string) => {
+    let f = cache.get(timeZone);
+    if (!f) cache.set(timeZone, (f = new Intl.DateTimeFormat(locale, { ...options, timeZone })));
+    return f;
+  };
+}
+const dateFormat = perZone({ year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA");
+const partsFormat = perZone(
+  { hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" },
+  "en-US",
+);
+
 /** Offset of `tz` from UTC at instant `date`, in minutes (e.g. +120 for Riga in winter). */
 export function tzOffsetMinutes(date: Date, tz: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(date);
+  const parts = partsFormat(tz).formatToParts(date);
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
   return Math.round((asUtc - date.getTime()) / 60000);
@@ -59,7 +65,7 @@ export function zonedToUtc(dateISO: string, time: string, tz: string): Date {
 
 /** YYYY-MM-DD of an instant in `tz`. */
 export function zonedDateISO(date: Date, tz: string): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  return dateFormat(tz).format(date);
 }
 
 /** Weekday of a calendar date (timezone-independent). */

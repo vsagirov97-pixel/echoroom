@@ -25,6 +25,7 @@ export default async function PortfolioPage() {
             categoryLabels={dict.portfolio.categories}
             playerLabels={dict.player}
             emptyText={dict.portfolio.empty}
+            moreText={dict.portfolio.more}
           />
         </Container>
       </Section>

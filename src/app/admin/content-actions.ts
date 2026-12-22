@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh, revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
+import { forgetSnapshot } from "@/lib/server/availability-snapshot";
 import { requireUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { TAGS } from "@/lib/server/content";
@@ -188,6 +189,7 @@ export async function saveScheduleAction(_: FormState, form: FormData): Promise<
     update: { weeklyHours, allowedDurations, ...nums.data, confirmedByOwner: true },
     create: { id: 1, weeklyHours, allowedDurations, ...nums.data, confirmedByOwner: true },
   });
+  forgetSnapshot();
   await audit(user.id, "schedule.update", "ScheduleSettings", "1", { weeklyHours, allowedDurations, ...nums.data });
   refresh();
   return { ok: "Расписание сохранено. Свободное время на сайте пересчитано." };
@@ -212,6 +214,7 @@ export async function addBlockAction(_: FormState, form: FormData): Promise<Form
   const endsAt = v.data.toTime ? zonedToUtc(v.data.toDate, v.data.toTime, tz) : new Date(zonedToUtc(v.data.toDate, "00:00", tz).getTime() + 86_400_000);
   if (endsAt <= startsAt) return { error: "Конец блокировки должен быть позже начала." };
   const b = await db.blockedPeriod.create({ data: { startsAt, endsAt, reason: v.data.reason || null } });
+  forgetSnapshot();
   await audit(user.id, "block.create", "BlockedPeriod", b.id);
   refresh();
   return { ok: "Время заблокировано." };
@@ -221,6 +224,7 @@ export async function deleteBlockAction(form: FormData) {
   const user = await requireUser(["OWNER", "ADMIN"]);
   const id = String(form.get("id") ?? "");
   await db.blockedPeriod.deleteMany({ where: { id, source: "MANUAL" } });
+  forgetSnapshot();
   await audit(user.id, "block.delete", "BlockedPeriod", id);
   refresh();
 }

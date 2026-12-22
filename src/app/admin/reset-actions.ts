@@ -3,13 +3,13 @@
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { createPasswordReset, resetPassword } from "@/lib/server/password-reset";
+import { ipFrom } from "@/lib/server/request";
 import type { FormState } from "./actions";
 
 export async function requestResetAction(_: FormState, form: FormData): Promise<FormState> {
   const email = String(form.get("email") ?? "").slice(0, 200);
   if (!email.includes("@")) return { error: "Введите email." };
-  const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+  const ip = ipFrom(await headers());
   // All the work happens after the response, so its timing doesn't tell whether the account exists.
   after(async () => {
     try {

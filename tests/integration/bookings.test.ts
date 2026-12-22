@@ -9,6 +9,7 @@ import { releaseExpiredHolds } from "@/lib/server/schedule";
 import { rateLimit } from "@/lib/server/rate-limit";
 
 process.env.BOOKING_RATE_LIMIT_PER_HOUR = "1000";
+process.env.BOOKING_MAX_PENDING_HOLDS = "1000";
 process.env.APP_SECRET ??= "integration-test-secret-0123456789abcdef";
 
 const cleanup = async () => {
@@ -112,6 +113,28 @@ describe("hold expiry and confirmation", () => {
     const res = await changeStatus({ bookingId: b1.id, to: "CONFIRMED", byUserId: adminId, notifyClient: true });
     expect(res).toEqual({ ok: false, error: "slot_taken" });
     expect((await db.booking.findUniqueOrThrow({ where: { id: b1.id } })).status).toBe("NEW");
+  });
+
+  it("a flood of requests can't close a day: above the limit they are accepted without holding the time", async () => {
+    process.env.BOOKING_MAX_PENDING_HOLDS = "10"; // → 2 per day
+    try {
+      const { day, slots } = await freeSlot(3);
+      const refs: string[] = [];
+      for (const [i, s] of [slots[0], slots[2], slots[4]].entries()) {
+        const r = await createBooking(request(s), `10.0.9.${i}`);
+        expect(r.ok).toBe(true);
+        if (r.ok) refs.push(r.ref);
+      }
+      const holds = await Promise.all(refs.map(async (publicRef) => (await db.booking.findUniqueOrThrow({ where: { publicRef } })).holdsSlot));
+      expect(holds).toEqual([true, true, false]);
+      expect((await getPublicAvailability(day, 60))!.slots).toContain(slots[4]);
+      // The owner can still confirm it, and then the time is taken.
+      const third = await db.booking.findUniqueOrThrow({ where: { publicRef: refs[2] } });
+      expect(await changeStatus({ bookingId: third.id, to: "CONFIRMED", byUserId: adminId, notifyClient: false })).toEqual({ ok: true });
+      expect((await getPublicAvailability(day, 60))!.slots).not.toContain(slots[4]);
+    } finally {
+      process.env.BOOKING_MAX_PENDING_HOLDS = "1000";
+    }
   });
 
   it("confirm → client email in the booking's language; history and audit written", async () => {

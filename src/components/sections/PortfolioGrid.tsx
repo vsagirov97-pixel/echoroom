@@ -13,13 +13,18 @@ type Props = {
   playerLabels: PlayerLabels;
   emptyText: string;
   withFilter?: boolean;
-  limit?: number;
+  moreText: string;
 };
 
-export function PortfolioGrid({ tracks, categoryLabels, playerLabels, emptyText, withFilter = true, limit }: Props) {
+/** Players shown at once; the rest open with a button, so a long list doesn't slow the page down. */
+const PAGE = 12;
+
+export function PortfolioGrid({ tracks, categoryLabels, playerLabels, emptyText, withFilter = true, moreText }: Props) {
   const [filter, setFilter] = useState<PortfolioCategory | "all">("all");
+  const [visible, setVisible] = useState(PAGE);
   const present = Array.from(new Set(tracks.map((t) => t.category)));
-  const shown = tracks.filter((t) => filter === "all" || t.category === filter).slice(0, limit);
+  const matching = tracks.filter((t) => filter === "all" || t.category === filter);
+  const shown = matching.slice(0, visible);
 
   if (!tracks.length) {
     return (
@@ -39,7 +44,10 @@ export function PortfolioGrid({ tracks, categoryLabels, playerLabels, emptyText,
               key={c}
               role="tab"
               aria-selected={filter === c}
-              onClick={() => setFilter(c)}
+              onClick={() => {
+                setFilter(c);
+                setVisible(PAGE);
+              }}
               className={clsx(
                 "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
                 filter === c ? "border-fg bg-fg text-canvas" : "border-line text-muted hover:text-fg",
@@ -65,6 +73,13 @@ export function PortfolioGrid({ tracks, categoryLabels, playerLabels, emptyText,
           />
         ))}
       </div>
+      {matching.length > shown.length && (
+        <div className="mt-8 text-center">
+          <button type="button" onClick={() => setVisible((n) => n + PAGE)} className="h-12 rounded-full border border-line px-8 font-semibold transition-colors hover:border-fg">
+            {moreText}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

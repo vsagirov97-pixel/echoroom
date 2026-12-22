@@ -26,7 +26,7 @@ export async function getSchedule(): Promise<StudioSchedule> {
 
 /**
  * Unconfirmed requests hold their slot only for `pendingHoldHours`. Called before every
- * availability check / booking insert, so an expired hold frees the time immediately.
+ * booking insert or status change (the database constraint looks only at `holdsSlot`).
  * The booking keeps its status — the owner still sees it (flagged as expired) in the admin panel.
  */
 export async function releaseExpiredHolds(now = new Date()) {
@@ -37,6 +37,23 @@ export async function releaseExpiredHolds(now = new Date()) {
 }
 
 /**
+ * Whether one more unconfirmed request may hold its time on the day [dayStart, dayEnd). Bots sending requests
+ * from many addresses must not be able to close the calendar: above these limits a request is still
+ * accepted, but its time stays open to others until the owner decides. Requests the owner has already
+ * taken into work don't count.
+ */
+export async function mayHoldSlot(dayStart: Date, dayEnd: Date, now = new Date()): Promise<boolean> {
+  const maxTotal = Number(process.env.BOOKING_MAX_PENDING_HOLDS) || 20;
+  const maxPerDay = Math.ceil(maxTotal / 5);
+  const where = { holdsSlot: true, status: "NEW" as const, holdExpiresAt: { gte: now } };
+  const [total, sameDay] = await Promise.all([
+    db.booking.count({ where: { ...where, startsAt: { gte: now } } }),
+    db.booking.count({ where: { ...where, startsAt: { gte: dayStart, lt: dayEnd } } }),
+  ]);
+  return total < maxTotal && sameDay < maxPerDay;
+}
+
+/**
  * Busy time between two instants: slot-holding bookings, blocked periods and (if connected)
  * busy times from the studio's Google Calendar. Only times, never details.
  * `fresh` skips the Google cache — used right before a booking is stored.
@@ -44,7 +61,13 @@ export async function releaseExpiredHolds(now = new Date()) {
 export async function getBusy(from: Date, to: Date, opts: { fresh?: boolean } = {}): Promise<Interval[]> {
   const [bookings, blocks, google] = await Promise.all([
     db.booking.findMany({
-      where: { holdsSlot: true, startsAt: { lt: to }, endsAt: { gt: from } },
+      where: {
+        holdsSlot: true,
+        startsAt: { lt: to },
+        endsAt: { gt: from },
+        // Expired holds don't count, whether or not they have been released yet.
+        OR: [{ status: { notIn: ["NEW", "IN_REVIEW"] } }, { holdExpiresAt: null }, { holdExpiresAt: { gte: new Date() } }],
+      },
       select: { startsAt: true, endsAt: true },
     }),
     db.blockedPeriod.findMany({ where: { startsAt: { lt: to }, endsAt: { gt: from } }, select: { startsAt: true, endsAt: true } }),
