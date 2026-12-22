@@ -123,6 +123,17 @@
   text-transform: uppercase;
 }
 
+/* Section label above a heading: large enough to read as part of the heading. */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  @media (width >= 768px) { font-size: 1.125rem; }
+}
+
 @utility container-page {
   width: 100%;
   max-width: 1312px;

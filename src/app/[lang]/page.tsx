@@ -47,19 +47,18 @@ export default async function HomePage() {
       <Hero dict={dict} locale={locale} imageUrl={heroPhoto?.url ?? "/images/hero-microphone.jpg"} imageAlt={heroPhoto ? heroPhoto.alt[locale] || heroPhoto.alt.ru : dict.hero.imageAlt} />
       <Marquee items={categories.map((c) => c.title[locale])} />
 
-      {/* (01) Services index */}
+      {/* Services index */}
       <Section>
         <Container>
           <SectionHeading
             eyebrow={dict.home.servicesEyebrow}
-            index={1}
             title={dict.home.servicesTitle}
             subtitle={dict.home.servicesText}
             action={<ButtonLink href={localizedPath(locale, "services")} variant="secondary">{dict.common.allServices}</ButtonLink>}
           />
           <ul className="border-t border-line-strong">
-            {categories.map((c, i) => (
-              <ServiceRow key={c.id} index={i + 1} locale={locale} href={localizedPath(locale, "services", { slug: categorySlug(c.id, locale) })}
+            {categories.map((c) => (
+              <ServiceRow key={c.id} locale={locale} href={localizedPath(locale, "services", { slug: categorySlug(c.id, locale) })}
                 title={c.title[locale]} tagline={c.tagline[locale]}
                 price={minPrice(services, c.id)} dict={dict} />
             ))}
@@ -87,8 +86,7 @@ export default async function HomePage() {
             </div>
             <ol className="border-t border-line p-6 md:p-12 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-16">
               {productionStages.map((st, i) => (
-                <li key={i} className="flex items-baseline gap-4 border-b border-line py-3 last:border-b-0">
-                  <span className="w-6 shrink-0 text-xs font-semibold text-accent-ink tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <li key={i} className="border-b border-line py-3 text-lg last:border-b-0">
                   <span className="font-medium">{st.title[locale]}</span>
                 </li>
               ))}
@@ -97,12 +95,11 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      {/* (02) Works */}
+      {/* Works */}
       <Section id="works">
         <Container>
           <SectionHeading
             eyebrow={dict.home.worksEyebrow}
-            index={2}
             title={dict.home.worksTitle}
             subtitle={dict.home.worksSubtitle}
             action={portfolioTracks.length ? <ButtonLink href={localizedPath(locale, "portfolio")} variant="secondary">{dict.nav.portfolio}</ButtonLink> : undefined}
@@ -118,21 +115,20 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      {/* (03) Prices */}
+      {/* Prices */}
       <Section>
         <Container>
           <SectionHeading
             eyebrow={dict.home.pricesEyebrow}
-            index={3}
             title={dict.home.pricesTitle}
             subtitle={dict.home.pricesSubtitle}
             action={<ButtonLink href={localizedPath(locale, "pricing")} variant="secondary">{dict.home.pricesAll}</ButtonLink>}
           />
-          <div className="grid border-t border-line-strong sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
             {pricePreview.map((s) => (
-              <div key={s.id} className="row-span-3 grid grid-rows-subgrid content-start gap-0 border-b border-line py-8 sm:odd:pr-8 sm:even:pl-8 lg:border-r lg:border-b-0 lg:px-8 lg:odd:pr-8 lg:even:pl-8 lg:first:pl-0 lg:last:border-r-0">
-                <h3 className="font-sans text-base font-semibold">{s.title[locale]}</h3>
-                <div className="mt-5 sm:mt-10">
+              <div key={s.id} className="row-span-3 grid grid-rows-subgrid content-start gap-0 border-t border-line-strong pt-6 pb-10">
+                <h3 className="font-sans text-lg leading-snug font-semibold">{s.title[locale]}</h3>
+                <div className="mt-5 sm:mt-8">
                   <PriceTag price={s.price} dict={dict} locale={locale} size="lg" />
                 </div>
                 {s.price.draft && (
@@ -147,9 +143,9 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      <Steps dict={dict} index={4} />
+      <Steps dict={dict} />
 
-      {/* (05) About */}
+      {/* About */}
       <Section>
         <Container className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -158,14 +154,14 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="lg:col-span-7 lg:pl-8">
-            <Eyebrow index={5}>{dict.home.aboutEyebrow}</Eyebrow>
+            <Eyebrow>{dict.home.aboutEyebrow}</Eyebrow>
             <h2 className="text-[2.5rem] text-balance md:text-6xl lg:text-7xl">{nb(dict.home.aboutTitle)}</h2>
             <p className="mt-6 max-w-xl text-lg text-muted">{nb(dict.home.aboutText)}</p>
             <dl className="mt-12 grid gap-x-8 border-t border-line sm:grid-cols-2">
               {dict.home.advantages.map((a) => (
                 <div key={a.title} className="border-b border-line py-5">
-                  <dt className="font-semibold">{a.title}</dt>
-                  <dd className="mt-1 text-sm text-muted">{nb(a.text)}</dd>
+                  <dt className="text-lg font-semibold">{a.title}</dt>
+                  <dd className="mt-1 text-base text-pretty text-muted">{nb(a.text)}</dd>
                 </div>
               ))}
             </dl>
@@ -209,8 +205,8 @@ export default async function HomePage() {
       )}
 
       <FinalCta dict={dict} locale={locale} />
-      <Faq dict={dict} locale={locale} index={6} />
-      <ContactsBlock dict={dict} locale={locale} index={7} />
+      <Faq dict={dict} locale={locale} />
+      <ContactsBlock dict={dict} locale={locale} />
     </>
   );
 }
@@ -232,18 +228,17 @@ function Marquee({ items }: { items: string[] }) {
   );
 }
 
-function ServiceRow({ index, href, title, tagline, price, dict, locale }: {
-  index: number; href: string; title: string; tagline: string; price?: Price; dict: Awaited<ReturnType<typeof getDictionary>>; locale: Locale;
+function ServiceRow({ href, title, tagline, price, dict, locale }: {
+  href: string; title: string; tagline: string; price?: Price; dict: Awaited<ReturnType<typeof getDictionary>>; locale: Locale;
 }) {
   return (
     <li className="border-b border-line">
-      <Link href={href} className="group grid gap-2 py-6 transition-colors hover:bg-surface/60 md:grid-cols-[2rem_minmax(0,1.15fr)_minmax(0,1fr)_13.5rem] md:items-center md:gap-6 md:py-7 lg:gap-8">
-        <span className="text-xs font-semibold text-accent-ink tabular-nums">{String(index).padStart(2, "0")}</span>
-        <span className="font-display text-[1.75rem] leading-tight text-balance md:text-2xl lg:text-3xl xl:text-4xl">{title}</span>
-        <span className="text-base text-pretty text-muted">{nb(tagline)}</span>
+      <Link href={href} className="group grid gap-2 py-6 transition-colors hover:bg-surface/60 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_13rem] md:items-center md:gap-6 md:py-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_15rem] lg:gap-8">
+        <span className="font-display text-[1.875rem] leading-tight text-balance lg:text-4xl xl:text-[2.75rem]">{title}</span>
+        <span className="text-base text-pretty text-muted lg:text-lg">{nb(tagline)}</span>
         <span className="flex items-center justify-between gap-4 md:justify-end">
-          {price ? <PriceTag price={price} dict={dict} locale={locale} /> : <span className="text-sm whitespace-nowrap text-muted">{dict.common.individual}</span>}
-          <ArrowUpRight className="size-5 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
+          {price ? <PriceTag price={price} dict={dict} locale={locale} size="row" /> : <span className="text-sm lg:text-base whitespace-nowrap text-muted">{dict.common.individual}</span>}
+          <ArrowUpRight className="size-5 shrink-0 lg:size-6 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
         </span>
       </Link>
     </li>

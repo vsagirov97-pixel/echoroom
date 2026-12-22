@@ -6,17 +6,17 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { nb } from "@/lib/typography";
 import { getFaq, getSettings, hasAnyContact } from "@/lib/server/content";
 
-export function Steps({ dict, index }: { dict: Dictionary; index?: number }) {
+export function Steps({ dict }: { dict: Dictionary }) {
   return (
     <Section>
       <Container>
-        <SectionHeading eyebrow={dict.home.stepsEyebrow} index={index} title={dict.home.stepsTitle} />
-        <ol className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-5">
+        <SectionHeading eyebrow={dict.home.stepsEyebrow} title={dict.home.stepsTitle} />
+        <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-5">
           {dict.home.steps.map((s, i) => (
-            <li key={s.title} className="border-b border-line py-8 sm:pr-8 sm:last:col-span-2 lg:last:col-span-1 lg:border-b-0 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0">
+            <li key={s.title} className="border-t border-line-strong pt-6 pb-10 sm:last:col-span-2 lg:last:col-span-1">
               <span className="font-display text-6xl leading-none text-accent tabular-nums">0{i + 1}</span>
               <h3 className="mt-6 font-sans text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm text-pretty text-muted">{nb(s.text)}</p>
+              <p className="mt-2 text-base text-pretty text-muted">{nb(s.text)}</p>
             </li>
           ))}
         </ol>
@@ -25,15 +25,15 @@ export function Steps({ dict, index }: { dict: Dictionary; index?: number }) {
   );
 }
 
-export async function Faq({ dict, locale, title, index }: { dict: Dictionary; locale: Locale; title?: string; index?: number }) {
+export async function Faq({ dict, locale, title }: { dict: Dictionary; locale: Locale; title?: string }) {
   const items = await getFaq(locale);
   if (!items.length) return null;
   return (
     <Section>
       <Container className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Eyebrow index={index}>{dict.home.faqEyebrow}</Eyebrow>
-          <h2 className="text-[2.75rem] md:text-6xl">{title ?? dict.home.faqTitle}</h2>
+          <Eyebrow>{dict.home.faqEyebrow}</Eyebrow>
+          <h2 className="text-[2.5rem] md:text-6xl">{title ?? dict.home.faqTitle}</h2>
         </div>
         <div className="border-t border-line lg:col-span-8">
           {items.map((item) => (
@@ -62,14 +62,14 @@ export async function FaqJsonLd({ locale }: { locale: Locale }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-export async function ContactsBlock({ dict, locale, index }: { dict: Dictionary; locale: Locale; index?: number }) {
+export async function ContactsBlock({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   const s = await getSettings();
   return (
     <Section className="pt-0">
       <Container>
         <SectionHeading
           eyebrow={dict.home.contactsEyebrow}
-          index={index}
+         
           title={dict.home.contactsTitle}
           action={<ButtonLink href={localizedPath(locale, "contact")} variant="secondary">{dict.nav.contact}</ButtonLink>}
         />

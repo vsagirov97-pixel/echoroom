@@ -53,10 +53,9 @@ export function Section({ className, ...props }: ComponentProps<"section">) {
   return <section className={clsx("py-16 md:py-24", className)} {...props} />;
 }
 
-export function Eyebrow({ children, index, className }: { children: ReactNode; index?: number; className?: string }) {
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={clsx("kicker mb-5 flex items-center gap-3", !className?.includes("text-") && "text-accent-ink", className)}>
-      {index != null && <span className="tabular-nums">({String(index).padStart(2, "0")})</span>}
+    <p className={clsx("eyebrow mb-4 md:mb-5", !className?.includes("text-") && "text-accent-ink", className)}>
       {children}
     </p>
   );
@@ -64,7 +63,6 @@ export function Eyebrow({ children, index, className }: { children: ReactNode; i
 
 export function SectionHeading({
   eyebrow,
-  index,
   title,
   subtitle,
   align = "left",
@@ -72,7 +70,6 @@ export function SectionHeading({
   as: As = "h2",
 }: {
   eyebrow?: string;
-  index?: number;
   title: string;
   subtitle?: string;
   align?: "left" | "center";
@@ -86,14 +83,14 @@ export function SectionHeading({
         align === "center" ? "items-center text-center" : clsx("lg:grid lg:grid-cols-12 lg:gap-8", subtitle ? "lg:items-start" : "lg:items-end"),
       )}
     >
-      <div className={clsx(align === "center" ? "max-w-2xl" : "lg:col-span-7")}>
-        {eyebrow && <Eyebrow index={index}>{eyebrow}</Eyebrow>}
+      <div className={clsx(align === "center" ? "max-w-2xl" : subtitle || action ? "lg:col-span-7" : "lg:col-span-12")}>
+        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <As className={clsx("text-fg", As === "h1" ? "text-5xl md:text-7xl" : "text-[2.5rem] text-balance md:text-6xl lg:text-7xl")}>
           {nb(title)}
         </As>
       </div>
       {(subtitle || action) && (
-        <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5", align === "left" && (subtitle ? eyebrow && "lg:pt-10" : "lg:pb-3"))}>
+        <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5", align === "left" && (subtitle ? eyebrow && "lg:pt-12" : "lg:pb-3"))}>
           {subtitle && <p className="max-w-lg text-base text-pretty text-muted md:text-lg">{nb(subtitle)}</p>}
           {action}
         </div>
