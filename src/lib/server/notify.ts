@@ -61,6 +61,27 @@ async function deliver(m: { channel: string; recipient: string; subject: string 
 }
 
 /**
+ * People and groups that wrote to the bot in the last day (Telegram keeps no more), newest first.
+ * Shown to the admin when a test message fails, so that the right TELEGRAM_CHAT_ID can simply be copied.
+ */
+export async function telegramChats(): Promise<{ id: string; name: string }[]> {
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/getUpdates`, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return [];
+    type Chat = { id: number; first_name?: string; last_name?: string; title?: string };
+    const data = (await res.json()) as { result?: { message?: { chat: Chat }; my_chat_member?: { chat: Chat } }[] };
+    const chats = new Map<string, string>();
+    for (const u of (data.result ?? []).reverse()) {
+      const c = u.message?.chat ?? u.my_chat_member?.chat;
+      if (c && !chats.has(String(c.id))) chats.set(String(c.id), c.title ?? ([c.first_name, c.last_name].filter(Boolean).join(" ") || "без имени"));
+    }
+    return [...chats].slice(0, 5).map(([id, name]) => ({ id, name }));
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Sends one email right away, bypassing the outbox: for messages whose text must not be stored
  * or shown in Admin → Notifications (password reset links).
  */

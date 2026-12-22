@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { requireUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { disconnect, googleBusy } from "@/lib/server/google-calendar";
-import { channels, ownerEmail, processOutbox } from "@/lib/server/notify";
+import { channels, ownerEmail, processOutbox, telegramChats } from "@/lib/server/notify";
 import { siteName } from "@/lib/server/site-name";
 import type { FormState } from "./actions";
 
@@ -39,5 +39,12 @@ export async function testChannelAction(_: FormState, form: FormData): Promise<F
   await processOutbox(5);
   const after = await db.outboxMessage.findUniqueOrThrow({ where: { id: m.id } });
   refresh();
-  return after.status === "SENT" ? { ok: `Отправлено на ${recipient}.` } : { error: `Не отправлено: ${after.lastError ?? after.status}` };
+  if (after.status === "SENT") return { ok: `Отправлено на ${recipient}.` };
+  const failed = `Не отправлено: ${after.lastError ?? after.status}`;
+  if (channel === "EMAIL") return { error: failed };
+  const chats = await telegramChats();
+  const hint = chats.length
+    ? `Боту писали: ${chats.map((c) => `${c.name}, номер ${c.id}`).join("; ")}. Нужный номер вставьте в TELEGRAM_CHAT_ID.`
+    : "Откройте своего бота в Telegram, отправьте ему любое сообщение и повторите: здесь появится ваш номер.";
+  return { error: `${failed}. Сайт отправлял на номер ${recipient}. ${hint}` };
 }
