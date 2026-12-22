@@ -13,7 +13,8 @@ import { rateLimit } from "./rate-limit";
 import { verifyTurnstile } from "./turnstile";
 import { forgetSnapshot, loadSnapshot, type Snapshot } from "./availability-snapshot";
 import { getBusy, getSchedule, mayHoldSlot, releaseExpiredHolds } from "./schedule";
-import { channels, enqueue, ownerEmail } from "./notify";
+import { enqueue, ownerEmail } from "./notify";
+import { telegramOwner } from "./telegram-api";
 import { clientMessage, formatWhen, ownerNewBooking } from "./notify-templates";
 
 /** Version of the privacy text the visitor agreed to. Bump when the policy changes. */
@@ -125,7 +126,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
   const serviceTitle = service.title.ru;
   const clientServiceTitle = service.title[locale];
   const tz = schedule.timezone;
-  const site = await siteName();
+  const [site, telegramChat] = await Promise.all([siteName(), telegramOwner()]);
 
   try {
     const booking = await db.$transaction(async (tx) => {
@@ -171,8 +172,8 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
       const to = ownerEmail();
       await enqueue(tx, [
         ...(to ? [{ channel: "EMAIL" as const, kind: "booking.created.owner", bookingId: b.id, recipient: to, subject: owner.subject, body: owner.body }] : []),
-        ...(channels.telegram()
-          ? [{ channel: "TELEGRAM" as const, kind: "booking.created.owner", bookingId: b.id, recipient: process.env.TELEGRAM_CHAT_ID!, body: owner.body }]
+        ...(telegramChat
+          ? [{ channel: "TELEGRAM" as const, kind: "booking.created.owner", bookingId: b.id, recipient: telegramChat, body: owner.body }]
           : []),
         { channel: "EMAIL" as const, kind: "booking.created.client", bookingId: b.id, recipient: email, subject: toClient.subject, body: toClient.body },
       ]);

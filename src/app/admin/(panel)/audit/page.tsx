@@ -42,6 +42,8 @@ const actionLabel: Record<string, string> = {
   "equipment.photo_remove": "Удалено фото оборудования",
   "google.connect": "Подключён Google Календарь",
   "google.disconnect": "Отключён Google Календарь",
+  "telegram.connect": "Включён Telegram-бот",
+  "telegram.disconnect": "Выключен Telegram-бот",
   "booking.anonymize": "Удалены личные данные из заявки",
   "privacy.anonymize": "Удалены личные данные по запросу",
   "privacy.export": "Выгружены личные данные по запросу",

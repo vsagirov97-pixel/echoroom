@@ -499,3 +499,39 @@ model Integration {
   lastErrorAt     DateTime?
   updatedAt       DateTime  @updatedAt
 }
+
+// ——— Telegram bot ———
+
+/// The studio's bot (single row, id = 1). The token itself lives only in the environment.
+model TelegramBot {
+  id            Int       @id @default(1)
+  username      String?
+  /// Set when Telegram was told where to deliver messages, i.e. the bot answers clients
+  enabledAt     DateTime?
+  /// Who gets requests and questions: linked by opening the bot with a one-time code
+  ownerChatId   String?
+  ownerName     String?
+  linkCodeHash  String?
+  linkExpiresAt DateTime?
+  updatedAt     DateTime  @updatedAt
+}
+
+/// Language chosen by a person writing to the bot. Message texts are never stored.
+model TelegramChat {
+  id        String   @id
+  locale    String
+  updatedAt DateTime @updatedAt
+
+  @@index([updatedAt])
+}
+
+/// Which client a message shown to the owner came from, so that a reply finds its way back.
+model TelegramRelay {
+  ownerChatId String
+  messageId   Int
+  chatId      String
+  createdAt   DateTime @default(now())
+
+  @@id([ownerChatId, messageId])
+  @@index([createdAt])
+}

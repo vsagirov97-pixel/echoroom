@@ -69,7 +69,7 @@ git pull && docker compose up -d --build
 | Что | Переменные | Где проверить |
 |---|---|---|
 | Почта (любой SMTP: Brevo, Mailjet, почта хостинга) | `SMTP_*`, `MAIL_FROM`, `OWNER_NOTIFY_EMAIL` | Админка → Интеграции → «Отправить тестовое письмо» |
-| Telegram-бот | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Админка → Интеграции |
+| Telegram-бот | `TELEGRAM_BOT_TOKEN` | Админка → Интеграции → «Включить бота» |
 | Google Calendar | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` + адрес перенаправления `https://ДОМЕН/api/admin/google/callback` в Google Cloud | Админка → Интеграции → «Подключить» |
 | Хранилище файлов Cloudflare R2 / S3 | `STORAGE_DRIVER=s3`, `S3_*` (бакет приватный) | Загрузите трек в портфолио |
 | Cloudflare Turnstile | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (до сборки), `TURNSTILE_SECRET_KEY` | Форма заявки показывает проверку |

@@ -3,8 +3,11 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/server/auth";
 import { channels, ownerEmail } from "@/lib/server/notify";
 import { getIntegration, googleConfigured, redirectUri } from "@/lib/server/google-calendar";
-import { disconnectGoogleAction, testChannelAction, testGoogleAction } from "../../integration-actions";
+import { db } from "@/lib/server/db";
+import { telegramToken } from "@/lib/server/telegram-api";
+import { connectTelegramAction, disconnectGoogleAction, disconnectTelegramAction, testChannelAction, testGoogleAction } from "../../integration-actions";
 import { ActionForm } from "@/components/admin/Forms";
+import { TelegramConnect } from "@/components/admin/TelegramConnect";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { Loading, PageTitle, Panel } from "@/components/admin/ui";
 import { fmtDateTime } from "@/components/admin/labels";
@@ -41,6 +44,8 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const me = await requireUser(["OWNER", "ADMIN"]);
   const sp = await searchParams;
   const g = await getIntegration();
+  const bot = await db.telegramBot.findUnique({ where: { id: 1 } });
+  const botOn = Boolean(bot?.enabledAt && bot.ownerChatId);
   const configured = googleConfigured();
   const connected = configured && Boolean(g?.refreshTokenEnc);
   const msg = typeof sp.google === "string" ? googleMsg[sp.google] : undefined;
@@ -64,15 +69,48 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           )}
         </Panel>
 
-        <Panel title="Telegram">
-          <Status ok={channels.telegram()}>{channels.telegram() ? "Telegram настроен" : "Telegram не настроен"}</Status>
-          <p className="mt-2 text-sm text-muted">Создайте бота через @BotFather, добавьте его в чат и укажите токен и id чата.</p>
-          <Env names={["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"]} />
-          {channels.telegram() && (
-            <ActionForm action={testChannelAction} className="mt-4">
-              <input type="hidden" name="channel" value="TELEGRAM" />
-              <button type="submit" className={btn}>Отправить тестовое сообщение</button>
-            </ActionForm>
+        <Panel title="Telegram-бот">
+          {!telegramToken() ? (
+            <>
+              <Status ok={false}>Telegram не настроен</Status>
+              <p className="mt-2 text-sm text-muted">Создайте бота через @BotFather и задайте его токен на сервере. После этого здесь появится кнопка «Включить бота».</p>
+              <Env names={["TELEGRAM_BOT_TOKEN"]} />
+            </>
+          ) : (
+            <>
+              <Status ok={botOn}>{botOn ? "Бот работает" : bot?.enabledAt ? "Остался один шаг: нажмите «Старт» в боте" : "Бот выключен"}</Status>
+              <p className="mt-2 text-sm text-muted">
+                Показывает клиентам цены, ответы на вопросы и контакты с сайта, а их вопросы и новые заявки присылает вам. Чтобы ответить клиенту, нажмите в Telegram «Ответить» на его сообщении.
+              </p>
+              {botOn && (
+                <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[140px_1fr]">
+                  <dt className="text-subtle">Бот</dt><dd><a href={`https://t.me/${bot?.username}`} target="_blank" rel="noreferrer" className="underline">@{bot?.username}</a></dd>
+                  <dt className="text-subtle">Получатель</dt><dd>{bot?.ownerName}</dd>
+                </dl>
+              )}
+              <div className="mt-4 flex flex-wrap items-start gap-2">
+                {botOn && (
+                  <ActionForm action={testChannelAction}>
+                    <input type="hidden" name="channel" value="TELEGRAM" />
+                    <button type="submit" className={btn}>Отправить тестовое сообщение</button>
+                  </ActionForm>
+                )}
+                {me.role === "OWNER" ? (
+                  <>
+                    <TelegramConnect key={String(botOn)} action={connectTelegramAction} label={botOn ? "Подключить другой Telegram" : "Включить бота"} className={botOn ? btn : "inline-flex h-11 items-center rounded-full bg-fg px-6 font-semibold text-canvas hover:bg-ink"} />
+                    {bot?.enabledAt && (
+                      <form action={disconnectTelegramAction}>
+                        <ConfirmButton message="Выключить бота? Клиентам он перестанет отвечать, а заявки не будут приходить в Telegram." className="inline-flex h-10 items-center rounded-full border border-danger/40 px-5 text-sm font-semibold text-danger hover:bg-danger/5">
+                          Выключить
+                        </ConfirmButton>
+                      </form>
+                    )}
+                  </>
+                ) : (
+                  !botOn && <p className="text-sm">Включить может владелец.</p>
+                )}
+              </div>
+            </>
           )}
         </Panel>
 

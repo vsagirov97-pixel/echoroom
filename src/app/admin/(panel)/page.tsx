@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
 import { channels, deliverDueLater, ownerEmail } from "@/lib/server/notify";
+import { telegramOwner } from "@/lib/server/telegram-api";
 import { getSchedule } from "@/lib/server/schedule";
 import { Loading, PageTitle, Panel, StatusBadge } from "@/components/admin/ui";
 import { fmtDateTime, fmtRange } from "@/components/admin/labels";
@@ -33,7 +34,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
       </>
     );
   }
-  deliverDueLater(); // retries of failed notifications
+  await deliverDueLater(); // retries of failed notifications
   const now = new Date();
   const week = new Date(now.getTime() + 7 * 86_400_000);
   const [counts, upcoming, recent, schedule, failed, draftPrices, settings, gdpr] = await Promise.all([
@@ -46,6 +47,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
     db.siteSettings.findUnique({ where: { id: 1 } }),
     db.dataRequest.count({ where: { status: "VERIFIED" } }),
   ]);
+  const telegramChat = await telegramOwner();
   const hasContacts = Boolean(settings && (settings.phone || settings.email) && settings.address);
   const count = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
 
@@ -54,7 +56,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Record<string
     { ok: draftPrices === 0, href: "/admin/services", text: draftPrices ? `Подтвердите цены: ${draftPrices} помечены как предварительные` : "Цены подтверждены" },
     { ok: hasContacts, href: "/admin/settings", text: hasContacts ? "Контакты студии заполнены" : "Заполните контакты и адрес студии" },
     { ok: Boolean(ownerEmail()) && channels.email(), href: "/admin/integrations", text: "Email-уведомления владельцу (SMTP_HOST, MAIL_FROM, OWNER_NOTIFY_EMAIL)" },
-    { ok: channels.telegram(), href: "/admin/integrations", text: "Telegram-уведомления (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) — необязательно" },
+    { ok: Boolean(telegramChat), href: "/admin/integrations", text: "Telegram-бот: заявки и вопросы клиентов приходят вам в Telegram — необязательно" },
     { ok: gdpr === 0, href: "/admin/privacy", text: gdpr ? `Запросы о персональных данных ждут ответа: ${gdpr}` : "Нет открытых запросов о персональных данных" },
     { ok: failed === 0, href: "/admin/notifications", text: failed ? `Есть неотправленные уведомления: ${failed}` : "Все уведомления доставлены или в очереди" },
   ];

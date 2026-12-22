@@ -62,6 +62,9 @@ export default defineConfig({
           SMTP_PORT: "2525",
           MAIL_FROM: "EchoRoom <studio@example.com>",
           OWNER_NOTIFY_EMAIL: "owner@example.com",
+          // Telegram is replaced by a local stand-in from global-setup.
+          TELEGRAM_BOT_TOKEN: "e2e-token",
+          TELEGRAM_API_URL: "http://127.0.0.1:2526",
           SITE_URL: baseURL,
         },
       },

@@ -31,7 +31,7 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
   const page = Math.min(pages, Math.max(1, Math.floor(Number(sp.page)) || 1));
   const bookings = await db.booking.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE });
   const pageHref = (n: number) => `/admin/bookings?${new URLSearchParams({ ...(status ? { status } : {}), ...(q ? { q } : {}), page: String(n) })}`;
-  deliverDueLater();
+  await deliverDueLater();
 
   return (
     <>

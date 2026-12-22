@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
 import { channels, deliverDueLater, RESEND_DAYS, unsentWhere } from "@/lib/server/notify";
+import { telegramOwner } from "@/lib/server/telegram-api";
 import { retryAllOutboxAction, retryOutboxAction } from "../../actions";
 import { Loading, PageTitle, Panel } from "@/components/admin/ui";
 import { fmtDateTime, outboxLabel } from "@/components/admin/labels";
@@ -16,13 +17,14 @@ async function List() {
     db.outboxMessage.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
     db.outboxMessage.count({ where: unsentWhere() }),
   ]);
-  deliverDueLater();
+  const telegramChat = await telegramOwner();
+  await deliverDueLater();
   return (
     <>
       <PageTitle>Уведомления</PageTitle>
       <Panel className="mb-6">
         <p className="text-sm">
-          Email: <strong>{channels.email() ? "подключён" : "не подключён"}</strong> · Telegram: <strong>{channels.telegram() ? "подключён" : "не подключён"}</strong>
+          Email: <strong>{channels.email() ? "подключён" : "не подключён"}</strong> · Telegram: <strong>{telegramChat ? "подключён" : "не подключён"}</strong>
         </p>
         <p className="mt-1 text-sm text-muted">Пока канал не подключён, сообщения сохраняются здесь со статусом «Канал не подключён» — заявки при этом не теряются.</p>
         {unsent > 0 && (

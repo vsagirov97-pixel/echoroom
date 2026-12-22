@@ -1,8 +1,9 @@
 import "server-only";
-import { after } from "next/server";
+import { after, connection } from "next/server";
 import nodemailer, { type Transporter } from "nodemailer";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
+import { telegram, telegramToken } from "./telegram-api";
 
 /**
  * Outbox pattern: messages are written in the SAME transaction as the booking, then
@@ -10,7 +11,7 @@ import { db } from "./db";
  *
  * Channels are optional and configured by environment variables (server-side only):
  *   Email:    SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, MAIL_FROM, OWNER_NOTIFY_EMAIL
- *   Telegram: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+ *   Telegram: TELEGRAM_BOT_TOKEN; the owner's chat is linked in Admin → Integrations (see telegram-bot.ts)
  * When a channel isn't configured, its messages are marked SKIPPED and shown in the admin panel.
  */
 
@@ -19,7 +20,7 @@ type NewMessage = { channel: "EMAIL" | "TELEGRAM"; kind: string; bookingId?: str
 
 export const channels = {
   email: () => Boolean(process.env.SMTP_HOST && process.env.MAIL_FROM),
-  telegram: () => Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
+  telegram: () => Boolean(telegramToken()),
 };
 
 export const ownerEmail = () => process.env.OWNER_NOTIFY_EMAIL || null;
@@ -51,34 +52,7 @@ async function deliver(m: { channel: string; recipient: string; subject: string 
     await mailer().sendMail({ from: process.env.MAIL_FROM, to: m.recipient, subject: m.subject ?? "", text: m.body });
     return;
   }
-  const res = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: m.recipient, text: m.body, disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) throw new Error(`Telegram ${res.status}: ${(await res.text()).slice(0, 200)}`);
-}
-
-/**
- * People and groups that wrote to the bot in the last day (Telegram keeps no more), newest first.
- * Shown to the admin when a test message fails, so that the right TELEGRAM_CHAT_ID can simply be copied.
- */
-export async function telegramChats(): Promise<{ id: string; name: string }[]> {
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/getUpdates`, { signal: AbortSignal.timeout(10_000) });
-    if (!res.ok) return [];
-    type Chat = { id: number; first_name?: string; last_name?: string; title?: string };
-    const data = (await res.json()) as { result?: { message?: { chat: Chat }; my_chat_member?: { chat: Chat } }[] };
-    const chats = new Map<string, string>();
-    for (const u of (data.result ?? []).reverse()) {
-      const c = u.message?.chat ?? u.my_chat_member?.chat;
-      if (c && !chats.has(String(c.id))) chats.set(String(c.id), c.title ?? ([c.first_name, c.last_name].filter(Boolean).join(" ") || "без имени"));
-    }
-    return [...chats].slice(0, 5).map(([id, name]) => ({ id, name }));
-  } catch {
-    return [];
-  }
+  await telegram("sendMessage", { chat_id: m.recipient, text: m.body, link_preview_options: { is_disabled: true } });
 }
 
 /**
@@ -136,7 +110,10 @@ export async function processOutbox(limit = 20) {
  * Delivers whatever is due after the current response has been sent. Called from admin pages, so retries
  * don't wait for the scheduler (which may run only once a day on a free hosting plan).
  */
-export function deliverDueLater() {
+export async function deliverDueLater() {
+  // Only for a real visit: while Next prefetches a page for the menu, network calls are refused
+  // and a message picked up there would be put off until the next retry.
+  await connection();
   after(() => processOutbox().catch((e) => console.error("[outbox]", e)));
 }
 

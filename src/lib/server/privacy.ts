@@ -253,6 +253,8 @@ export async function runRetention(now = new Date()) {
   await db.$transaction([
     db.loginAttempt.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 90 * day) } } }),
     db.authSession.deleteMany({ where: { expiresAt: { lt: now } } }),
+    db.telegramChat.deleteMany({ where: { updatedAt: { lt: new Date(now.getTime() - 365 * day) } } }),
+    db.telegramRelay.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 90 * day) } } }),
     db.passwordReset.deleteMany({ where: { expiresAt: { lt: now } } }),
     db.rateLimitBucket.deleteMany({ where: { windowStart: { lt: new Date(now.getTime() - 2 * day) } } }),
     db.dataRequest.deleteMany({ where: { status: "UNVERIFIED", expiresAt: { lt: new Date(now.getTime() - 30 * day) } } }),

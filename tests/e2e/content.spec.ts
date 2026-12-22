@@ -6,6 +6,7 @@ import { adminLogin, createBookingViaApi } from "./api";
 import { restore, snapshot, withDb } from "./db";
 import { makeWav, pngCover } from "./media-files";
 import { waitForMail } from "./mailbox";
+import { telegramCalls, waitForTelegram } from "./telegram";
 import { readFileSync } from "node:fs";
 import { categorySlug, localizedPath } from "@/i18n/config";
 import ru from "@/messages/ru.json";
@@ -697,7 +698,7 @@ test("integrations: honest status without keys, test email really sent, Google c
   await adminLogin(page);
   await page.goto("/admin/integrations");
   await expect(page.getByText("Почта настроена")).toBeVisible();
-  await expect(page.getByText("Telegram не настроен")).toBeVisible();
+  await expect(page.getByText("Бот выключен")).toBeVisible();
   await expect(page.getByText("Не настроено на сервере")).toBeVisible();
   await expect(page.getByText(/\/api\/admin\/google\/callback/)).toBeVisible(); // redirect URI to register in Google
   await expect(page.getByRole("link", { name: "Подключить Google Calendar" })).toHaveCount(0);
@@ -710,6 +711,58 @@ test("integrations: honest status without keys, test email really sent, Google c
   await page.goto("/api/admin/google/connect");
   await expect(page).toHaveURL(/\/admin\/integrations\?google=not_configured/);
   await expect(page.getByRole("status")).toHaveText("Сначала нужно задать ключи Google на сервере.");
+});
+
+test("telegram bot: switch on, link the owner, answer a client, pass a question and the reply", async ({ page, request, baseURL }) => {
+  const OWNER = 99001;
+  const CLIENT = 99002;
+  await adminLogin(page);
+  await page.goto("/admin/integrations");
+  await page.getByRole("button", { name: "Включить бота" }).click();
+  const link = page.getByRole("link", { name: "Открыть бота и нажать «Старт»" });
+  await expect(link).toHaveAttribute("href", /^https:\/\/t\.me\/e2e_studio_bot\?start=[\w-]{32}$/);
+  const code = new URL((await link.getAttribute("href"))!).searchParams.get("start");
+
+  const hook = (await telegramCalls()).findLast((c) => c.method === "setWebhook")!.payload;
+  expect(hook.url).toBe(`${baseURL}/api/telegram`);
+  const deliver = async (update: object) =>
+    expect((await request.post("/api/telegram", { data: update, headers: { "x-telegram-bot-api-secret-token": String(hook.secret_token) } })).status()).toBe(200);
+  const message = (id: number, first_name: string, text: string, extra = {}) => ({
+    message: { message_id: Math.floor(Math.random() * 1e6), chat: { id, type: "private" }, from: { first_name, language_code: "en" }, text, ...extra },
+  });
+
+  // Strangers can't pretend to be Telegram.
+  expect((await request.post("/api/telegram", { data: message(OWNER, "X", `/start ${code}`) })).status()).toBe(401);
+
+  await deliver(message(OWNER, "Владелец", `/start ${code}`));
+  await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && String(c.payload.text).startsWith("Готово"));
+  await page.reload();
+  await expect(page.getByText("Бот работает")).toBeVisible();
+  await expect(page.getByRole("link", { name: "@e2e_studio_bot" })).toBeVisible();
+  await page.getByRole("button", { name: "Отправить тестовое сообщение" }).click();
+  await expect(page.getByText("Отправлено, проверьте Telegram.")).toBeVisible();
+
+  // A new request on the site reaches the owner's Telegram.
+  const { body: created } = await createBookingViaApi(request, { serviceId: "lyrics" });
+  await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && String(c.payload.text).includes(created.ref));
+
+  // The client picks a language and sees the same prices as on the site.
+  await deliver({ callback_query: { id: "1", data: "lang:lv", from: { first_name: "Anna" }, message: { message_id: 5, chat: { id: CLIENT, type: "private" } } } });
+  await deliver({ callback_query: { id: "2", data: "prices", from: { first_name: "Anna" }, message: { message_id: 5, chat: { id: CLIENT, type: "private" } } } });
+  const prices = await waitForTelegram((c) => c.method === "editMessageText" && c.payload.chat_id === String(CLIENT) && String(c.payload.text).includes("€"));
+  expect(JSON.stringify(prices.payload.reply_markup)).toContain(`${baseURL}${localizedPath("lv", "booking")}`);
+
+  // Question → owner; reply → client.
+  await deliver(message(CLIENT, "Anna", "Vai var atnest savu mikrofonu?"));
+  await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && String(c.payload.text).includes("savu mikrofonu"));
+  const relayId = await withDb(async (c) => (await c.query(`SELECT "messageId" FROM "TelegramRelay" WHERE "chatId" = $1`, [String(CLIENT)])).rows[0].messageId);
+  await deliver(message(OWNER, "Владелец", "Jā, protams", { reply_to_message: { message_id: relayId } }));
+  await waitForTelegram((c) => c.method === "copyMessage" && c.payload.chat_id === String(CLIENT));
+
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Выключить" }).click();
+  await expect(page.getByText("Бот выключен")).toBeVisible();
+  expect((await telegramCalls()).at(-1)!.method).toBe("deleteWebhook");
 });
 
 test("editor role can manage the portfolio but not prices or bookings", async ({ page }) => {

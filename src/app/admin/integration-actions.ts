@@ -4,8 +4,10 @@ import { refresh } from "next/cache";
 import { requireUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { disconnect, googleBusy } from "@/lib/server/google-calendar";
-import { channels, ownerEmail, processOutbox, telegramChats } from "@/lib/server/notify";
+import { channels, ownerEmail, processOutbox } from "@/lib/server/notify";
 import { siteName } from "@/lib/server/site-name";
+import { TelegramError, telegramOwner } from "@/lib/server/telegram-api";
+import { connectBot, disconnectBot } from "@/lib/server/telegram-bot";
 import type { FormState } from "./actions";
 
 export async function disconnectGoogleAction() {
@@ -31,20 +33,37 @@ export async function testChannelAction(_: FormState, form: FormData): Promise<F
   const user = await requireUser(["OWNER", "ADMIN"]);
   const channel = form.get("channel") === "TELEGRAM" ? "TELEGRAM" : "EMAIL";
   if (channel === "EMAIL" && !channels.email()) return { error: "Почта не настроена." };
-  if (channel === "TELEGRAM" && !channels.telegram()) return { error: "Telegram не настроен." };
-  const recipient = channel === "EMAIL" ? (ownerEmail() ?? user.email) : process.env.TELEGRAM_CHAT_ID!;
+  const recipient = channel === "EMAIL" ? (ownerEmail() ?? user.email) : await telegramOwner();
+  if (!recipient) return { error: "Telegram не подключён." };
   const m = await db.outboxMessage.create({
     data: { channel, kind: "test", recipient, subject: `${await siteName()}: тестовое сообщение`, body: "Если вы это читаете, уведомления работают." },
   });
   await processOutbox(5);
   const after = await db.outboxMessage.findUniqueOrThrow({ where: { id: m.id } });
   refresh();
-  if (after.status === "SENT") return { ok: `Отправлено на ${recipient}.` };
-  const failed = `Не отправлено: ${after.lastError ?? after.status}`;
-  if (channel === "EMAIL") return { error: failed };
-  const chats = await telegramChats();
-  const hint = chats.length
-    ? `Боту писали: ${chats.map((c) => `${c.name}, номер ${c.id}`).join("; ")}. Нужный номер вставьте в TELEGRAM_CHAT_ID.`
-    : "Откройте своего бота в Telegram, отправьте ему любое сообщение и повторите: здесь появится ваш номер.";
-  return { error: `${failed}. Сайт отправлял на номер ${recipient}. ${hint}` };
+  if (after.status !== "SENT") return { error: `Не отправлено: ${after.lastError ?? after.status}` };
+  return { ok: channel === "EMAIL" ? `Отправлено на ${recipient}.` : "Отправлено, проверьте Telegram." };
+}
+
+export type ConnectState = { url?: string; error?: string } | undefined;
+
+/** Switches the bot on and returns a one-time link that links the owner's Telegram. */
+export async function connectTelegramAction(): Promise<ConnectState> {
+  const user = await requireUser(["OWNER"]);
+  try {
+    const url = await connectBot();
+    await db.auditLog.create({ data: { userId: user.id, action: "telegram.connect", entity: "Integration", entityId: "telegram" } });
+    return { url };
+  } catch (e) {
+    console.error("[telegram]", e instanceof Error ? e.message : e);
+    if (e instanceof TelegramError && (e.code === 401 || e.code === 404)) return { error: "Telegram не принял токен. Скопируйте его в @BotFather ещё раз, вставьте в TELEGRAM_BOT_TOKEN и перезапустите сайт." };
+    return { error: `Не получилось включить бота: ${e instanceof TelegramError ? e.message : "нет связи с Telegram"}.` };
+  }
+}
+
+export async function disconnectTelegramAction() {
+  const user = await requireUser(["OWNER"]);
+  await disconnectBot();
+  await db.auditLog.create({ data: { userId: user.id, action: "telegram.disconnect", entity: "Integration", entityId: "telegram" } });
+  refresh();
 }
