@@ -24,7 +24,7 @@
 2. Там же: **Storage → Create → Blob** → **Create** → **Connect** к проекту. Это хранилище для аудио портфолио и фото студии.
 3. **Deployments** → у последнего деплоя меню **⋯ → Redeploy**.
 
-Сборка займёт 2–4 минуты. В логе сборки должны быть строки `environment OK`, `All migrations have been successfully applied`, `owner account created`.
+Первая сборка займёт 2–4 минуты, следующие — около минуты. В логе первой сборки должны быть строки `environment OK`, `All migrations have been successfully applied`, `owner account created`.
 
 ## 3. Проверка
 Откройте адрес проекта (**Visit**). Админка — `/admin`, вход по `ADMIN_EMAIL` / `ADMIN_PASSWORD`.

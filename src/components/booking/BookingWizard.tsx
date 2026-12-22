@@ -513,7 +513,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
               <input type="checkbox" checked={contact.consent} onChange={(e) => setContact({ ...contact, consent: e.target.checked })} className="mt-0.5 accent-accent" />
               <span className="text-muted">
                 {t.fields.consent}{" "}
-                <Link href={privacyHref} className="text-accent-ink underline-offset-2 hover:underline" target="_blank">
+                <Link href={privacyHref} className="text-accent-ink underline underline-offset-2" target="_blank">
                   ↗
                 </Link>
               </span>

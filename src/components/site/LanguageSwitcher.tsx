@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePublicPath } from "@/lib/use-public-path";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { ChevronDown, Globe } from "lucide-react";
 import { localeNames, locales, switchLocalePath, type Locale } from "@/i18n/config";
-import { toPublicPath } from "@/i18n/config";
 
 function remember(l: Locale) {
   document.cookie = `locale=${l}; path=/; max-age=31536000; samesite=lax`;
@@ -23,7 +22,7 @@ export function LanguageSwitcher({
   variant?: "dropdown" | "inline";
   className?: string;
 }) {
-  const pathname = toPublicPath(usePathname());
+  const pathname = usePublicPath();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 

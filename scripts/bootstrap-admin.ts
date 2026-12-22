@@ -6,7 +6,7 @@
 import { hash } from "@node-rs/argon2";
 import { db } from "./db";
 
-async function main() {
+export async function bootstrapAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD ?? "";
   if (!email || !password) {
@@ -25,4 +25,4 @@ async function main() {
   console.log(`[bootstrap-admin] owner account created: ${email}`);
 }
 
-main().finally(() => db.$disconnect());
+if (process.argv[1]?.endsWith("bootstrap-admin.ts")) bootstrapAdmin().finally(() => db.$disconnect());

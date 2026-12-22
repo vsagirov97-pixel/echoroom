@@ -20,7 +20,7 @@ import { randomToken } from "./crypto";
  * and supports Range requests.
  * Uploads are first streamed to a local temp file (size cap + file-type check), then stored.
  */
-const ROOT = path.resolve(process.env.UPLOAD_DIR ?? ".data/uploads");
+const ROOT = path.resolve(/* turbopackIgnore: true */ process.env.UPLOAD_DIR ?? ".data/uploads");
 
 export const LIMITS = { AUDIO: 100 * 1024 * 1024, IMAGE: 10 * 1024 * 1024 } as const;
 
@@ -99,13 +99,13 @@ const local: Driver = {
   },
   async info(key) {
     try {
-      return { size: (await stat(resolveKey(key))).size };
+      return { size: (await stat(/* turbopackIgnore: true */ resolveKey(key))).size };
     } catch {
       return null;
     }
   },
   async read(key, range) {
-    return Readable.toWeb(createReadStream(resolveKey(key), range)) as ReadableStream<Uint8Array>;
+    return Readable.toWeb(createReadStream(/* turbopackIgnore: true */ resolveKey(key), range)) as ReadableStream<Uint8Array>;
   },
   async remove(key) {
     await rm(resolveKey(key), { force: true });

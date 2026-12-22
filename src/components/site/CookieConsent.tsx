@@ -84,7 +84,7 @@ export function CookieConsent({ labels, policyHref }: { labels: Labels; policyHr
         </h2>
         <p className="mt-2 text-sm text-muted">
           {labels.text}{" "}
-          <Link href={policyHref} className="text-accent-ink underline-offset-2 hover:underline">
+          <Link href={policyHref} className="text-accent-ink underline underline-offset-2">
             {labels.policy}
           </Link>
         </p>

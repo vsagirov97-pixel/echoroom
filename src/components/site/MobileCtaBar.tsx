@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePublicPath } from "@/lib/use-public-path";
 import { CalendarCheck } from "lucide-react";
 import { localizedPath, type Locale } from "@/i18n/config";
-import { toPublicPath } from "@/i18n/config";
 import { buttonClass } from "@/components/ui";
 
 /** Sticky bottom CTA on phones. Hidden on the booking page itself. */
 export function MobileCtaBar({ locale, label, secondary }: { locale: Locale; label: string; secondary?: { href: string; label: string; icon: React.ReactNode } }) {
-  const pathname = toPublicPath(usePathname());
+  const pathname = usePublicPath();
   const bookingHref = localizedPath(locale, "booking");
   if (pathname.startsWith(bookingHref)) return null;
   return (

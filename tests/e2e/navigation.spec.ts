@@ -92,3 +92,14 @@ test("home CTAs lead to booking with the right service", async ({ page }) => {
   await expect(page).toHaveURL(/service=full-production/);
   await expect(page.getByRole("heading", { name: new RegExp(ru.booking.taskTitle) })).toBeVisible();
 });
+
+test("a click during hydration does not make React re-render the page", async ({ page }) => {
+  // Clicks the CTA the moment the router can handle it, while other parts are still hydrating.
+  // The `problems` fixture fails the test on a hydration error.
+  for (let i = 0; i < 6; i++) {
+    await page.goto("/ru", { waitUntil: "commit" });
+    await page.getByRole("link", { name: ru.hero.primary }).first().click();
+    await expect(page).toHaveURL(localizedPath("ru", "booking"));
+    await expect(page.getByRole("heading", { name: ru.booking.chooseService })).toBeVisible();
+  }
+});

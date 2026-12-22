@@ -10,7 +10,7 @@ import { seedServices } from "../src/content/services";
 import { seedFaq } from "../src/content/faq-seed";
 import { seedEquipment } from "../src/content/equipment-seed";
 
-async function main() {
+export async function seed() {
   await db.scheduleSettings.upsert({
     where: { id: 1 },
     update: {},
@@ -79,4 +79,5 @@ async function main() {
   console.log(`Seed done: schedule defaults (not confirmed by owner), ${created} new services (prices marked preliminary), site settings.`);
 }
 
-main().finally(() => db.$disconnect());
+// Run directly (`prisma db seed`); scripts/prepare-db.ts imports seed() instead.
+if (process.argv[1]?.endsWith("seed.ts")) seed().finally(() => db.$disconnect());

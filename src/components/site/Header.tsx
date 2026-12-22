@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePublicPath } from "@/lib/use-public-path";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Menu, X } from "lucide-react";
 import { localizedPath, type Locale, type RouteKey } from "@/i18n/config";
-import { toPublicPath } from "@/i18n/config";
 import { buttonClass } from "@/components/ui";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
@@ -27,7 +26,7 @@ type NavLabels = {
 const NAV: RouteKey[] = ["services", "pricing", "portfolio", "about", "contact"];
 
 export function Header({ locale, labels, siteName }: { locale: Locale; labels: NavLabels; siteName: string }) {
-  const pathname = toPublicPath(usePathname());
+  const pathname = usePublicPath();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
