@@ -86,10 +86,10 @@ export default async function HomePage() {
                 </>
               }
             />
-            {/* The order reads down each column */}
-            <ol className="grid gap-x-8 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-6 lg:grid-cols-3 lg:grid-rows-4">
+            {/* The order reads along the rows; the last stage fills the rest of its row */}
+            <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
               {productionStages.map((st, i) => (
-                <li key={i} className="border-t border-line-strong py-3.5 text-lg font-medium">
+                <li key={i} className="border-t border-line-strong py-3.5 text-lg font-medium sm:last:col-span-2">
                   {st.title[locale]}
                 </li>
               ))}
