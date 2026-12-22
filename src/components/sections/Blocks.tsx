@@ -1,6 +1,6 @@
 import { Check, Clock, MapPin, Plus } from "lucide-react";
 import { ButtonLink, Container, Section, SectionHeading } from "@/components/ui";
-import { ContactLinks } from "@/components/site/ContactLinks";
+import { ContactLinks, contactItems } from "@/components/site/ContactLinks";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { nb } from "@/lib/typography";
@@ -61,8 +61,10 @@ export async function FaqJsonLd({ locale }: { locale: Locale }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
+/** Hidden until the owner fills in at least one contact in the admin panel. */
 export async function ContactsBlock({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   const s = await getSettings();
+  if (!hasAnyContact(s)) return null;
   return (
     <Section className="pt-0">
       <Container>
@@ -70,31 +72,29 @@ export async function ContactsBlock({ dict, locale }: { dict: Dictionary; locale
           title={dict.home.contactsTitle}
           action={<ButtonLink href={localizedPath(locale, "contact")} variant="secondary">{dict.nav.contact}</ButtonLink>}
         />
-        {hasAnyContact(s) ? (
-          <div className="grid gap-6 border-t border-line pt-8 md:grid-cols-3">
-            {s.address && (
-              <p className="flex gap-3">
-                <MapPin className="size-5 shrink-0 text-accent-ink" aria-hidden />
-                <span>{s.address[locale]}</span>
-              </p>
-            )}
-            {s.openingHours && (
-              <p className="flex gap-3">
-                <Clock className="size-5 shrink-0 text-accent-ink" aria-hidden />
-                <span className="whitespace-pre-line">{s.openingHours[locale]}</span>
-              </p>
-            )}
-            <ContactLinks />
-          </div>
-        ) : (
-          <p className="border-t border-line pt-8 text-muted">{dict.contact.pending}</p>
-        )}
+        <div className="grid gap-6 border-t border-line pt-8 md:grid-cols-3">
+          {s.address && (
+            <p className="flex gap-3">
+              <MapPin className="size-5 shrink-0 text-accent-ink" aria-hidden />
+              <span>{s.address[locale]}</span>
+            </p>
+          )}
+          {s.openingHours && (
+            <p className="flex gap-3">
+              <Clock className="size-5 shrink-0 text-accent-ink" aria-hidden />
+              <span className="whitespace-pre-line">{s.openingHours[locale]}</span>
+            </p>
+          )}
+          <ContactLinks />
+        </div>
       </Container>
     </Section>
   );
 }
 
-export function FinalCta({ dict, locale }: { dict: Dictionary; locale: Locale }) {
+export async function FinalCta({ dict, locale }: { dict: Dictionary; locale: Locale }) {
+  // A question needs a phone, email or messenger to go to; until one is set it goes through the request form.
+  const askRoute = contactItems(await getSettings()).length ? "contact" : "booking";
   return (
     <section className="inverse py-24 md:py-36">
       <Container className="grid gap-10 lg:grid-cols-12 lg:items-end">
@@ -107,7 +107,7 @@ export function FinalCta({ dict, locale }: { dict: Dictionary; locale: Locale })
             <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
               {dict.home.finalCta}
             </ButtonLink>
-            <ButtonLink href={localizedPath(locale, "contact")} size="lg" variant="outline-light">
+            <ButtonLink href={localizedPath(locale, askRoute)} size="lg" variant="outline-light">
               {dict.home.finalSecondary}
             </ButtonLink>
           </div>

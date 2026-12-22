@@ -15,6 +15,12 @@ const field = (page: Page, label: string) =>
 const choose = (page: Page, group: string, option: string) =>
   page.getByRole("group", { name: group }).getByText(option, { exact: true }).click();
 
+/** Phones fold the services by section; wider screens show them all at once. */
+async function openSection(page: Page, name: string) {
+  const toggle = page.getByRole("button", { name, exact: true });
+  if (await toggle.isVisible()) await toggle.click();
+}
+
 /** The server rejects forms filled in under 3 s as bots; Playwright is faster than any human, so wait like one. */
 async function submitLikeAHuman(page: Page, openedAt: number) {
   const wait = 3500 - (Date.now() - openedAt);
@@ -38,6 +44,7 @@ test("vocal session: service → task → date/time → contacts → review", as
   // Step 1: nothing chosen → validation error, then pick a calendar service.
   await next(page);
   await expect(page.locator("main").getByRole("alert")).toHaveText(t.required);
+  await openSection(page, "Запись вокала");
   await page.getByRole("radio", { name: "Запись вокала под готовый минус" }).check();
   await next(page);
 
@@ -197,11 +204,31 @@ test("no free days → the visitor is told so", async ({ page }, info) => {
   await expect(page.getByText(t.noDays)).toBeVisible();
 });
 
+test("phones: services are folded by section and the choice stays visible", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "sections are folded on phones only");
+  await page.goto(localizedPath("ru", "booking"));
+  await settle(page);
+  const section = page.getByRole("button", { name: /^Запись вокала/ });
+  const duet = page.getByRole("radio", { name: "Запись дуэта" });
+  await expect(duet).toBeHidden();
+  // Folded, the whole step from its title to "Next" is shorter than one screen.
+  const top = (await page.getByRole("heading", { name: t.chooseService }).boundingBox())!;
+  const bottom = (await page.getByRole("button", { name: t.next, exact: true }).boundingBox())!;
+  expect(bottom.y + bottom.height - top.y).toBeLessThan(page.viewportSize()!.height);
+  await section.click();
+  await duet.check();
+  await section.click();
+  await expect(duet).toBeHidden();
+  await expect(section).toContainText("Запись дуэта");
+  await next(page);
+  await expect(page.getByRole("heading", { name: new RegExp(t.taskTitle) })).toContainText("Запись дуэта");
+});
+
 test("booking works in Latvian and English too", async ({ page }) => {
   for (const [locale, heading] of [["lv", /./], ["en", /What would you like/i]] as const) {
     await page.goto(localizedPath(locale, "booking"));
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page.getByRole("radio").first()).toBeVisible();
+    await expect(page.getByRole("radio").filter({ visible: true }).first()).toBeVisible();
     if (locale === "en") await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(heading);
   }
 });

@@ -50,14 +50,14 @@ test("a failed page shows a clear message in the visitor's language and a way ou
     };
   });
   await page.goto("/lv/rezervacija");
-  await expect(page.getByRole("radio").first()).toBeVisible();
+  await expect(page.getByRole("radio").filter({ visible: true }).first()).toBeVisible();
   await page.evaluate(() => (window as unknown as { breakDates: () => void }).breakDates());
-  await page.getByRole("radio").first().dispatchEvent("click"); // re-render → throws
+  await page.getByRole("radio").filter({ visible: true }).first().dispatchEvent("click"); // re-render → throws
   await expect(page.getByRole("heading", { name: "Kaut kas nogāja greizi" })).toBeVisible();
   await expect(page.locator("header")).toBeVisible(); // navigation still works
   await page.evaluate(() => (window as unknown as { fixDates: () => void }).fixDates());
   await page.getByRole("button", { name: "Mēģināt vēlreiz" }).click();
-  await expect(page.getByRole("radio").first()).toBeVisible();
+  await expect(page.getByRole("radio").filter({ visible: true }).first()).toBeVisible();
 });
 
 test("link previews and icons exist", async ({ request }, info) => {

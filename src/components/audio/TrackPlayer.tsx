@@ -148,8 +148,8 @@ export function TrackPlayer({ title, artist, category, coverUrl, src, compareSrc
         </button>
       </div>
 
-      <div className="flex items-center gap-3">
-        <span className="w-10 text-right text-xs tabular-nums text-muted">{fmt(time)}</span>
+      <div className="-my-2 flex items-center gap-3">
+        <span className="w-11 text-right text-sm tabular-nums text-muted">{fmt(time)}</span>
         <input
           type="range"
           min={0}
@@ -159,10 +159,10 @@ export function TrackPlayer({ title, artist, category, coverUrl, src, compareSrc
           onChange={(e) => seek(Number(e.target.value))}
           aria-label={`${labels.seek}: ${title}`}
           aria-valuetext={`${fmt(time)} / ${fmt(duration)}`}
-          className="range flex-1"
+          className="range min-w-0 flex-1"
           style={{ "--progress": `${progress}%` } as React.CSSProperties}
         />
-        <span className="w-10 text-xs tabular-nums text-muted">{fmt(duration)}</span>
+        <span className="w-11 text-sm tabular-nums text-muted">{fmt(duration)}</span>
       </div>
 
       {failed && <p role="alert" className="text-sm text-danger">{labels.error}</p>}

@@ -93,24 +93,26 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      {/* Works */}
-      <Section id="works">
-        <Container>
-          <SectionHeading
-            title={dict.home.worksTitle}
-            subtitle={dict.home.worksSubtitle}
-            action={portfolioTracks.length ? <ButtonLink href={localizedPath(locale, "portfolio")} variant="secondary">{dict.nav.portfolio}</ButtonLink> : undefined}
-          />
-          <PortfolioGrid
-            tracks={portfolioTracks}
-            limit={3}
-            withFilter={false}
-            categoryLabels={dict.portfolio.categories}
-            playerLabels={dict.player}
-            emptyText={dict.home.worksEmpty}
-          />
-        </Container>
-      </Section>
+      {/* Works — hidden until the first track is published */}
+      {portfolioTracks.length > 0 && (
+        <Section id="works">
+          <Container>
+            <SectionHeading
+              title={dict.home.worksTitle}
+              subtitle={dict.home.worksSubtitle}
+              action={<ButtonLink href={localizedPath(locale, "portfolio")} variant="secondary">{dict.nav.portfolio}</ButtonLink>}
+            />
+            <PortfolioGrid
+              tracks={portfolioTracks}
+              limit={3}
+              withFilter={false}
+              categoryLabels={dict.portfolio.categories}
+              playerLabels={dict.player}
+              emptyText={dict.portfolio.empty}
+            />
+          </Container>
+        </Section>
+      )}
 
       {/* Prices */}
       <Section>

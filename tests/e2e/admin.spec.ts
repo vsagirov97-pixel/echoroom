@@ -106,7 +106,7 @@ test("reject a project request without notifying; notes are saved", async ({ pag
   await page.getByRole("navigation", { name: "Админка" }).getByRole("link", { name: "Заявки", exact: true }).click();
   await page.getByRole("searchbox", { name: "Поиск" }).or(page.getByLabel("Поиск")).fill(ref);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("row")).toHaveCount(2); // header + one result
+  await expect(page.getByRole("link", { name: /^ER-/ })).toHaveCount(1); // table row or, on phones, a card
   await page.getByRole("link", { name: ref }).click();
 
   await expect(page.getByText("Песня под ключ на юбилей")).toBeVisible();

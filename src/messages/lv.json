@@ -66,7 +66,7 @@
       },
       {
         "title": "Pieredze nav obligāta",
-        "text": "Palīdzēsim justies brīvi pie mikrofona. Daudzi pie mums ieraksta pirmo reizi."
+        "text": "Palīdzēsim justies brīvi pie mikrofona. Var nākt arī pirmo reizi."
       },
       {
         "title": "Saprotamas cenas",
@@ -90,7 +90,6 @@
     ],
     "worksTitle": "Mūsu darbi",
     "worksSubtitle": "Studijas darbi ar pārslēgu «pirms / pēc». Vienlaikus skan tikai viens ieraksts.",
-    "worksEmpty": "Drīzumā šeit parādīsies mūsu darbu piemēri.",
     "pricesTitle": "Cenas",
     "pricesSubtitle": "Pamata likmes. Gala cena ir atkarīga no uzdevuma un tiek saskaņota ar jums pirms darba sākuma.",
     "pricesAll": "Visas cenas",
@@ -98,7 +97,7 @@
     "steps": [
       {
         "title": "Pieteikums",
-        "text": "Izvēlieties pakalpojumu un aprakstiet uzdevumu vietnē vai saziņas lietotnē."
+        "text": "Izvēlieties pakalpojumu un aprakstiet uzdevumu vietnes veidlapā."
       },
       {
         "title": "Pārrunas",
@@ -125,7 +124,7 @@
     "finalCta": "Pieteikties studijā",
     "servicesTitle": "Ko mēs darām",
     "servicesText": "Septiņi virzieni — no vienas vokāla partijas līdz pilnībā producētai dziesmai. Cenas ir provizoriskas un tiek precizētas pirms darba sākuma.",
-    "aboutTitle": "Mājīgi. Uzmanīgi. Bez steigas.",
+    "aboutTitle": "Vieta, kur jūs sadzirdēs",
     "aboutText": "EchoRoom ir studija vokālistiem, autoriem un māksliniekiem Rīgā. Šeit nesteidzina: sesijā ir laiks iesildīties, izmēģināt un atrast savu skanējumu.",
     "finalSecondary": "Uzdot jautājumu",
     "equipmentTitle": "Ar ko mēs strādājam",

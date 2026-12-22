@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, ArrowRight, Check, CircleCheck, Info, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, Info, Loader2 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui";
 import type { BookingMode } from "@/content/types";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -36,6 +36,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
   const params = useSearchParams();
   const initial = services.find((s) => s.id === params.get("service"))?.id ?? "";
   const [serviceId, setServiceId] = useState(initial);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(initial ? 1 : 0);
   const [answers, setAnswers] = useState<Answers>({ trackCount: "1" });
   const [contact, setContact] = useState({ name: "", phone: "", email: "", preferredContact: "phone", comment: "", consent: false });
@@ -224,7 +225,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
         {stepLabels.map((label, i) => (
           <li key={label} className="flex-1">
             <div className={clsx("h-1 rounded-full transition-colors", i <= stepIndex ? "bg-accent" : "bg-line")} />
-            <span className={clsx("mt-2 hidden text-xs sm:block", i === stepIndex ? "text-fg" : "text-subtle")}>
+            <span className={clsx("mt-2 hidden text-sm sm:block", i === stepIndex ? "text-fg" : "text-subtle")}>
               {label}
             </span>
           </li>
@@ -242,11 +243,31 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                 {t.chooseService}
               </h2>
             </legend>
-            <div className="flex flex-col gap-6">
-              {groups.map(([group, items]) => (
+            <div className="flex flex-col gap-2 sm:gap-6">
+              {groups.map(([group, items], gi) => {
+                // Phones: sections with several services are folded; a single service is shown as is.
+                const folds = items.length > 1;
+                const open = !folds || openGroup === group;
+                const chosen = items.find((s) => s.id === serviceId);
+                return (
                 <div key={group}>
-                  <p className="mb-2 text-sm font-semibold text-muted">{group}</p>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <p className="mb-2 hidden text-sm font-semibold text-muted sm:block">{group}</p>
+                  {folds && (
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={`service-group-${gi}`}
+                      onClick={() => setOpenGroup(open ? null : group)}
+                      className={clsx("flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left sm:hidden", chosen && !open ? "border-accent/60 bg-accent/10" : "border-line")}
+                    >
+                      <span>
+                        <span className="block text-base font-semibold">{group}</span>
+                        {chosen && !open && <span className="mt-0.5 block text-sm text-muted">{chosen.title}</span>}
+                      </span>
+                      <ChevronDown className={clsx("size-5 shrink-0 text-accent-ink transition-transform", open && "rotate-180")} aria-hidden />
+                    </button>
+                  )}
+                  <div id={`service-group-${gi}`} className={clsx("gap-2 sm:grid sm:grid-cols-2", open ? "grid" : "hidden", folds && "mt-2 mb-3 sm:my-0")}>
                     {items.map((s) => (
                       <label
                         key={s.id}
@@ -271,7 +292,8 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                     ))}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
             {err("service") && <ErrorText>{t.required}</ErrorText>}
           </fieldset>

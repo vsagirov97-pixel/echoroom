@@ -41,7 +41,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
 
   return (
     <html lang={locale}>
-      <body className="min-h-dvh">
+      <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-canvas"
@@ -53,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <Suspense fallback={<HeaderFallback siteName={siteName} />}>
           <Header locale={locale} siteName={siteName} labels={dict.nav} />
         </Suspense>
-        <main id="main">{children}</main>
+        <main id="main" className="grow">{children}</main>
         <Footer locale={locale} dict={dict} />
         <Suspense fallback={null}>
           <MobileCtaBar locale={locale} label={dict.nav.book} />

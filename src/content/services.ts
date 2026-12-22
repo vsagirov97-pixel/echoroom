@@ -52,9 +52,9 @@ export const categories: ServiceCategory[] = [
       en: "Bring a backing track or just an idea — we'll help you feel at ease at the mic, guide your delivery and record as many takes as it takes to get a confident, living performance.",
     },
     note: {
-      ru: "Профессиональный вокальный опыт не нужен. Многие наши клиенты записываются впервые — режиссёр сессии подскажет, как дышать, где взять паузу и как звучать увереннее.",
-      lv: "Profesionāla vokālā pieredze nav nepieciešama. Daudzi ieraksta pirmo reizi — sesijas režisors palīdzēs ar elpošanu, pauzēm un pārliecinošāku skanējumu.",
-      en: "No professional singing experience needed. Many people record for the first time — the session producer will help with breathing, phrasing and sounding more confident.",
+      ru: "Профессиональный вокальный опыт не нужен. Можно прийти и впервые: режиссёр сессии подскажет, как дышать, где взять паузу и как звучать увереннее.",
+      lv: "Profesionāla vokālā pieredze nav nepieciešama. Var nākt arī pirmo reizi: sesijas režisors palīdzēs ar elpošanu, pauzēm un pārliecinošāku skanējumu.",
+      en: "No professional singing experience needed. First-timers are welcome: the session producer will help with breathing, phrasing and sounding more confident.",
     },
   },
   {

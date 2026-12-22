@@ -59,9 +59,10 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
       {bookings.length === 0 ? (
         <p className="rounded-lg border border-line bg-elevated p-8 text-center text-muted">Заявок нет.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-elevated">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="border-b border-line text-xs uppercase tracking-wider text-subtle">
+        <div className="overflow-x-auto lg:rounded-lg lg:border lg:border-line lg:bg-elevated">
+          {/* Below lg every row becomes a card: number and status on top, then service, time and client. */}
+          <table className="w-full text-left text-sm max-lg:block lg:min-w-[860px]">
+            <thead className="border-b max-lg:hidden border-line text-xs uppercase tracking-wider text-subtle">
               <tr>
                 <th className="px-4 py-3 font-semibold">Номер</th>
                 <th className="px-4 py-3 font-semibold">Услуга</th>
@@ -71,25 +72,25 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
                 <th className="px-4 py-3 font-semibold">Получена</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="max-lg:flex max-lg:flex-col max-lg:gap-3 lg:divide-y lg:divide-line">
               {bookings.map((b) => {
                 const expired = ["NEW", "IN_REVIEW"].includes(b.status) && b.startsAt && b.holdExpiresAt && b.holdExpiresAt < now;
                 return (
-                  <tr key={b.id} className="hover:bg-surface/60">
-                    <td className="px-4 py-3 font-semibold whitespace-nowrap">
-                      <Link href={`/admin/bookings/${b.id}`} className="hover:text-accent-ink">{b.publicRef}</Link>
+                  <tr key={b.id} className="relative hover:bg-surface/60 max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:gap-x-3 max-lg:gap-y-2 max-lg:rounded-lg max-lg:border max-lg:border-line max-lg:bg-elevated max-lg:p-4">
+                    <td className="font-semibold whitespace-nowrap max-lg:text-base lg:px-4 lg:py-3">
+                      <Link href={`/admin/bookings/${b.id}`} className="hover:text-accent-ink max-lg:after:absolute max-lg:after:inset-0">{b.publicRef}</Link>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="max-lg:order-2 max-lg:col-span-2 max-lg:text-base lg:px-4 lg:py-3">
                       {b.serviceTitle}
                       <span className="block text-xs text-subtle">{typeLabel[b.type]}</span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className={clsx("max-lg:order-3 max-lg:col-span-2 lg:px-4 lg:py-3", !b.startsAt && "max-lg:hidden")}>
                       {fmtRange(b.startsAt, b.endsAt)}
                       {expired && <span className="block text-xs text-warning">Удержание слота истекло</span>}
                     </td>
-                    <td className="px-4 py-3">{b.name}<span className="block text-xs text-subtle">{b.email}</span></td>
-                    <td className="px-4 py-3"><StatusBadge status={b.status} /></td>
-                    <td className="px-4 py-3 whitespace-nowrap text-muted">{fmtDateTime(b.createdAt)}</td>
+                    <td className="min-w-0 max-lg:order-4 max-lg:col-span-2 lg:px-4 lg:py-3">{b.name}<span className="block text-xs break-all text-subtle">{b.email}</span></td>
+                    <td className="max-lg:order-1 lg:px-4 lg:py-3"><StatusBadge status={b.status} /></td>
+                    <td className="whitespace-nowrap text-muted max-lg:order-5 max-lg:col-span-2 max-lg:text-xs lg:px-4 lg:py-3"><span className="lg:hidden">Получена </span>{fmtDateTime(b.createdAt)}</td>
                   </tr>
                 );
               })}

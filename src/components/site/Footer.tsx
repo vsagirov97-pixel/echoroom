@@ -12,8 +12,8 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
   const { siteName } = await getSettings();
   return (
     <footer className="inverse pb-24 sm:pb-0">
-      <div className="container-page grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div className="max-w-sm">
+      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="col-span-2 max-w-sm md:col-span-1">
           <Logo name={siteName} className="font-display text-5xl leading-none tracking-tight" />
           <p className="mt-4 text-base text-muted">{dict.footer.tagline}</p>
           <ContactLinks className="mt-6" compact />
@@ -35,7 +35,7 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
           ))}
         </FooterCol>
 
-        <FooterCol title={dict.footer.legalTitle}>
+        <FooterCol title={dict.footer.legalTitle} className="col-span-2 md:col-span-1">
           <FooterLink href={localizedPath(locale, "privacy")}>{dict.footer.privacy}</FooterLink>
           <FooterLink href={localizedPath(locale, "dataRequest")}>{dict.dataRequest.privacyLink}</FooterLink>
           <FooterLink href={localizedPath(locale, "cookies")}>{dict.footer.cookies}</FooterLink>
@@ -56,9 +56,9 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
   );
 }
 
-function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
+function FooterCol({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
-    <div>
+    <div className={className}>
       <h2 className="mb-4 font-sans text-lg font-semibold">{title}</h2>
       <ul className="flex flex-col gap-2.5">{children}</ul>
     </div>

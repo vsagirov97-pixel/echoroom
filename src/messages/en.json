@@ -66,7 +66,7 @@
       },
       {
         "title": "No experience needed",
-        "text": "We'll help you feel at ease at the mic. Many people record with us for the first time."
+        "text": "We'll help you feel at ease at the mic. First-timers are welcome."
       },
       {
         "title": "Clear pricing",
@@ -90,7 +90,6 @@
     ],
     "worksTitle": "Our work",
     "worksSubtitle": "Studio work with a before / after switch. Only one track plays at a time.",
-    "worksEmpty": "Examples of our work will appear here soon.",
     "pricesTitle": "Prices",
     "pricesSubtitle": "Base rates. The final price depends on the task and is agreed with you before work begins.",
     "pricesAll": "All prices",
@@ -98,7 +97,7 @@
     "steps": [
       {
         "title": "Request",
-        "text": "Pick a service and describe your task on the site or in a messenger."
+        "text": "Pick a service and describe your task in the form on this site."
       },
       {
         "title": "Consultation",
@@ -125,7 +124,7 @@
     "finalCta": "Book a session",
     "servicesTitle": "What we do",
     "servicesText": "Seven directions — from a single vocal part to a fully produced song. Prices are preliminary and confirmed before work begins.",
-    "aboutTitle": "Intimate. Attentive. Unhurried.",
+    "aboutTitle": "A place where you'll be heard",
     "aboutText": "EchoRoom is a studio for singers, songwriters and artists in Riga. Nobody rushes you here: a session leaves time to warm up, experiment and find your sound.",
     "finalSecondary": "Ask a question",
     "equipmentTitle": "What we work with",

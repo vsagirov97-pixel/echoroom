@@ -65,6 +65,8 @@
     color-scheme: light;
     background: var(--color-canvas);
     -webkit-text-size-adjust: 100%;
+    /* Very large monitors: everything is sized in rem, so the whole page grows in proportion. */
+    @media (width >= 2200px) { font-size: 120%; }
   }
   body {
     background: var(--color-canvas);
@@ -112,7 +114,8 @@
 
 @utility container-page {
   width: 100%;
-  max-width: 1312px;
+  max-width: 82rem;
+  @media (width >= 1800px) { max-width: 94rem; }
   margin-inline: auto;
   padding-inline: 1.25rem;
   @media (width >= 768px) { padding-inline: 2.5rem; }
@@ -137,22 +140,24 @@
     linear-gradient(160deg, #3a2c24 0%, #1c1917 70%);
 }
 
-/* Range input used by the audio player */
+/* Range input used by the audio player: a thin line inside a finger-sized area */
 .range {
   -webkit-appearance: none;
   appearance: none;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--color-accent) var(--progress, 0%), var(--color-sand) var(--progress, 0%));
+  height: 2.75rem;
+  background: transparent;
   cursor: pointer;
+  --track: linear-gradient(to right, var(--color-accent) var(--progress, 0%), var(--color-sand) var(--progress, 0%));
 }
+.range::-webkit-slider-runnable-track { height: 5px; border-radius: 999px; background: var(--track); }
+.range::-moz-range-track { height: 5px; border-radius: 999px; background: var(--track); }
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 14px; height: 14px; border-radius: 50%;
+  width: 18px; height: 18px; margin-top: -6.5px; border-radius: 50%;
   background: var(--color-accent); box-shadow: 0 0 0 4px rgb(180 83 47 / 0.18);
 }
 .range::-moz-range-thumb {
-  width: 14px; height: 14px; border: 0; border-radius: 50%;
+  width: 18px; height: 18px; border: 0; border-radius: 50%;
   background: var(--color-accent); box-shadow: 0 0 0 4px rgb(180 83 47 / 0.18);
 }
 

@@ -18,6 +18,20 @@ test("header navigation goes to every section and marks it current", async ({ pa
   await expect(page).toHaveURL("/ru");
 });
 
+test("phones show one book button at a time", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "the bottom bar exists on phones only");
+  await page.goto("/ru");
+  await settle(page);
+  await expect(page.getByRole("link", { name: ru.nav.book, exact: true }).filter({ visible: true }).and(page.locator("header a, .fixed a"))).toHaveCount(1);
+});
+
+test("the footer reaches the bottom of a tall screen on a short page", async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 2600 });
+  await page.goto(localizedPath("ru", "contact"));
+  const box = (await page.locator("footer").boundingBox())!;
+  expect(Math.round(box.y + box.height)).toBeGreaterThanOrEqual(2600);
+});
+
 test("mobile menu opens, navigates, closes on Escape", async ({ page }, info) => {
   test.skip(isDesktop(info.project.name), "menu button only exists below lg");
   await page.goto("/ru");

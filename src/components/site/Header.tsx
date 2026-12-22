@@ -76,7 +76,7 @@ export function Header({ locale, labels, siteName }: { locale: Locale; labels: N
                   href={localizedPath(locale, route)}
                   aria-current={isActive(route) ? "page" : undefined}
                   className={clsx(
-                    "px-3 py-2 text-[15px] font-medium transition-colors",
+                    "px-3 py-2 text-[0.9375rem] font-medium transition-colors",
                     isActive(route) ? "text-fg underline decoration-accent decoration-2 underline-offset-8" : "text-muted hover:text-fg",
                   )}
                 >
@@ -89,9 +89,12 @@ export function Header({ locale, labels, siteName }: { locale: Locale; labels: N
 
         <div className="flex items-center gap-2">
           <LanguageSwitcher locale={locale} label={labels.language} className="hidden sm:block" />
-          <Link href={localizedPath(locale, "booking")} className={buttonClass("primary", "sm", "hidden sm:inline-flex")}>
-            {labels.book}
-          </Link>
+          {/* Phones have the bottom bar instead. The wrapper hides it: the button's own inline-flex would win over `hidden`. */}
+          <div className="hidden sm:block">
+            <Link href={localizedPath(locale, "booking")} className={buttonClass("primary", "sm")}>
+              {labels.book}
+            </Link>
+          </div>
           <button
             type="button"
             className="inline-flex size-10 items-center justify-center rounded-full text-fg hover:bg-fg/5 lg:hidden"

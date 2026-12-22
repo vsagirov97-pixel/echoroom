@@ -162,6 +162,10 @@ test("contacts filled in admin appear on the site; clearing hides them again", a
   await expect(page.locator("main").getByText("Рига, улица Тестовая 1")).toBeVisible();
   await expect(page.locator("footer").getByRole("link", { name: "+371 20 000 000" })).toHaveAttribute("href", "tel:+37120000000");
   await expect(page.locator("footer").getByRole("link", { name: "Telegram" })).toHaveAttribute("href", "https://t.me/echoroom_test");
+  // The home page gets its contacts section, and questions go to the contacts page.
+  await page.goto("/ru");
+  await expect(page.getByRole("heading", { name: ru.home.contactsTitle })).toBeVisible();
+  await expect(page.getByRole("link", { name: ru.home.finalSecondary })).toHaveAttribute("href", localizedPath("ru", "contact"));
   await page.goto("/en");
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(ld.join("")).toContain('"telephone":"+371 20 000 000"');
@@ -174,6 +178,9 @@ test("contacts filled in admin appear on the site; clearing hides them again", a
   await expect(page.getByText("Рига, улица Тестовая 1")).toHaveCount(0);
   await expect(page.locator("footer").getByRole("link", { name: "Telegram" })).toHaveCount(0);
   await expect(page.getByText(ru.contact.pending).first()).toBeVisible();
+  await page.goto("/ru");
+  await expect(page.getByRole("heading", { name: ru.home.contactsTitle })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: ru.home.finalSecondary })).toHaveAttribute("href", localizedPath("ru", "booking"));
 });
 
 test("schedule: a closed weekday and a blocked day disappear from booking", async ({ page, request }) => {
