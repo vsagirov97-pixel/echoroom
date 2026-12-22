@@ -66,20 +66,29 @@ export function SectionHeading({
   action?: ReactNode;
   as?: "h1" | "h2";
 }) {
+  // A title with only a button: one line, the button on the right edge of the content below.
+  if (align === "left" && action && !subtitle) {
+    return (
+      <div className="mb-8 flex flex-col items-start gap-6 md:mb-10 md:flex-row md:items-center md:justify-between">
+        <As className={clsx("text-fg", As === "h1" ? "text-5xl md:text-7xl" : "text-[2.5rem] text-balance md:text-6xl lg:text-7xl")}>{nb(title)}</As>
+        <div className="shrink-0">{action}</div>
+      </div>
+    );
+  }
   return (
     <div
       className={clsx(
         "mb-12 flex flex-col gap-6 md:mb-16",
-        align === "center" ? "items-center text-center" : clsx("lg:grid lg:grid-cols-12 lg:gap-8", subtitle ? "lg:items-start" : "lg:items-end"),
+        align === "center" ? "items-center text-center" : "lg:grid lg:grid-cols-12 lg:items-start lg:gap-8",
       )}
     >
-      <div className={clsx(align === "center" ? "max-w-2xl" : subtitle || action ? "lg:col-span-7" : "lg:col-span-12")}>
+      <div className={clsx(align === "center" ? "max-w-2xl" : subtitle ? "lg:col-span-7" : "lg:col-span-12")}>
         <As className={clsx("text-fg", As === "h1" ? "text-5xl md:text-7xl" : "text-[2.5rem] text-balance md:text-6xl lg:text-7xl")}>
           {nb(title)}
         </As>
       </div>
       {(subtitle || action) && (
-        <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5", align === "left" && (subtitle ? "lg:pt-2" : "lg:pb-3"))}>
+        <div className={clsx("flex flex-col items-start gap-6", align === "left" && "lg:col-span-5", align === "left" && "lg:pt-2")}>
           {subtitle && <p className="max-w-lg text-base text-pretty text-muted md:text-lg">{nb(subtitle)}</p>}
           {action}
         </div>
