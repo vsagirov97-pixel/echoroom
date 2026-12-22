@@ -14,12 +14,25 @@ export class TelegramError extends Error {
   }
 }
 
-export async function telegram<T = unknown>(method: string, payload: Record<string, unknown> = {}): Promise<T> {
+/** For values put into messages sent with parse_mode HTML. */
+export const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export const telegram = <T = unknown>(method: string, payload: Record<string, unknown> = {}) =>
+  call<T>(method, { headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+
+/** With files: a payload refers to them as "attach://<name>". */
+export function telegramUpload<T = unknown>(method: string, payload: Record<string, unknown>, files: Record<string, Blob>) {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(payload)) form.append(k, JSON.stringify(v));
+  for (const [k, v] of Object.entries(files)) form.append(k, v, `${k}.jpg`);
+  return call<T>(method, { body: form });
+}
+
+async function call<T>(method: string, init: RequestInit): Promise<T> {
   const base = process.env.TELEGRAM_API_URL ?? "https://api.telegram.org";
   const res = await fetch(`${base}/bot${telegramToken()}/${method}`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
+    ...init,
     signal: AbortSignal.timeout(10_000),
   });
   const data = (await res.json().catch(() => null)) as { ok?: boolean; result?: T; description?: string } | null;

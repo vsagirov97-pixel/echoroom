@@ -543,6 +543,13 @@ export const productionStages: { title: { ru: string; lv: string; en: string } }
   { title: { ru: "Передача готового материала", lv: "Gatavā materiāla nodošana", en: "Delivery of the finished track" } },
 ];
 
+/** The same flow for the home page: work on the sound is one stage, which makes three even rows of three. */
+export const productionSummary: typeof productionStages = [
+  ...productionStages.slice(0, 7),
+  { title: { ru: "Обработка, сведение и мастеринг", lv: "Apstrāde, miksēšana un masterings", en: "Processing, mixing and mastering" } },
+  productionStages[10],
+];
+
 /** Genres for arrangements — editable in the admin panel later. */
 export const genres: Record<Locale, string[]> = {
   ru: ["Поп", "Эстрада", "Танцевальная", "Электронная", "Баллада", "Рок"],

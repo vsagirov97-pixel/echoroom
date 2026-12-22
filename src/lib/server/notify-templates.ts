@@ -122,7 +122,23 @@ export function ownerNewBooking(b: BookingInfo & { email: string; phone?: string
     (b.phone ? `Телефон: ${b.phone}\n` : "") +
     `Связь: ${b.contact}\n\n` +
     `Заявка НЕ подтверждена автоматически. Открыть: ${b.adminUrl}`;
-  return { subject, body };
+  // Telegram adds a button that opens the request, so the link itself is left out.
+  const telegram = [
+    `🆕 Новая заявка ${b.ref}`,
+    "",
+    `🎙 ${b.service}`,
+    b.when ? `🕒 ${b.when} (Рига)` : null,
+    "",
+    `👤 ${b.name}`,
+    b.phone ? `📞 ${b.phone}` : null,
+    `✉️ ${b.email}`,
+    `💬 Связь: ${b.contact}`,
+    "",
+    "Заявка ждёт вашего подтверждения.",
+  ]
+    .filter((x) => x != null)
+    .join("\n");
+  return { subject, body, telegram };
 }
 
 export function formatWhen(start: Date, end: Date, locale: Locale, tz: string) {

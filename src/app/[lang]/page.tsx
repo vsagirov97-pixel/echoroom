@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath, type Locale } from "@/i18n/config";
-import { categories, productionStages } from "@/content/services";
+import { categories, productionSummary } from "@/content/services";
 import { getEquipment, getPortfolio, getServices, getStudioPhotos, getTestimonials } from "@/lib/server/content";
 import { EquipmentCards } from "@/components/sections/EquipmentCards";
 import type { Price, ServiceItem } from "@/content/types";
@@ -86,10 +86,10 @@ export default async function HomePage() {
                 </>
               }
             />
-            {/* The order reads along the rows; the last stage fills the rest of its row */}
-            <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-              {productionStages.map((st, i) => (
-                <li key={i} className="border-t border-line-strong py-3.5 text-lg font-medium sm:last:col-span-2">
+            {/* Nine stages: three full rows of three, or one column on narrow screens */}
+            <ol className="grid gap-x-8 md:grid-cols-3">
+              {productionSummary.map((st, i) => (
+                <li key={i} className="border-t border-line-strong py-3.5 text-lg font-medium">
                   {st.title[locale]}
                 </li>
               ))}

@@ -68,7 +68,7 @@ export default async function globalSetup() {
       res.setHeader("content-type", "application/json");
       if (req.url === "/calls") return void res.end(JSON.stringify(calls));
       const method = req.url!.split("/").pop()!;
-      calls.push({ method, payload: JSON.parse(body || "{}") });
+      calls.push({ method, payload: String(req.headers["content-type"]).includes("json") ? JSON.parse(body) : {} });
       const result = method === "getMe" ? { username: "e2e_studio_bot" } : method === "sendMessage" || method === "copyMessage" ? { message_id: calls.length } : true;
       res.end(JSON.stringify({ ok: true, result }));
     });

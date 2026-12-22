@@ -7,7 +7,7 @@ import { disconnect, googleBusy } from "@/lib/server/google-calendar";
 import { channels, ownerEmail, processOutbox } from "@/lib/server/notify";
 import { siteName } from "@/lib/server/site-name";
 import { TelegramError, telegramOwner } from "@/lib/server/telegram-api";
-import { connectBot, disconnectBot } from "@/lib/server/telegram-bot";
+import { connectBot, disconnectBot, dressBot } from "@/lib/server/telegram-bot";
 import type { FormState } from "./actions";
 
 export async function disconnectGoogleAction() {
@@ -58,6 +58,17 @@ export async function connectTelegramAction(): Promise<ConnectState> {
     console.error("[telegram]", e instanceof Error ? e.message : e);
     if (e instanceof TelegramError && (e.code === 401 || e.code === 404)) return { error: "Telegram не принял токен. Скопируйте его в @BotFather ещё раз, вставьте в TELEGRAM_BOT_TOKEN и перезапустите сайт." };
     return { error: `Не получилось включить бота: ${e instanceof TelegramError ? e.message : "нет связи с Telegram"}.` };
+  }
+}
+
+/** Puts the current name, descriptions and picture on the bot's page in Telegram. */
+export async function dressTelegramAction(): Promise<FormState> {
+  await requireUser(["OWNER"]);
+  try {
+    const { picture } = await dressBot();
+    return { ok: picture ? "Готово: картинка и описание бота обновлены." : "Описание обновлено, а картинку Telegram не принял." };
+  } catch (e) {
+    return { error: `Не получилось обновить: ${e instanceof TelegramError ? e.message : "нет связи с Telegram"}.` };
   }
 }
 

@@ -173,7 +173,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
       await enqueue(tx, [
         ...(to ? [{ channel: "EMAIL" as const, kind: "booking.created.owner", bookingId: b.id, recipient: to, subject: owner.subject, body: owner.body }] : []),
         ...(telegramChat
-          ? [{ channel: "TELEGRAM" as const, kind: "booking.created.owner", bookingId: b.id, recipient: telegramChat, body: owner.body }]
+          ? [{ channel: "TELEGRAM" as const, kind: "booking.created.owner", bookingId: b.id, recipient: telegramChat, body: owner.telegram }]
           : []),
         { channel: "EMAIL" as const, kind: "booking.created.client", bookingId: b.id, recipient: email, subject: toClient.subject, body: toClient.body },
       ]);

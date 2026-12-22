@@ -5,7 +5,7 @@ import { channels, ownerEmail } from "@/lib/server/notify";
 import { getIntegration, googleConfigured, redirectUri } from "@/lib/server/google-calendar";
 import { db } from "@/lib/server/db";
 import { telegramToken } from "@/lib/server/telegram-api";
-import { connectTelegramAction, disconnectGoogleAction, disconnectTelegramAction, testChannelAction, testGoogleAction } from "../../integration-actions";
+import { connectTelegramAction, disconnectGoogleAction, disconnectTelegramAction, dressTelegramAction, testChannelAction, testGoogleAction } from "../../integration-actions";
 import { ActionForm } from "@/components/admin/Forms";
 import { TelegramConnect } from "@/components/admin/TelegramConnect";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
@@ -97,6 +97,11 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
                 )}
                 {me.role === "OWNER" ? (
                   <>
+                    {botOn && (
+                      <ActionForm action={dressTelegramAction}>
+                        <button type="submit" className={btn}>Обновить картинку и описание</button>
+                      </ActionForm>
+                    )}
                     <TelegramConnect key={String(botOn)} action={connectTelegramAction} label={botOn ? "Подключить другой Telegram" : "Включить бота"} className={botOn ? btn : "inline-flex h-11 items-center rounded-full bg-fg px-6 font-semibold text-canvas hover:bg-ink"} />
                     {bot?.enabledAt && (
                       <form action={disconnectTelegramAction}>

@@ -735,22 +735,30 @@ test("telegram bot: switch on, link the owner, answer a client, pass a question 
   expect((await request.post("/api/telegram", { data: message(OWNER, "X", `/start ${code}`) })).status()).toBe(401);
 
   await deliver(message(OWNER, "Владелец", `/start ${code}`));
-  await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && String(c.payload.text).startsWith("Готово"));
+  await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && String(c.payload.text).includes("Готово"));
   await page.reload();
   await expect(page.getByText("Бот работает")).toBeVisible();
   await expect(page.getByRole("link", { name: "@e2e_studio_bot" })).toBeVisible();
   await page.getByRole("button", { name: "Отправить тестовое сообщение" }).click();
   await expect(page.getByText("Отправлено, проверьте Telegram.")).toBeVisible();
 
+  await page.getByRole("button", { name: "Обновить картинку и описание" }).click();
+  await expect(page.getByText("Готово: картинка и описание бота обновлены.")).toBeVisible();
+  expect((await telegramCalls()).at(-1)!.method).toBe("setMyProfilePhoto");
+
   // A new request on the site reaches the owner's Telegram.
   const { body: created } = await createBookingViaApi(request, { serviceId: "lyrics" });
-  await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && String(c.payload.text).includes(created.ref));
+  await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && String(c.payload.text).includes(created.ref) && JSON.stringify(c.payload.reply_markup).includes("/admin/bookings/"));
 
   // The client picks a language and sees the same prices as on the site.
   await deliver({ callback_query: { id: "1", data: "lang:lv", from: { first_name: "Anna" }, message: { message_id: 5, chat: { id: CLIENT, type: "private" } } } });
   await deliver({ callback_query: { id: "2", data: "prices", from: { first_name: "Anna" }, message: { message_id: 5, chat: { id: CLIENT, type: "private" } } } });
-  const prices = await waitForTelegram((c) => c.method === "editMessageText" && c.payload.chat_id === String(CLIENT) && String(c.payload.text).includes("€"));
-  expect(JSON.stringify(prices.payload.reply_markup)).toContain(`${baseURL}${localizedPath("lv", "booking")}`);
+  const prices = await waitForTelegram((c) => c.method === "editMessageText" && c.payload.chat_id === String(CLIENT) && JSON.stringify(c.payload.reply_markup).includes("€"));
+  expect(JSON.stringify(prices.payload.reply_markup)).toContain("cat:vocal");
+  const banner = (prices.payload.link_preview_options as { url: string }).url;
+  expect((await request.get(banner)).headers()["content-type"]).toBe("image/jpeg");
+  await deliver({ callback_query: { id: "3", data: "cat:vocal", from: { first_name: "Anna" }, message: { message_id: 5, chat: { id: CLIENT, type: "private" } } } });
+  await waitForTelegram((c) => c.payload.chat_id === String(CLIENT) && JSON.stringify(c.payload.reply_markup).includes(`${baseURL}${localizedPath("lv", "booking")}?service=`));
 
   // Question → owner; reply → client.
   await deliver(message(CLIENT, "Anna", "Vai var atnest savu mikrofonu?"));

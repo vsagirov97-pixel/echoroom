@@ -3,7 +3,9 @@ import { after, connection } from "next/server";
 import nodemailer, { type Transporter } from "nodemailer";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
-import { telegram, telegramToken } from "./telegram-api";
+import { siteUrl } from "./site-url";
+import { escapeHtml, telegram, telegramToken } from "./telegram-api";
+import { ownerTexts } from "./telegram-texts";
 
 /**
  * Outbox pattern: messages are written in the SAME transaction as the booking, then
@@ -47,12 +49,20 @@ function mailer() {
   return transport;
 }
 
-async function deliver(m: { channel: string; recipient: string; subject: string | null; body: string }) {
+async function deliver(m: { channel: string; bookingId?: string | null; recipient: string; subject: string | null; body: string }) {
   if (m.channel === "EMAIL") {
     await mailer().sendMail({ from: process.env.MAIL_FROM, to: m.recipient, subject: m.subject ?? "", text: m.body });
     return;
   }
-  await telegram("sendMessage", { chat_id: m.recipient, text: m.body, link_preview_options: { is_disabled: true } });
+  // The first line is the heading; a request gets a button that opens it in the admin panel.
+  const [title, ...rest] = escapeHtml(m.body).split("\n");
+  await telegram("sendMessage", {
+    chat_id: m.recipient,
+    text: [`<b>${title}</b>`, ...rest].join("\n"),
+    parse_mode: "HTML",
+    link_preview_options: { is_disabled: true },
+    ...(m.bookingId ? { reply_markup: { inline_keyboard: [[{ text: ownerTexts.openBooking, url: `${siteUrl()}/admin/bookings/${m.bookingId}` }]] } } : {}),
+  });
 }
 
 /**
@@ -71,8 +81,8 @@ export async function processOutbox(limit = 20) {
   const result = { sent: 0, failed: 0, skipped: 0 };
   for (let i = 0; i < limit; i++) {
     const done = await db.$transaction(async (tx) => {
-      const [m] = await tx.$queryRaw<{ id: string; channel: string; recipient: string; subject: string | null; body: string; attempts: number }[]>`
-        SELECT "id", "channel", "recipient", "subject", "body", "attempts" FROM "OutboxMessage"
+      const [m] = await tx.$queryRaw<{ id: string; bookingId: string | null; channel: string; recipient: string; subject: string | null; body: string; attempts: number }[]>`
+        SELECT "id", "bookingId", "channel", "recipient", "subject", "body", "attempts" FROM "OutboxMessage"
         WHERE "status" = 'PENDING' AND "nextAttemptAt" <= now()
         ORDER BY "createdAt" LIMIT 1 FOR UPDATE SKIP LOCKED`;
       if (!m) return false;

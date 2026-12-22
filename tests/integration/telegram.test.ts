@@ -44,7 +44,8 @@ const link = async () => {
 
 beforeAll(() => {
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-    const c = { method: url.split("/").pop()!, p: JSON.parse(String(init.body)) as Record<string, unknown> };
+    if (url.endsWith("/images/bot-avatar.jpg")) return new Response("jpeg");
+    const c = { method: url.split("/").pop()!, p: init.body instanceof FormData ? {} : (JSON.parse(String(init.body)) as Record<string, unknown>) };
     calls.push(c);
     const no = refuse?.(c);
     if (no) return Response.json({ ok: false, description: no[1] }, { status: no[0] });
@@ -59,6 +60,26 @@ beforeEach(async () => {
 afterAll(async () => {
   await clean();
   vi.unstubAllGlobals();
+});
+
+/** Only tags Telegram knows, each closed in order: otherwise it refuses the whole message. */
+function expectValidHtml(text: string) {
+  const open: string[] = [];
+  for (const [, slash, tag] of text.matchAll(/<(\/?)([^\s>]+)[^>]*>/g)) {
+    expect(["b", "i", "a", "blockquote"]).toContain(tag);
+    if (slash) expect(open.pop()).toBe(tag);
+    else open.push(tag);
+  }
+  expect(open).toEqual([]);
+  expect(text.replace(/<[^>]+>/g, "").replace(/&(amp|lt|gt|quot);/g, "")).not.toMatch(/[<>&]/);
+}
+
+it("keeps a client's own symbols from breaking the message", async () => {
+  await link();
+  await msg(CLIENT, "a < b && <script>x</script>");
+  const text = said(OWNER)[0];
+  expectValidHtml(text);
+  expect(text).toContain("a &lt; b &amp;&amp; &lt;script&gt;");
 });
 
 it("links the owner with a one-time code only", async () => {
@@ -77,17 +98,21 @@ it("shows every screen in every language, within Telegram's limits", async () =>
   for (const l of locales) {
     await press(CLIENT, `lang:${l}`);
     const faq = await getFaq(l);
-    for (const a of ["prices", "book", "faq", "contacts", "ask", "lang", ...faq.map((f) => `faq:${f.id}`)]) {
+    const cats = [...new Set(services.map((s) => s.categoryId))];
+    for (const a of ["prices", ...cats.map((c) => `cat:${c}`), "book", "faq", "contacts", "ask", "lang", ...faq.map((f) => `faq:${f.id}`)]) {
       calls = [];
       await db.rateLimitBucket.deleteMany({ where: { key: { startsWith: "tg:" } } });
       await press(CLIENT, a);
       const shown = to(CLIENT).at(-1)!;
       const text = String(shown.p.text);
       expect(text.length).toBeGreaterThan(5);
+      expect(text.length).toBeLessThanOrEqual(4096);
+      expectValidHtml(text);
       expect(text).not.toMatch(/\bundefined\b|\bnull\b|\{/);
       const buttons = (shown.p.reply_markup as { inline_keyboard: { callback_data?: string }[][] }).inline_keyboard.flat();
       for (const b of buttons) expect(Buffer.byteLength(b.callback_data ?? "")).toBeLessThanOrEqual(64);
-      if (a === "prices") for (const s of services) expect(text).toContain(s.title[l]);
+      const inCategory = services.filter((s) => a === `cat:${s.categoryId}`);
+      if (inCategory.length > 1) for (const s of inCategory) expect(text).toContain(s.title[l]);
     }
   }
 });
@@ -99,14 +124,14 @@ it("asks for a language first, then goes straight to the menu; a stale button le
   calls = [];
   await msg(CLIENT, "/menu");
   await press(CLIENT, "faq:deleted");
-  for (const s of said(CLIENT)) expect(s).toMatch(/^Hello!/);
+  for (const s of said(CLIENT)) expect(s).toMatch(/studio<\/b>/);
 });
 
 it("passes a question to the owner and the reply back, never to anyone else", async () => {
   await link();
   await msg(CLIENT, "Можно прийти с другом?");
   await msg(CLIENT, "И ещё вопрос");
-  expect(said(OWNER)[0]).toMatch(/Анна \(@anna\)[\s\S]*Можно прийти с другом\?/);
+  expect(said(OWNER)[0]).toMatch(/<b>Анна<\/b> @anna[\s\S]*Можно прийти с другом\?/);
   expect(said(CLIENT)).toEqual([texts.ru.sent]); // confirmed once
   const relay = (await db.telegramRelay.findMany({ where: { chatId: String(CLIENT) } }))[0];
 
