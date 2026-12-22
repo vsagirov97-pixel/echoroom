@@ -12,7 +12,7 @@ export async function Footer({ locale, dict }: { locale: Locale; dict: Dictionar
   const { siteName } = await getSettings();
   return (
     <footer className="inverse pb-24 sm:pb-0">
-      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:gap-12 lg:grid-cols-[1.4fr_0.8fr_1fr_1.2fr] lg:gap-8">
         <div className="col-span-2 max-w-sm md:col-span-1">
           <Logo name={siteName} className="font-display text-5xl leading-none tracking-tight" />
           <p className="mt-4 text-base text-muted">{dict.footer.tagline}</p>

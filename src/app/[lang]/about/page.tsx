@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getEquipment, getStudioPhotos } from "@/lib/server/content";
 import { EquipmentCards } from "@/components/sections/EquipmentCards";
-import { Container, PageHeader, Section } from "@/components/ui";
+import { Container, PageHeader, Section, sectionTitle } from "@/components/ui";
 import { FinalCta, Steps } from "@/components/sections/Blocks";
 import { pageMetadata } from "@/lib/seo";
 
@@ -23,7 +23,7 @@ export default async function AboutPage() {
 
       <Section>
         <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-          <h2 className="text-4xl md:text-6xl">{dict.about.approachTitle}</h2>
+          <h2 className={sectionTitle}>{dict.about.approachTitle}</h2>
           <p className="text-lg text-muted md:text-xl">{dict.about.approachText}</p>
         </Container>
       </Section>
@@ -32,7 +32,7 @@ export default async function AboutPage() {
       {studioPhotos.length > 0 && (
         <Section className="pt-0">
           <Container>
-            <h2 className="mb-8 text-4xl md:text-6xl">{dict.about.galleryTitle}</h2>
+            <h2 className={`mb-8 ${sectionTitle}`}>{dict.about.galleryTitle}</h2>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {studioPhotos.map((p, i) => (
                 <figure key={p.id} className={i === 0 ? "relative col-span-2 row-span-2 aspect-square overflow-hidden rounded-sm" : "relative aspect-square overflow-hidden rounded-sm"}>
@@ -50,7 +50,7 @@ export default async function AboutPage() {
       {equipment.length > 0 && (
         <Section className="pt-0">
           <Container>
-            <h2 className="mb-8 text-4xl md:text-6xl">{dict.about.equipmentTitle}</h2>
+            <h2 className={`mb-8 ${sectionTitle}`}>{dict.about.equipmentTitle}</h2>
             <EquipmentCards groups={equipment} locale={locale} />
           </Container>
         </Section>

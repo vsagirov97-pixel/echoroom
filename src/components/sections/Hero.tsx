@@ -32,8 +32,10 @@ export function Hero({ dict, locale, imageUrl, imageAlt }: { dict: Dictionary; l
           <div className="relative aspect-[4/3] overflow-hidden rounded-sm photo-placeholder lg:aspect-auto lg:h-[min(62vh,34rem)]">
             {imageUrl && <Image src={imageUrl} alt={imageAlt ?? ""} fill preload fetchPriority="high" sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />}
           </div>
-          <div aria-hidden className="absolute -bottom-8 left-0 hidden aspect-[5/4] w-44 overflow-hidden rounded-sm border-8 border-canvas photo-placeholder md:block lg:-left-6 xl:-left-24">
-            <Image src="/images/studio-console.jpg" alt="" fill sizes="176px" className="object-cover" />
+          <div aria-hidden className="absolute -bottom-8 left-0 hidden w-44 rounded-md bg-canvas p-2 md:block lg:-left-6 xl:-left-24">
+            <div className="relative aspect-[5/4] overflow-hidden rounded-sm photo-placeholder">
+              <Image src="/images/studio-console.jpg" alt="" fill sizes="176px" className="object-cover" />
+            </div>
           </div>
         </div>
       </div>

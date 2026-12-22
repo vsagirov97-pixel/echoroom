@@ -8,7 +8,7 @@ import { categoryIdBySlug, categorySlug, isLocale, localizedPath, locales } from
 import { serviceCategorySlugs } from "@/content/slugs";
 import { genres, getCategory, productionStages } from "@/content/services";
 import { getPortfolio, getServices } from "@/lib/server/content";
-import { Badge, ButtonLink, Container, Section } from "@/components/ui";
+import { Badge, ButtonLink, Container, Section, sectionTitle } from "@/components/ui";
 import { CategoryIcon } from "@/components/ui/Icon";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { CheckList, FinalCta } from "@/components/sections/Blocks";
@@ -120,7 +120,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       {category.id === "fullProduction" && (
         <Section className="pb-0">
           <Container>
-            <h2 className="text-4xl md:text-5xl">{dict.services.stagesTitle}</h2>
+            <h2 className={sectionTitle}>{dict.services.stagesTitle}</h2>
             <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {productionStages.map((st, i) => (
                 <li key={i} className="card flex items-center p-5 sm:last:col-span-2">
@@ -136,7 +136,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       {category.id === "arrangement" && (
         <Section className="pb-0">
           <Container>
-            <h2 className="text-4xl md:text-5xl">{dict.services.genresTitle}</h2>
+            <h2 className={sectionTitle}>{dict.services.genresTitle}</h2>
             <ul className="mt-8 flex flex-wrap gap-2">
               {genres[locale].map((g) => (
                 <li key={g}>
@@ -151,7 +151,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
 
       <Section>
         <Container>
-          <h2 className="mb-8 text-4xl md:text-5xl">{dict.services.servicesInCategory}</h2>
+          <h2 className={`mb-8 ${sectionTitle}`}>{dict.services.servicesInCategory}</h2>
           <div className="grid gap-4 lg:grid-cols-2">
             {items.map((s) => (
               <article key={s.id} id={s.id} className="card flex scroll-mt-28 flex-col p-6 md:p-8 lg:last:odd:col-span-2">
@@ -185,7 +185,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       {(works.length > 0 || showBeforeAfter) && (
         <Section className="pt-0">
           <Container>
-            <h2 className="mb-8 text-4xl md:text-5xl">
+            <h2 className={`mb-8 ${sectionTitle}`}>
               {showBeforeAfter ? dict.services.beforeAfterTitle : dict.home.worksTitle}
             </h2>
             <PortfolioGrid

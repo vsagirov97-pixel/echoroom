@@ -5,7 +5,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath } from "@/i18n/config";
 import { categories } from "@/content/services";
 import { getServices } from "@/lib/server/content";
-import { ButtonLink, Container, PageHeader, Section } from "@/components/ui";
+import { ButtonLink, Container, PageHeader, Section, sectionTitle } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { CategoryIcon } from "@/components/ui/Icon";
 import { FinalCta } from "@/components/sections/Blocks";
@@ -41,7 +41,7 @@ export default async function PricingPage() {
 
       <Section className="pt-12">
         <Container>
-          <h2 className="mb-8 text-4xl md:text-5xl">{dict.pricing.fixedTitle}</h2>
+          <h2 className={`mb-8 ${sectionTitle}`}>{dict.pricing.fixedTitle}</h2>
           <div className="grid gap-6 lg:grid-cols-2">
             {pricedCats.map((c) => (
               <div key={c.id} className="card overflow-hidden">
@@ -73,7 +73,7 @@ export default async function PricingPage() {
 
       <Section className="pt-0">
         <Container>
-          <h2 className="text-4xl md:text-5xl">{dict.pricing.individualTitle}</h2>
+          <h2 className={sectionTitle}>{dict.pricing.individualTitle}</h2>
           <p className="mt-5 mb-8 max-w-2xl text-lg text-pretty text-muted">{nb(dict.pricing.individualText)}</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {individualCats.map((c) => {

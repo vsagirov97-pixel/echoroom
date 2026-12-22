@@ -9,7 +9,7 @@ import { getEquipment, getPortfolio, getServices, getStudioPhotos, getTestimonia
 import { EquipmentCards } from "@/components/sections/EquipmentCards";
 import type { Price, ServiceItem } from "@/content/types";
 import { VocalShape } from "@/components/sections/VocalShape";
-import { Badge, ButtonLink, Container, Section, SectionHeading } from "@/components/ui";
+import { Badge, ButtonLink, Container, Section, SectionHeading, sectionTitle } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { Hero } from "@/components/sections/Hero";
 import { ContactsBlock, Faq, FaqJsonLd, FinalCta, Steps } from "@/components/sections/Blocks";
@@ -69,23 +69,28 @@ export default async function HomePage() {
       {/* Full production feature */}
       <Section className="pt-0">
         <Container>
-          <div className="grid overflow-hidden rounded-sm bg-surface lg:grid-cols-12">
-            <div className="p-6 md:p-12 lg:col-span-7 lg:p-16">
-              <h2 className="text-[2rem] max-[359px]:text-[1.625rem] text-balance md:text-6xl">{nb(dict.home.fromScratchTitle)}</h2>
-              <p className="mt-6 max-w-xl text-lg text-muted">{nb(dict.home.fromScratchText)}</p>
-              <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href={localizedPath(locale, "booking", { query: { service: "full-production" } })} size="lg">
-                  {dict.common.discussProject}
-                </ButtonLink>
-                <ButtonLink href={localizedPath(locale, "services", { slug: categorySlug("fullProduction", locale) })} size="lg" variant="secondary">
-                  {dict.common.learnMore}
-                </ButtonLink>
-              </div>
-            </div>
-            <ol className="border-t border-line p-6 md:p-12 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-16">
+          <div className="rounded-sm bg-surface p-6 md:p-12 lg:p-16">
+            <SectionHeading
+              wide
+              inCard
+              title={dict.home.fromScratchTitle}
+              subtitle={dict.home.fromScratchText}
+              action={
+                <>
+                  <ButtonLink href={localizedPath(locale, "booking", { query: { service: "full-production" } })} size="lg">
+                    {dict.common.discussProject}
+                  </ButtonLink>
+                  <ButtonLink href={localizedPath(locale, "services", { slug: categorySlug("fullProduction", locale) })} size="lg" variant="secondary">
+                    {dict.common.learnMore}
+                  </ButtonLink>
+                </>
+              }
+            />
+            {/* The order reads down each column */}
+            <ol className="grid gap-x-8 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-6 lg:grid-cols-3 lg:grid-rows-4">
               {productionStages.map((st, i) => (
-                <li key={i} className="border-b border-line py-3.5 text-lg last:border-b-0 lg:text-xl">
-                  <span className="font-medium">{st.title[locale]}</span>
+                <li key={i} className="border-t border-line-strong py-3.5 text-lg font-medium">
+                  {st.title[locale]}
                 </li>
               ))}
             </ol>
@@ -124,7 +129,7 @@ export default async function HomePage() {
           />
           <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
             {pricePreview.map((s) => (
-              <div key={s.id} className="row-span-3 grid grid-rows-subgrid content-start gap-0 border-t border-line-strong pt-6 pb-10">
+              <div key={s.id} className="row-span-3 grid grid-rows-subgrid content-start gap-0 border-t border-line-strong pt-6 pb-10 lg:pb-0">
                 <h3 className="font-sans text-xl leading-snug font-semibold text-balance lg:text-[1.375rem]">{s.title[locale]}</h3>
                 <div className="mt-5 sm:mt-8">
                   <PriceTag price={s.price} dict={dict} locale={locale} size="lg" />
@@ -137,7 +142,6 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
-          <p className="mt-8 max-w-3xl text-base text-muted">{dict.common.priceDisclaimer}</p>
         </Container>
       </Section>
 
@@ -147,14 +151,14 @@ export default async function HomePage() {
       <Section>
         <Container className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-sm photo-placeholder">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-sm photo-placeholder lg:aspect-auto lg:h-full">
               <Image src={aboutPhoto?.url ?? "/images/studio-control-room.jpg"} alt={aboutPhoto ? aboutPhoto.alt[locale] || aboutPhoto.alt.ru || "" : dict.home.aboutImageAlt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
             </div>
           </div>
           <div className="lg:col-span-7 lg:pl-8">
-            <h2 className="text-[2.5rem] text-balance md:text-6xl lg:text-7xl">{nb(dict.home.aboutTitle)}</h2>
+            <h2 className={sectionTitle}>{nb(dict.home.aboutTitle)}</h2>
             <p className="mt-6 max-w-xl text-lg text-muted">{nb(dict.home.aboutText)}</p>
-            <dl className="mt-12 grid gap-x-8 border-t border-line sm:grid-cols-2">
+            <dl className="mt-10 grid gap-x-8 border-t border-line sm:grid-cols-2">
               {dict.home.advantages.map((a) => (
                 <div key={a.title} className="border-b border-line py-5">
                   <dt className="text-xl font-semibold">{a.title}</dt>
@@ -214,7 +218,7 @@ function ServiceRow({ href, title, tagline, price, dict, locale }: {
     <li className="border-b border-line">
       <Link href={href} className="group grid gap-2 py-6 transition-colors hover:bg-surface/60 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_13rem] md:items-center md:gap-6 md:py-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_15rem] lg:gap-8">
         <span className="font-display text-[1.875rem] leading-tight text-balance lg:text-4xl xl:text-[2.75rem]">{title}</span>
-        <span className="text-base text-pretty text-muted lg:text-lg">{nb(tagline)}</span>
+        <span className="text-base text-balance text-muted lg:text-lg">{nb(tagline)}</span>
         <span className="flex items-center justify-between gap-4 md:justify-end">
           {price ? <PriceTag price={price} dict={dict} locale={locale} size="row" /> : <span className="text-base whitespace-nowrap text-muted">{dict.common.individual}</span>}
           <ArrowUpRight className="size-5 shrink-0 lg:size-6 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />

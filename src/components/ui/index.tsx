@@ -50,23 +50,39 @@ export function Container({ className, ...props }: ComponentProps<"div">) {
 }
 
 export function Section({ className, ...props }: ComponentProps<"section">) {
-  return <section className={clsx("py-16 md:py-24", className)} {...props} />;
+  return <section className={clsx("py-14 md:py-20", className)} {...props} />;
 }
 
-/** One rule for every section: title and text on the left edge, the button on the right edge of the content below. */
-export function SectionHeading({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+/** The one size of section titles, so no block looks louder than its neighbours. */
+export const sectionTitle = "text-[2.5rem] max-[359px]:text-[2rem] text-balance md:text-5xl lg:text-6xl";
+
+/**
+ * One rule for every section: title and text on the left edge, buttons on the right edge of the content below.
+ * `wide` is for two buttons: they move to the right only when there is room for them.
+ */
+export function SectionHeading({ title, subtitle, action, wide, inCard, className = "mb-8 md:mb-12" }: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  wide?: boolean;
+  /** Inside a padded card phones have less room for the title. */
+  inCard?: boolean;
+  className?: string;
+}) {
   return (
     <div
       className={clsx(
-        "mb-8 flex flex-col items-start gap-6 md:mb-12 md:flex-row md:justify-between md:gap-10",
-        subtitle ? "md:items-end" : "md:items-center",
+        "flex flex-col items-start gap-6",
+        wide ? "xl:flex-row xl:items-end xl:justify-between xl:gap-10" : "md:flex-row md:justify-between md:gap-10",
+        !wide && (subtitle ? "md:items-end" : "md:items-center"),
+        className,
       )}
     >
       <div>
-        <h2 className="text-[2.5rem] text-balance text-fg md:text-6xl lg:text-7xl">{nb(title)}</h2>
-        {subtitle && <p className="mt-5 max-w-3xl text-base text-pretty text-muted md:text-lg">{nb(subtitle)}</p>}
+        <h2 className={inCard ? "text-[2rem] text-balance max-[359px]:text-[1.625rem] md:text-5xl lg:text-6xl" : sectionTitle}>{nb(title)}</h2>
+        {subtitle && <p className={clsx("mt-5 text-base text-pretty text-muted md:text-lg", wide ? "max-w-xl" : "max-w-3xl")}>{nb(subtitle)}</p>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className={clsx("shrink-0", wide && "flex w-full flex-col gap-3 sm:w-auto sm:flex-row")}>{action}</div>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { Check, Clock, MapPin, Plus } from "lucide-react";
-import { ButtonLink, Container, Section, SectionHeading } from "@/components/ui";
+import { ButtonLink, Container, Section, SectionHeading, sectionTitle } from "@/components/ui";
 import { ContactLinks, contactItems } from "@/components/site/ContactLinks";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -13,7 +13,7 @@ export function Steps({ dict }: { dict: Dictionary }) {
         <SectionHeading title={dict.home.stepsTitle} />
         <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-5">
           {dict.home.steps.map((s, i) => (
-            <li key={s.title} className="border-t border-line-strong pt-6 pb-10 sm:last:col-span-2 lg:last:col-span-1">
+            <li key={s.title} className="border-t border-line-strong pt-6 pb-10 lg:pb-0 sm:last:col-span-2 lg:last:col-span-1">
               <span className="font-display text-6xl leading-none text-accent tabular-nums">0{i + 1}</span>
               <h3 className="mt-6 font-sans text-xl leading-snug font-semibold">{s.title}</h3>
               <p className="mt-2 text-base text-pretty text-muted">{nb(s.text)}</p>
@@ -32,7 +32,7 @@ export async function Faq({ dict, locale, title }: { dict: Dictionary; locale: L
     <Section>
       <Container className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <h2 className="text-[2.5rem] md:text-6xl">{title ?? dict.home.faqTitle}</h2>
+          <h2 className={sectionTitle}>{title ?? dict.home.faqTitle}</h2>
         </div>
         <div className="border-t border-line lg:col-span-8">
           {items.map((item) => (
@@ -96,22 +96,24 @@ export async function FinalCta({ dict, locale }: { dict: Dictionary; locale: Loc
   // A question needs a phone, email or messenger to go to; until one is set it goes through the request form.
   const askRoute = contactItems(await getSettings()).length ? "contact" : "booking";
   return (
-    <section className="inverse py-24 md:py-36">
-      <Container className="grid gap-10 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-7">
-          <h2 className="text-5xl max-[359px]:text-[2.5rem] md:text-7xl xl:text-8xl">{nb(dict.home.finalTitle)}</h2>
-        </div>
-        <div className="lg:col-span-5 xl:pl-8">
-          <p className="max-w-md text-lg text-pretty text-muted">{nb(dict.home.finalText)}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
-              {dict.home.finalCta}
-            </ButtonLink>
-            <ButtonLink href={localizedPath(locale, askRoute)} size="lg" variant="outline-light">
-              {dict.home.finalSecondary}
-            </ButtonLink>
-          </div>
-        </div>
+    <section className="inverse py-16 md:py-24">
+      <Container>
+        <SectionHeading
+          wide
+          className=""
+          title={dict.home.finalTitle}
+          subtitle={dict.home.finalText}
+          action={
+            <>
+              <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
+                {dict.home.finalCta}
+              </ButtonLink>
+              <ButtonLink href={localizedPath(locale, askRoute)} size="lg" variant="outline-light">
+                {dict.home.finalSecondary}
+              </ButtonLink>
+            </>
+          }
+        />
       </Container>
     </section>
   );
