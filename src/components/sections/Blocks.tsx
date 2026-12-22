@@ -1,5 +1,5 @@
 import { Check, Clock, MapPin, Plus } from "lucide-react";
-import { ButtonLink, Container, Section, SectionHeading, sectionTitle } from "@/components/ui";
+import { ButtonLink, Container, CtaHeading, Section, SectionHeading, sectionTitle } from "@/components/ui";
 import { ContactLinks, contactItems } from "@/components/site/ContactLinks";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -98,19 +98,20 @@ export async function FinalCta({ dict, locale }: { dict: Dictionary; locale: Loc
   return (
     <section className="inverse py-14 md:py-16 lg:py-20">
       <Container>
-        {/* The title takes one line on laptops; below it the text and the buttons share one level */}
-        <h2 className={sectionTitle}>{nb(dict.home.finalTitle)}</h2>
-        <div className="mt-5 flex flex-col items-start gap-7 lg:mt-7 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
-          <p className="max-w-2xl text-lg text-pretty text-muted lg:text-xl">{nb(dict.home.finalText)}</p>
-          <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
-            <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
-              {dict.home.finalCta}
-            </ButtonLink>
-            <ButtonLink href={localizedPath(locale, askRoute)} size="lg" variant="outline-light">
-              {dict.home.finalSecondary}
-            </ButtonLink>
-          </div>
-        </div>
+        <CtaHeading
+          title={dict.home.finalTitle}
+          text={dict.home.finalText}
+          actions={
+            <>
+              <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_final">
+                {dict.home.finalCta}
+              </ButtonLink>
+              <ButtonLink href={localizedPath(locale, askRoute)} size="lg" variant="outline-light">
+                {dict.home.finalSecondary}
+              </ButtonLink>
+            </>
+          }
+        />
       </Container>
     </section>
   );

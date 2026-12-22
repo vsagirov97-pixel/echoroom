@@ -60,29 +60,39 @@ export const sectionTitle = "text-[2.5rem] max-[359px]:text-[2rem] text-balance 
  * One rule for every section: title and text on the left edge, buttons on the right edge of the content below.
  * `wide` is for two buttons: they move to the right only when there is room for them.
  */
-export function SectionHeading({ title, subtitle, action, wide, inCard, className = "mb-8 md:mb-12" }: {
+export function SectionHeading({ title, subtitle, action, className = "mb-8 md:mb-12" }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
-  wide?: boolean;
-  /** Inside a padded card phones have less room for the title. */
+  className?: string;
+}) {
+  return (
+    <div className={clsx("flex flex-col items-start gap-6 md:flex-row md:justify-between md:gap-10", subtitle ? "md:items-end" : "md:items-center", className)}>
+      <div>
+        <h2 className={sectionTitle}>{nb(title)}</h2>
+        {subtitle && <p className="mt-5 max-w-3xl text-base text-pretty text-muted md:text-lg">{nb(subtitle)}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  );
+}
+
+/** Call to action: the title takes one line on laptops; below it the text and the buttons share one level. */
+export function CtaHeading({ title, text, actions, inCard, className }: {
+  title: string;
+  text: string;
+  actions: ReactNode;
+  /** A padded card has less room, so the title is a step smaller. */
   inCard?: boolean;
   className?: string;
 }) {
   return (
-    <div
-      className={clsx(
-        "flex flex-col items-start gap-6",
-        wide ? "xl:flex-row xl:items-end xl:justify-between xl:gap-10" : "md:flex-row md:justify-between md:gap-10",
-        !wide && (subtitle ? "md:items-end" : "md:items-center"),
-        className,
-      )}
-    >
-      <div>
-        <h2 className={inCard ? "text-[2rem] text-balance max-[359px]:text-[1.625rem] md:text-5xl lg:text-6xl" : sectionTitle}>{nb(title)}</h2>
-        {subtitle && <p className={clsx("mt-5 text-base text-pretty text-muted md:text-lg", wide ? "max-w-xl" : "max-w-3xl")}>{nb(subtitle)}</p>}
+    <div className={className}>
+      <h2 className={inCard ? "text-[2rem] text-balance max-[359px]:text-[1.625rem] md:text-[2.75rem] xl:text-[3.25rem]" : sectionTitle}>{nb(title)}</h2>
+      <div className="mt-5 flex flex-col items-start gap-7 lg:mt-7 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+        <p className="max-w-2xl text-lg text-pretty text-muted lg:text-xl">{nb(text)}</p>
+        <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">{actions}</div>
       </div>
-      {action && <div className={clsx("shrink-0", wide && "flex w-full flex-col gap-3 sm:w-auto sm:flex-row")}>{action}</div>}
     </div>
   );
 }

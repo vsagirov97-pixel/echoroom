@@ -9,7 +9,7 @@ import { getEquipment, getPortfolio, getServices, getStudioPhotos, getTestimonia
 import { EquipmentCards } from "@/components/sections/EquipmentCards";
 import type { Price, ServiceItem } from "@/content/types";
 import { VocalShape } from "@/components/sections/VocalShape";
-import { Badge, ButtonLink, Container, Section, SectionHeading, sectionTitle } from "@/components/ui";
+import { Badge, ButtonLink, Container, Section, CtaHeading, SectionHeading } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { Hero } from "@/components/sections/Hero";
 import { ContactsBlock, Faq, FaqJsonLd, FinalCta, Steps } from "@/components/sections/Blocks";
@@ -70,12 +70,12 @@ export default async function HomePage() {
       <Section className="pt-0">
         <Container>
           <div className="rounded-sm bg-surface p-6 md:p-12 lg:p-16">
-            <SectionHeading
-              wide
+            <CtaHeading
               inCard
+              className="mb-8 md:mb-10"
               title={dict.home.fromScratchTitle}
-              subtitle={dict.home.fromScratchText}
-              action={
+              text={dict.home.fromScratchText}
+              actions={
                 <>
                   <ButtonLink href={localizedPath(locale, "booking", { query: { service: "full-production" } })} size="lg">
                     {dict.common.discussProject}
@@ -149,26 +149,28 @@ export default async function HomePage() {
 
       {/* About */}
       <Section>
-        <Container className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-sm photo-placeholder lg:aspect-auto lg:h-full">
-              <Image src={aboutPhoto?.url ?? "/images/studio-control-room.jpg"} alt={aboutPhoto ? aboutPhoto.alt[locale] || aboutPhoto.alt.ru || "" : dict.home.aboutImageAlt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+        <Container>
+          <SectionHeading
+            title={dict.home.aboutTitle}
+            action={<ButtonLink href={localizedPath(locale, "about")} variant="secondary">{dict.common.learnMore}</ButtonLink>}
+          />
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-sm photo-placeholder lg:aspect-auto lg:h-full">
+                <Image src={aboutPhoto?.url ?? "/images/studio-control-room.jpg"} alt={aboutPhoto ? aboutPhoto.alt[locale] || aboutPhoto.alt.ru || "" : dict.home.aboutImageAlt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+              </div>
             </div>
-          </div>
-          <div className="lg:col-span-7 lg:pl-8">
-            <h2 className={sectionTitle}>{nb(dict.home.aboutTitle)}</h2>
-            <p className="mt-6 max-w-xl text-lg text-muted">{nb(dict.home.aboutText)}</p>
-            <dl className="mt-10 grid gap-x-8 border-t border-line sm:grid-cols-2">
-              {dict.home.advantages.map((a) => (
-                <div key={a.title} className="border-b border-line py-5">
-                  <dt className="text-xl font-semibold">{a.title}</dt>
-                  <dd className="mt-2 text-base text-pretty text-muted">{nb(a.text)}</dd>
-                </div>
-              ))}
-            </dl>
-            <ButtonLink href={localizedPath(locale, "about")} variant="secondary" className="mt-10">
-              {dict.common.learnMore}
-            </ButtonLink>
+            <div className="lg:col-span-7">
+              <p className="text-lg text-pretty text-muted lg:text-xl">{nb(dict.home.aboutText)}</p>
+              <dl className="mt-8 grid gap-x-8 sm:grid-cols-2">
+                {dict.home.advantages.map((a) => (
+                  <div key={a.title} className="border-t border-line pt-5 pb-7 last:pb-0 sm:nth-last-2:pb-0">
+                    <dt className="text-xl font-semibold">{a.title}</dt>
+                    <dd className="mt-2 text-base text-pretty text-muted">{nb(a.text)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         </Container>
       </Section>
