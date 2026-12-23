@@ -90,9 +90,9 @@ export async function ContactsBlock({ dict, locale }: { dict: Dictionary; locale
       <Container>
         <SectionHeading
           title={s.address ? dict.home.contactsTitle : dict.nav.contact}
-          action={<ContactButtons settings={s} />}
-          className={s.address || s.openingHours ? undefined : ""}
+          className="mb-7 md:mb-8"
         />
+        <ContactButtons settings={s} className={s.address || s.openingHours ? "mb-10 md:mb-12" : undefined} />
         <PlaceRows settings={s} dict={dict} locale={locale} />
       </Container>
     </Section>

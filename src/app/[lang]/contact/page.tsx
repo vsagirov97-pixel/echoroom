@@ -29,7 +29,7 @@ export default async function ContactPage() {
       <PageHeader
         title={dict.contact.title}
         subtitle={items.length ? (s.phone ? dict.contact.subtitle : dict.contact.subtitleWrite) : undefined}
-        action={<ContactButtons settings={s} className="md:max-lg:justify-start lg:max-w-[50%] lg:shrink-0" />}
+        action={<ContactButtons settings={s} />}
       />
       {(nothing || s.address || s.openingHours || s.geo) && <Section>
         <Container className={clsx("grid gap-8 lg:gap-12", s.geo && "lg:grid-cols-[1fr_1.3fr]")}>

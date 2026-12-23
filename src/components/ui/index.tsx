@@ -73,7 +73,7 @@ export function SectionHeading({ title, subtitle, action, className = "mb-8 md:m
         <h2 className={sectionTitle}>{nb(title)}</h2>
         {subtitle && <p className="mt-5 max-w-3xl text-base text-pretty text-muted md:text-lg">{nb(subtitle)}</p>}
       </div>
-      {action && <div className="max-sm:w-full md:max-w-[62%] md:shrink-0">{action}</div>}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
@@ -104,7 +104,7 @@ export const pageTitle = "text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl";
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
     <div className="border-b border-line">
-      <Container className="flex flex-col gap-7 pt-28 pb-10 md:pt-32 md:pb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+      <Container className="flex flex-col gap-7 pt-28 pb-10 md:pt-32 md:pb-12">
         <div>
           <h1 className={pageTitle}>{nb(title)}</h1>
           {subtitle && <p className="mt-5 max-w-3xl text-lg text-pretty text-muted">{nb(subtitle)}</p>}

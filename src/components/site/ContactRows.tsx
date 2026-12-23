@@ -10,7 +10,7 @@ export function ContactButtons({ settings, className }: { settings: SiteSettings
   const items = contactItems(settings);
   if (!items.length) return null;
   return (
-    <ul className={clsx("flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap md:justify-end", className)}>
+    <ul className={clsx("flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap", className)}>
       {items.map((i, n) => (
         <li key={i.key}>
           <a
