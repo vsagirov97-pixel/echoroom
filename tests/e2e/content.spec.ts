@@ -778,7 +778,7 @@ test("telegram bot: switch on, link the owner, answer a client, pass a question 
   await deliver(message(CLIENT, "Anna", "Teksts dziesmai"));
   await deliver(message(CLIENT, "Anna", "+371 20000000"));
   await press(CLIENT, "b:send");
-  const viaBot = await withDb(async (c) => (await c.query(`SELECT "id", "publicRef" FROM "Booking" WHERE "telegramChatId" = $1`, [String(CLIENT)])).rows[0]);
+  const viaBot = await withDb(async (c) => (await c.query(`SELECT "id", "publicRef" FROM "Booking" WHERE "telegramChatId" = $1 ORDER BY "createdAt" DESC`, [String(CLIENT)])).rows[0]);
   await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && JSON.stringify(c.payload.reply_markup ?? "").includes(`o:ok:${viaBot.id}`));
   await press(OWNER, `o:yes:${viaBot.id}`);
   await waitForTelegram((c) => c.payload.chat_id === String(CLIENT) && String(c.payload.text).includes(`${viaBot.publicRef} apstiprināts`));
