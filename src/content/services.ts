@@ -48,7 +48,7 @@ export const categories: ServiceCategory[] = [
     },
     intro: {
       ru: "Приходите с минусом или с идеей — мы поможем раскрыться у микрофона, подскажем по подаче и запишем столько дублей, сколько нужно для живого и уверенного результата.",
-      lv: "Nāciet ar mīnusu vai ideju — palīdzēsim justies brīvi pie mikrofona, palīdzēsim ar padomu un ierakstīsim tik dubļu, cik vajadzīgs dzīvam un pārliecinošam rezultātam.",
+      lv: "Nāciet ar mīnusu vai ideju — palīdzēsim brīvi justies pie mikrofona, dosim padomus un ierakstīsim tik dubļu, cik vajadzīgs dzīvam un pārliecinošam rezultātam.",
       en: "Bring a backing track or just an idea — we'll help you feel at ease at the mic, guide your delivery and record as many takes as it takes to get a confident, living performance.",
     },
     note: {
