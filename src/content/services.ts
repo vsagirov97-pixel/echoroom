@@ -143,7 +143,7 @@ export const categories: ServiceCategory[] = [
     },
     intro: {
       ru: "Напишем текст с нуля или по вашей идее, подстроим его под мелодию и настроение песни. Можно работать вместе — шаг за шагом, с правками.",
-      lv: "Uzrakstīsim tekstu no nulles vai pēc jūsu idejas un pielāgosim to melodijai un dziesmas noskaņai. Varam strādāt kopā — soli pa solim, ar labojumiem.",
+      lv: "Uzrakstīsim jaunu tekstu, arī pēc jūsu idejas, un pielāgosim to melodijai un dziesmas noskaņai. Varam strādāt kopā soli pa solim un tekstu pilnveidot.",
       en: "We write lyrics from scratch or from your idea and fit them to the melody and mood of the song. We can also co-write — step by step, with revisions.",
     },
   },
