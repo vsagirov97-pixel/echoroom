@@ -159,7 +159,7 @@ const ANON = "—";
 async function anonymizeBookings(ids: string[]) {
   if (!ids.length) return 0;
   const rows = await db.booking.findMany({ where: { id: { in: ids } }, select: { id: true, email: true } });
-  const emails = [...new Set(rows.map((r) => r.email))];
+  const emails = rows.flatMap((r) => r.email ?? []);
   await db.$transaction([
     db.outboxMessage.deleteMany({ where: { OR: [{ bookingId: { in: ids } }, { recipient: { in: emails } }] } }),
     db.bookingStatusChange.updateMany({ where: { bookingId: { in: ids } }, data: { note: null } }),
@@ -169,6 +169,7 @@ async function anonymizeBookings(ids: string[]) {
         data: {
           name: ANON,
           email: `anonymized-${r.id}@invalid`,
+          telegramChatId: null,
           phone: null,
           comment: null,
           answers: {},
@@ -254,6 +255,7 @@ export async function runRetention(now = new Date()) {
     db.loginAttempt.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 90 * day) } } }),
     db.authSession.deleteMany({ where: { expiresAt: { lt: now } } }),
     db.telegramChat.deleteMany({ where: { updatedAt: { lt: new Date(now.getTime() - 365 * day) } } }),
+    db.telegramDraft.deleteMany({ where: { updatedAt: { lt: new Date(now.getTime() - day) } } }),
     db.telegramRelay.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 90 * day) } } }),
     db.passwordReset.deleteMany({ where: { expiresAt: { lt: now } } }),
     db.rateLimitBucket.deleteMany({ where: { windowStart: { lt: new Date(now.getTime() - 2 * day) } } }),

@@ -3,18 +3,6 @@ import clsx from "clsx";
 import type { ReactNode } from "react";
 import { nb } from "@/lib/typography";
 import { Container, pageTitle } from "@/components/ui";
-import type { CategoryId } from "@/content/types";
-
-/** One room, one light: every service has its own picture from the same series. */
-export const scenes: Record<CategoryId, string> = {
-  vocal: "/images/scenes/hero.jpg",
-  mixing: "/images/scenes/mixing.jpg",
-  repertoire: "/images/scenes/repertoire.jpg",
-  composition: "/images/scenes/composition.jpg",
-  arrangement: "/images/scenes/arrangement.jpg",
-  lyrics: "/images/scenes/lyrics.jpg",
-  fullProduction: "/images/scenes/fullProduction.jpg",
-};
 
 /** Text on the dark side of a photograph. The picture fades into the page's own black, so it never ends in a hard edge. */
 export function PhotoHero({ image, alt = "", title, text, above, children, size = "page", as: Title = "h1" }: {

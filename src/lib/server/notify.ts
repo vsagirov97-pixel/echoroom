@@ -2,10 +2,12 @@ import "server-only";
 import { after, connection } from "next/server";
 import nodemailer, { type Transporter } from "nodemailer";
 import type { Prisma } from "@/generated/prisma/client";
+import { isLocale } from "@/i18n/config";
 import { db } from "./db";
 import { siteUrl } from "./site-url";
+import { ownerButtons } from "./telegram-buttons";
 import { escapeHtml, telegram, telegramToken } from "./telegram-api";
-import { ownerTexts } from "./telegram-texts";
+import { bookingTexts, ownerTexts } from "./telegram-texts";
 
 /**
  * Outbox pattern: messages are written in the SAME transaction as the booking, then
@@ -49,20 +51,40 @@ function mailer() {
   return transport;
 }
 
-async function deliver(m: { channel: string; bookingId?: string | null; recipient: string; subject: string | null; body: string }) {
+/** Buttons under a message about a request: decisions for the owner, "my requests" for a client. */
+async function telegramButtons(m: { kind?: string; bookingId?: string | null }) {
+  if (!m.bookingId) return undefined;
+  if (m.kind?.endsWith(".client")) {
+    const b = await db.booking.findUnique({ where: { id: m.bookingId }, select: { locale: true } });
+    return [[{ text: bookingTexts[isLocale(b?.locale) ? b.locale : "ru"].mine, callback_data: "my" }]];
+  }
+  return [ownerButtons(m.bookingId), [{ text: ownerTexts.openBooking, url: `${siteUrl()}/admin/bookings/${m.bookingId}` }]];
+}
+
+async function deliver(m: { channel: string; kind?: string; bookingId?: string | null; recipient: string; subject: string | null; body: string }) {
   if (m.channel === "EMAIL") {
     await mailer().sendMail({ from: process.env.MAIL_FROM, to: m.recipient, subject: m.subject ?? "", text: m.body });
     return;
   }
   // The first line is the heading; a request gets a button that opens it in the admin panel.
   const [title, ...rest] = escapeHtml(m.body).split("\n");
-  await telegram("sendMessage", {
+  const buttons = await telegramButtons(m);
+  const sent = await telegram<{ message_id: number }>("sendMessage", {
     chat_id: m.recipient,
     text: [`<b>${title}</b>`, ...rest].join("\n"),
     parse_mode: "HTML",
     link_preview_options: { is_disabled: true },
-    ...(m.bookingId ? { reply_markup: { inline_keyboard: [[{ text: ownerTexts.openBooking, url: `${siteUrl()}/admin/bookings/${m.bookingId}` }]] } } : {}),
+    ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}),
   });
+  // A reply to a request that came from the bot goes to its client. A failure here must not send the message twice.
+  if (m.bookingId && m.kind === "booking.created.owner") {
+    const b = await db.booking.findUnique({ where: { id: m.bookingId }, select: { telegramChatId: true } }).catch(() => null);
+    if (b?.telegramChatId) {
+      await db.telegramRelay
+        .createMany({ data: [{ ownerChatId: m.recipient, messageId: sent.message_id, chatId: b.telegramChatId }], skipDuplicates: true })
+        .catch((e) => console.error("[telegram] relay", e));
+    }
+  }
 }
 
 /**
@@ -81,8 +103,8 @@ export async function processOutbox(limit = 20) {
   const result = { sent: 0, failed: 0, skipped: 0 };
   for (let i = 0; i < limit; i++) {
     const done = await db.$transaction(async (tx) => {
-      const [m] = await tx.$queryRaw<{ id: string; bookingId: string | null; channel: string; recipient: string; subject: string | null; body: string; attempts: number }[]>`
-        SELECT "id", "bookingId", "channel", "recipient", "subject", "body", "attempts" FROM "OutboxMessage"
+      const [m] = await tx.$queryRaw<{ id: string; kind: string; bookingId: string | null; channel: string; recipient: string; subject: string | null; body: string; attempts: number }[]>`
+        SELECT "id", "kind", "bookingId", "channel", "recipient", "subject", "body", "attempts" FROM "OutboxMessage"
         WHERE "status" = 'PENDING' AND "nextAttemptAt" <= now()
         ORDER BY "createdAt" LIMIT 1 FOR UPDATE SKIP LOCKED`;
       if (!m) return false;

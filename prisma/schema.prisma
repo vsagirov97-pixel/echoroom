@@ -123,7 +123,10 @@ model Booking {
   /// `prisma migrate diff` reports a harmless "ALTER COLUMN slot DROP DEFAULT" — delete that line from new migrations.
   slot             Unsupported("tsrange")?
   name             String
-  email            String
+  /// Absent only for requests sent through the Telegram bot.
+  email            String?
+  /// Chat of a client who booked through the bot: answers go there.
+  telegramChatId   String?
   phone            String?
   preferredContact ContactMethod
   comment          String?
@@ -143,6 +146,7 @@ model Booking {
   @@index([status, startsAt])
   @@index([createdAt])
   @@index([email])
+  @@index([telegramChatId])
 }
 
 model BookingStatusChange {
@@ -513,7 +517,20 @@ model TelegramBot {
   ownerName     String?
   linkCodeHash  String?
   linkExpiresAt DateTime?
+  /// Which edition of the commands, descriptions and picture Telegram already has
+  look          Int       @default(0)
   updatedAt     DateTime  @updatedAt
+}
+
+/// A request being filled in inside the bot. Deleted once sent, cancelled or left alone for a day.
+model TelegramDraft {
+  chatId    String   @id
+  serviceId String
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([updatedAt])
 }
 
 /// Language chosen by a person writing to the bot. Message texts are never stored.

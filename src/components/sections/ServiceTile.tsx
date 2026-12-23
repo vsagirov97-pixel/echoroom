@@ -7,7 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { Price, ServiceCategory } from "@/content/types";
 import { priceLabel } from "@/components/ui/PriceTag";
 import { nb } from "@/lib/typography";
-import { scenes } from "./PhotoHero";
+import { scenes } from "@/content/scenes";
 
 /** A direction as a picture with its name, what it is and the starting price. */
 export function ServiceTile({ category, price, dict, locale, className, heading: H = "h2" }: { category: ServiceCategory; price: Price; dict: Dictionary; locale: Locale; className?: string; heading?: "h2" | "h3" }) {

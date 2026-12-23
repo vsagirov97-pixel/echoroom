@@ -27,10 +27,16 @@ const to = (id: number) => calls.filter((c) => String(c.p.chat_id) === String(id
 const said = (id: number) => to(id).map((c) => String(c.p.text ?? c.method));
 const msg = (id: number, text: string | undefined, extra: Record<string, unknown> = {}) =>
   handleUpdate({ message: { message_id: 7, chat: { id, type: "private" }, from: { first_name: "Анна", username: "anna", language_code: "ru" }, text, ...extra } });
-const press = (id: number, data: string) => handleUpdate({ callback_query: { id: "q", data, from: { language_code: "ru" }, message: { message_id: 9, chat: { id, type: "private" } } } });
+const press = (id: number, data: string) => handleUpdate({ callback_query: { id: "q", data, from: { first_name: "Анна", language_code: "ru" }, message: { message_id: 9, chat: { id, type: "private" } } } });
 
 async function clean() {
   await db.telegramBot.deleteMany();
+  await db.telegramDraft.deleteMany({ where: { chatId: { startsWith: "8800" } } });
+  const ids = (await db.booking.findMany({ where: { telegramChatId: { startsWith: "8800" } }, select: { id: true } })).map((b) => b.id);
+  await db.outboxMessage.deleteMany({ where: { OR: [{ bookingId: { in: ids } }, { recipient: { startsWith: "8800" } }] } });
+  await db.auditLog.deleteMany({ where: { entityId: { in: ids } } });
+  await db.booking.deleteMany({ where: { id: { in: ids } } });
+  await db.rateLimitBucket.deleteMany({ where: { key: { startsWith: "booking:ip:" } } });
   await db.telegramChat.deleteMany({ where: { id: { startsWith: "8800" } } });
   await db.telegramRelay.deleteMany({ where: { ownerChatId: { startsWith: "8800" } } });
   await db.rateLimitBucket.deleteMany({ where: { key: { startsWith: "tg:" } } });
@@ -99,7 +105,7 @@ it("shows every screen in every language, within Telegram's limits", async () =>
     await press(CLIENT, `lang:${l}`);
     const faq = await getFaq(l);
     const cats = [...new Set(services.map((s) => s.categoryId))];
-    for (const a of ["prices", ...cats.map((c) => `cat:${c}`), "book", "faq", "contacts", "ask", "lang", ...faq.map((f) => `faq:${f.id}`)]) {
+    for (const a of ["prices", ...cats.map((c) => `cat:${c}`), ...cats.map((c) => `bc:${c}`), "my", "book", "faq", "contacts", "ask", "lang", ...faq.map((f) => `faq:${f.id}`)]) {
       calls = [];
       await db.rateLimitBucket.deleteMany({ where: { key: { startsWith: "tg:" } } });
       await press(CLIENT, a);
@@ -171,6 +177,160 @@ it("is honest when nobody can receive the question, and limits floods", async ()
   for (let i = 0; i < 25; i++) await msg(CLIENT, `спам ${i}`);
   expect(to(OWNER).length).toBeLessThanOrEqual(15);
   expect(said(CLIENT).filter((s) => s === texts.ru.tooMany)).toHaveLength(1);
+});
+
+// ——— Booking in the chat ———
+
+const buttonsOf = (c: Call) => ((c.p.reply_markup as { inline_keyboard?: { text: string; callback_data?: string }[][] })?.inline_keyboard ?? []).flat();
+const last = (id: number) => to(id).at(-1)!;
+/** Presses the first button of the newest message whose data starts with `prefix`, as a person would. */
+const tap = async (id: number, prefix: string) => {
+  const b = buttonsOf(last(id)).find((x) => x.callback_data?.startsWith(prefix));
+  if (!b) throw new Error(`no button ${prefix} under: ${last(id).p.text}`);
+  await press(id, b.callback_data!);
+  return b.callback_data!;
+};
+const toReview = async () => {
+  await press(CLIENT, "bs:vocal-solo");
+  for (const p of ["b:duration:", "b:day:2", "b:start:", "b:hasBackingTrack:yes", "b:needsProcessing:notSure"]) await tap(CLIENT, p);
+  await msg(CLIENT, "Записать песню <b>на 3 минуты</b> & бэки");
+  expect(JSON.stringify(last(CLIENT).p.reply_markup)).toContain("request_contact");
+};
+const theBooking = () => db.booking.findFirstOrThrow({ where: { telegramChatId: String(CLIENT) } });
+
+it("books a session in the chat; the owner confirms with a button and the client is told", async () => {
+  await link();
+  await toReview();
+  await msg(CLIENT, undefined, { contact: { phone_number: "37120000000" } });
+  const review = last(CLIENT);
+  expectValidHtml(String(review.p.text));
+  expect(review.p.text).toContain("+37120000000");
+  expect(review.p.text).toContain("на 3 минуты");
+  expect(await db.booking.count({ where: { telegramChatId: String(CLIENT) } })).toBe(0); // nothing without consent
+  await Promise.all([press(CLIENT, "b:send"), press(CLIENT, "b:send")]);
+  const b = await theBooking(); // exactly one, or the next line fails
+  expect(await db.booking.count({ where: { telegramChatId: String(CLIENT) } })).toBe(1);
+  expect(b).toMatchObject({ status: "NEW", email: null, phone: "+37120000000", preferredContact: "PHONE", type: "SESSION", holdsSlot: true, name: "Анна" });
+  expect(b.answers).toMatchObject({ hasBackingTrack: "yes", needsProcessing: "notSure", task: "Записать песню <b>на 3 минуты</b> & бэки" });
+  expect(said(CLIENT).some((s) => s.includes(b.publicRef))).toBe(true);
+
+  // A stranger pressing the owner's buttons changes nothing.
+  await press(CLIENT, `o:yes:${b.id}`);
+  expect((await theBooking()).status).toBe("NEW");
+
+  const notice = to(OWNER).find((c) => String(c.p.text).includes(b.publicRef))!;
+  const confirm = buttonsOf(notice).find((x) => x.callback_data?.startsWith("o:ok:"))!.callback_data!;
+  await press(OWNER, confirm);
+  expect((await theBooking()).status).toBe("NEW"); // asks first
+  expectValidHtml(String(last(OWNER).p.text));
+  await tap(OWNER, "o:yes:");
+  expect((await theBooking()).status).toBe("CONFIRMED");
+  expect(said(CLIENT).at(-1)).toContain(`${b.publicRef} подтверждена`);
+  expect(buttonsOf(last(CLIENT))[0].callback_data).toBe("my");
+  const told = to(CLIENT).length;
+  await press(OWNER, `o:yes:${b.id}`); // an old button
+  expect(to(CLIENT)).toHaveLength(told);
+
+  // Replying to the request writes to the client.
+  const relay = await db.telegramRelay.findFirstOrThrow({ where: { chatId: String(CLIENT) } });
+  await msg(OWNER, "Возьмите минус на флешке", { reply_to_message: { message_id: relay.messageId } });
+  expect(last(CLIENT).method).toBe("copyMessage");
+
+  await press(CLIENT, "my");
+  expect(said(CLIENT).at(-1)).toContain("✅ Подтверждена");
+  await press(OWNER, "o:list");
+  expect(said(OWNER).at(-1)).toContain("Анна");
+});
+
+it("rejects a request on the owner's second tap only", async () => {
+  await link();
+  await press(CLIENT, "bs:lyrics");
+  await msg(CLIENT, "Текст для песни");
+  await msg(CLIENT, "abc"); // not a phone number
+  expect(said(CLIENT).at(-1)).toContain("+371");
+  await msg(CLIENT, "Без телефона, ответьте здесь");
+  await tap(CLIENT, "b:send");
+  const b = await theBooking();
+  expect(b).toMatchObject({ phone: null, preferredContact: "TELEGRAM", startsAt: null });
+  await press(OWNER, `o:no:${b.id}`);
+  await tap(OWNER, "o:nope:");
+  expect((await theBooking()).status).toBe("REJECTED");
+  expect(said(CLIENT).at(-1)).toContain("Не получилось принять");
+});
+
+it("asks for another time when the chosen one has just been taken, keeping the answers", async () => {
+  await toReview();
+  const draft = await db.telegramDraft.findUniqueOrThrow({ where: { chatId: String(CLIENT) } });
+  const { start } = draft.data as { start: string };
+  const other = await db.blockedPeriod.create({ data: { startsAt: new Date(start), endsAt: new Date(Date.parse(start) + 3_600_000), reason: "test" } });
+  try {
+    await msg(CLIENT, "Без телефона, ответьте здесь");
+    await tap(CLIENT, "b:send");
+    expect(await db.booking.count({ where: { telegramChatId: String(CLIENT) } })).toBe(0);
+    expect(said(CLIENT).at(-1)).toContain("⚠️");
+    const kept = (await db.telegramDraft.findUniqueOrThrow({ where: { chatId: String(CLIENT) } })).data as Record<string, unknown>;
+    expect(kept.start).toBeUndefined();
+    expect(kept.task).toBeTruthy();
+  } finally {
+    await db.blockedPeriod.delete({ where: { id: other.id } });
+  }
+});
+
+it("ignores forged and outdated options, goes back, and forgets the request when the client leaves", async () => {
+  await link();
+  await press(CLIENT, "b:send"); // no request at all
+  await press(CLIENT, "bs:vocal-solo");
+  for (const x of ["b:start:1", "b:task:x", "b:duration:7", "b:nonsense", "b:day:2020-01-01", "b:send"]) await press(CLIENT, x);
+  const data = async () => (await db.telegramDraft.findUnique({ where: { chatId: String(CLIENT) } }))?.data;
+  expect(await data()).toEqual({});
+  await press(CLIENT, "b:duration:60");
+  await press(CLIENT, "b:day:2020-01-01");
+  await press(CLIENT, "b:day:p1");
+  expect(await data()).toEqual({ duration: 60 });
+  await press(CLIENT, "b:back");
+  expect(await data()).toEqual({});
+
+  // A question in the middle of choosing still reaches the studio.
+  await msg(CLIENT, "А парковка есть?");
+  expect(said(OWNER).at(-1)).toContain("А парковка есть?");
+  await press(CLIENT, "menu");
+  expect(await data()).toBeUndefined();
+  expect(await db.booking.count({ where: { telegramChatId: String(CLIENT) } })).toBe(0);
+});
+
+it("shows every booking step in every language", async () => {
+  const services = await getServices();
+  for (const l of locales) {
+    for (const mode of ["calendar", "order", "project"]) {
+      await db.rateLimitBucket.deleteMany({ where: { key: { startsWith: "tg:" } } });
+      calls = [];
+      await press(CLIENT, `lang:${l}`);
+      await press(CLIENT, `bs:${services.find((s) => s.bookingMode === mode)!.id}`);
+      for (const p of mode === "calendar" ? ["b:duration:", "b:day:2", "b:start:", "b:hasBackingTrack:", "b:needsProcessing:"] : mode === "order" ? ["b:hasVocals:", "b:trackCount:"] : []) await tap(CLIENT, p);
+      await msg(CLIENT, "x");
+      await msg(CLIENT, "+371 20000000");
+      expect(buttonsOf(last(CLIENT)).map((b) => b.callback_data)).toContain("b:send");
+      for (const c of to(CLIENT)) {
+        expectValidHtml(String(c.p.text));
+        expect(String(c.p.text)).not.toMatch(/\bundefined\b|\bnull\b|\{/);
+        for (const b of buttonsOf(c)) expect(Buffer.byteLength(b.callback_data ?? "")).toBeLessThanOrEqual(64);
+      }
+    }
+  }
+});
+
+it("a new owner's chat never receives messages meant for clients", async () => {
+  await db.outboxMessage.create({ data: { channel: "TELEGRAM", kind: "booking.confirmed.client", recipient: String(CLIENT), body: "x", nextAttemptAt: new Date(Date.now() + 3_600_000) } });
+  await link();
+  expect(await db.outboxMessage.count({ where: { recipient: String(CLIENT) } })).toBe(1);
+});
+
+it("brings the bot's page in Telegram up to date once after an update", async () => {
+  await link();
+  await db.telegramBot.updateMany({ data: { look: 0 } });
+  await msg(CLIENT, "/menu");
+  await msg(CLIENT, "/menu");
+  expect(calls.filter((c) => c.method === "setMyProfilePhoto")).toHaveLength(1);
 });
 
 it("keeps quiet in groups", async () => {

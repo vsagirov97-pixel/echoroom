@@ -16,10 +16,10 @@ import { contactLabel, fmtDateTime, fmtRange, outboxLabel, statusAction, statusL
 
 export const metadata: Metadata = { title: "Заявка" };
 
-function contactLinks(b: { phone: string | null; email: string }) {
+function contactLinks(b: { phone: string | null; email: string | null }) {
   const digits = b.phone?.replace(/[^\d+]/g, "") ?? "";
   return [
-    { href: `mailto:${b.email}`, label: "Написать email" },
+    ...(b.email ? [{ href: `mailto:${b.email}`, label: "Написать email" }] : []),
     ...(digits ? [{ href: `tel:${digits}`, label: "Позвонить" }, { href: `https://wa.me/${digits.replace("+", "")}`, label: "WhatsApp" }] : []),
   ];
 }
@@ -66,7 +66,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           <Panel title="Клиент">
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[200px_1fr]">
               <dt className="text-sm text-subtle">Имя</dt><dd>{b.name}</dd>
-              <dt className="text-sm text-subtle">Email</dt><dd className="break-all">{b.email}</dd>
+              {b.email && (<><dt className="text-sm text-subtle">Email</dt><dd className="break-all">{b.email}</dd></>)}
+              {b.telegramChatId && (<><dt className="text-sm text-subtle">Откуда</dt><dd>Telegram-бот. Чтобы написать клиенту, ответьте в Telegram на сообщение о заявке.</dd></>)}
               {b.phone && (<><dt className="text-sm text-subtle">Телефон</dt><dd>{b.phone}</dd></>)}
               <dt className="text-sm text-subtle">Предпочитает</dt><dd>{contactLabel[b.preferredContact]}</dd>
               {b.comment && (<><dt className="text-sm text-subtle">Комментарий</dt><dd className="whitespace-pre-line">{b.comment}</dd></>)}
@@ -87,7 +88,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               {b.statusChanges.map((c) => (
                 <li key={c.id} className="text-sm">
                   <span className="font-semibold">{c.from === c.to ? "Время изменено" : `${c.from ? `${statusLabel[c.from]} → ` : ""}${statusLabel[c.to]}`}</span>
-                  <span className="text-muted"> · {fmtDateTime(c.createdAt)} · {c.byUser?.name ?? "сайт"}{c.notifiedClient ? " · клиент уведомлён" : ""}</span>
+                  <span className="text-muted"> · {fmtDateTime(c.createdAt)} · {c.byUser?.name ?? (c.from ? "Telegram" : b.telegramChatId ? "бот" : "сайт")}{c.notifiedClient ? " · клиент уведомлён" : ""}</span>
                   {c.note && <p className="mt-1 whitespace-pre-line text-muted">«{c.note}»</p>}
                 </li>
               ))}
@@ -131,7 +132,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" name="notify" defaultChecked className="accent-accent" />
-                  Уведомить клиента по email
+                  {b.telegramChatId ? "Уведомить клиента в Telegram" : "Уведомить клиента по email"}
                 </label>
                 <div className="flex flex-col gap-2">
                   {next.map((to) => (
@@ -171,7 +172,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" name="notify" defaultChecked className="accent-accent" />
-                  Сообщить клиенту новое время по email
+                  {b.telegramChatId ? "Сообщить клиенту новое время в Telegram" : "Сообщить клиенту новое время по email"}
                 </label>
                 <button type="submit" className="h-11 rounded-full bg-accent font-semibold text-white hover:bg-accent-ink">Перенести</button>
               </ActionForm>

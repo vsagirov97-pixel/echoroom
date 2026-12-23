@@ -73,6 +73,18 @@ export const bookingRequestSchema = z.object({
   turnstileToken: z.string().max(4000).optional(),
 });
 
+/** From the Telegram bot: the answer goes to the chat, so an email isn't asked for. */
+export const telegramRequestSchema = bookingRequestSchema.extend({
+  contact: z.object({
+    name: required(120),
+    phone: z.union([z.literal(""), z.string().trim().regex(/^\+?[0-9 ()-]{6,20}$/)]).optional(),
+    email: z.undefined().optional(),
+    preferredContact: contactMethod,
+    comment: z.undefined().optional(),
+    consent: z.literal(true),
+  }),
+});
+
 export type BookingRequest = z.infer<typeof bookingRequestSchema>;
 
 /** Returns the set of invalid field names for a step. */

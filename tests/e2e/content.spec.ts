@@ -770,12 +770,27 @@ test("telegram bot: switch on, link the owner, answer a client, pass a question 
   const banner = (prices.payload.link_preview_options as { url: string }).url;
   expect((await request.get(banner)).headers()["content-type"]).toBe("image/jpeg");
   await deliver({ callback_query: { id: "3", data: "cat:vocal", from: { first_name: "Anna" }, message: { message_id: 5, chat: { id: CLIENT, type: "private" } } } });
-  await waitForTelegram((c) => c.payload.chat_id === String(CLIENT) && JSON.stringify(c.payload.reply_markup).includes(`${baseURL}${localizedPath("lv", "booking")}?service=`));
+  await waitForTelegram((c) => c.payload.chat_id === String(CLIENT) && JSON.stringify(c.payload.reply_markup).includes(`bc:vocal`));
+
+  // Books right in the chat; the owner confirms there and the client is told.
+  const press = (id: number, data: string) => deliver({ callback_query: { id: "4", data, from: { first_name: "Anna" }, message: { message_id: 5, chat: { id, type: "private" } } } });
+  await press(CLIENT, "bs:lyrics");
+  await deliver(message(CLIENT, "Anna", "Teksts dziesmai"));
+  await deliver(message(CLIENT, "Anna", "+371 20000000"));
+  await press(CLIENT, "b:send");
+  const viaBot = await withDb(async (c) => (await c.query(`SELECT "id", "publicRef" FROM "Booking" WHERE "telegramChatId" = $1`, [String(CLIENT)])).rows[0]);
+  await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && JSON.stringify(c.payload.reply_markup ?? "").includes(`o:ok:${viaBot.id}`));
+  await press(OWNER, `o:yes:${viaBot.id}`);
+  await waitForTelegram((c) => c.payload.chat_id === String(CLIENT) && String(c.payload.text).includes(`${viaBot.publicRef} apstiprināts`));
+  await page.goto(`/admin/bookings/${viaBot.id}`);
+  await expect(page.getByText("Telegram-бот. Чтобы написать клиенту")).toBeVisible();
+  await expect(page.getByText("mailto")).toHaveCount(0);
+  await page.goto("/admin/integrations");
 
   // Question → owner; reply → client.
   await deliver(message(CLIENT, "Anna", "Vai var atnest savu mikrofonu?"));
   await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && String(c.payload.text).includes("savu mikrofonu"));
-  const relayId = await withDb(async (c) => (await c.query(`SELECT "messageId" FROM "TelegramRelay" WHERE "chatId" = $1`, [String(CLIENT)])).rows[0].messageId);
+  const relayId = await withDb(async (c) => (await c.query(`SELECT "messageId" FROM "TelegramRelay" WHERE "chatId" = $1 ORDER BY "createdAt" DESC`, [String(CLIENT)])).rows[0].messageId);
   await deliver(message(OWNER, "Владелец", "Jā, protams", { reply_to_message: { message_id: relayId } }));
   await waitForTelegram((c) => c.method === "copyMessage" && c.payload.chat_id === String(CLIENT));
 

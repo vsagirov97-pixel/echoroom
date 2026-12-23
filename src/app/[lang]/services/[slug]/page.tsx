@@ -12,7 +12,8 @@ import { categories, genres, getCategory, productionStages } from "@/content/ser
 import { getPortfolio, getServices } from "@/lib/server/content";
 import { Badge, ButtonLink, Container, Section, sectionTitle } from "@/components/ui";
 import { PriceTag, priceLabel } from "@/components/ui/PriceTag";
-import { PhotoHero, scenes } from "@/components/sections/PhotoHero";
+import { PhotoHero } from "@/components/sections/PhotoHero";
+import { scenes } from "@/content/scenes";
 import { ServiceTile } from "@/components/sections/ServiceTile";
 import { minPrice } from "@/lib/min-price";
 import { CheckList, FinalCta } from "@/components/sections/Blocks";

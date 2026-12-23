@@ -2,7 +2,8 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { formatEuro, priceLabel } from "@/components/ui/PriceTag";
 import { categories } from "@/content/services";
-import type { CategoryId, ServiceItem } from "@/content/types";
+import { scenes } from "@/content/scenes";
+import type { ServiceItem } from "@/content/types";
 import { categorySlug, isLocale, localizedPath, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getFaq, getServices, getSettings } from "./content";
@@ -12,12 +13,16 @@ import { rateLimit } from "./rate-limit";
 import { siteName } from "./site-name";
 import { siteUrl } from "./site-url";
 import { escapeHtml, telegram, TelegramError, telegramOwner, telegramUpload } from "./telegram-api";
-import { chooseLanguage, languageNames, ownerTexts, texts } from "./telegram-texts";
+import { chooseCategory, chooseService, dropDraft, hasRequests, isKeyboardLabel, myRequests, pressOption, showStep, startDraft, typedAnswer } from "./telegram-booking";
+import { ownerAction } from "./telegram-owner";
+import { bookingTexts, categoryIcons, chooseLanguage, languageNames, ownerTexts, texts } from "./telegram-texts";
+import { clip, menuButton, send, show, siteBooking, type Button, type Screen } from "./telegram-ui";
 
 /**
- * The studio's Telegram bot: answers clients from the site's own content (prices, FAQ, contacts) and
- * passes free-form questions to the owner, whose replies go back to the client.
- * Telegram delivers messages to POST /api/telegram. Texts of messages are never stored.
+ * The studio's Telegram bot: takes booking requests (telegram-booking.ts), answers clients from the site's
+ * own content (prices, FAQ, contacts) and passes free-form questions to the owner, whose replies go back to
+ * the client. The owner decides on requests right in the chat (telegram-owner.ts).
+ * Telegram delivers messages to POST /api/telegram. Texts of questions are never stored.
  */
 
 type Chat = { id: number; type: string };
@@ -26,15 +31,16 @@ type Message = {
   chat: Chat;
   from?: { first_name?: string; last_name?: string; username?: string; language_code?: string };
   text?: string;
+  contact?: { phone_number: string };
   reply_to_message?: { message_id: number };
 };
 export type Update = {
   message?: Message;
   callback_query?: { id: string; data?: string; from: NonNullable<Message["from"]>; message?: { message_id: number; chat: Chat } };
 };
-type Button = { text: string; style?: "primary" } & ({ callback_data: string } | { url: string });
-
 const LINK_MINUTES = 30;
+/** Raise after changing the commands, descriptions or the picture: see refreshLook. */
+const LOOK = 1;
 
 /** Telegram repeats this value in a header, which proves that a call to our webhook comes from Telegram. */
 export const webhookSecret = () => createHmac("sha256", process.env.APP_SECRET ?? "").update("telegram-webhook").digest("hex");
@@ -52,7 +58,7 @@ export async function connectBot(): Promise<string> {
   });
   await dressBot();
   const code = randomToken(24);
-  const data = { username: me.username, enabledAt: new Date(), linkCodeHash: sha256(code), linkExpiresAt: new Date(Date.now() + LINK_MINUTES * 60_000) };
+  const data = { username: me.username, look: LOOK, enabledAt: new Date(), linkCodeHash: sha256(code), linkExpiresAt: new Date(Date.now() + LINK_MINUTES * 60_000) };
   await db.telegramBot.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
   return `https://t.me/${me.username}?start=${code}`;
 }
@@ -63,7 +69,11 @@ export async function dressBot() {
   for (const l of [undefined, ...locales]) {
     const t = texts[l ?? "ru"];
     const language_code = l ?? "";
-    await telegram("setMyCommands", { commands: [{ command: "menu", description: t.menuCommand }], language_code });
+    await telegram("setMyCommands", { commands: [
+        { command: "book", description: t.bookCommand },
+        { command: "my", description: t.myCommand },
+        { command: "menu", description: t.menuCommand },
+      ], language_code });
     await telegram("setMyDescription", { description: t.description.replace("{site}", site), language_code });
     await telegram("setMyShortDescription", { short_description: t.about.replace("{site}", site).slice(0, 120), language_code });
   }
@@ -75,7 +85,14 @@ export async function dressBot() {
       return true;
     })
     .catch((e) => (console.error("[telegram] picture:", e instanceof Error ? e.message : e), false));
+  await db.telegramBot.updateMany({ data: { look: LOOK } });
   return { picture };
+}
+
+/** After an update of the site the bot's page in Telegram catches up by itself, once. */
+async function refreshLook() {
+  const { count } = await db.telegramBot.updateMany({ where: { enabledAt: { not: null }, look: { lt: LOOK } }, data: { look: LOOK } });
+  if (count) await dressBot().catch((e) => console.error("[telegram] look:", e instanceof Error ? e.message : e));
 }
 
 /** The bot stops answering; the owner's chat stays linked only until the next connection. */
@@ -94,7 +111,7 @@ async function linkOwner(code: string, m: Message): Promise<boolean> {
   // Requests that could not be delivered to the previous chat go to this one; old test messages are pointless.
   const unsent = { channel: "TELEGRAM" as const, status: { not: "SENT" as const } };
   await db.outboxMessage.deleteMany({ where: { ...unsent, kind: "test" } });
-  await db.outboxMessage.updateMany({ where: unsent, data: { recipient: chatId } });
+  await db.outboxMessage.updateMany({ where: { ...unsent, NOT: { kind: { endsWith: ".client" } } }, data: { recipient: chatId } });
   return true;
 }
 
@@ -109,22 +126,9 @@ async function chatLocale(chatId: string, code?: string): Promise<{ locale: Loca
   return { locale: isLocale(guess) ? guess : "ru", chosen: false };
 }
 
-const menuButton = (l: Locale): Button[] => [{ text: texts[l].back, callback_data: "menu" }];
 const languageButtons = (): Button[][] => [locales.map((l) => ({ text: languageNames[l], callback_data: `lang:${l}` }))];
 
-/** Text is Telegram's HTML; `photo` is a picture from public/ shown above it. */
-type Screen = { text: string; buttons: Button[][]; photo?: string };
-
-const icons: Record<CategoryId, string> = { vocal: "🎙", mixing: "🎚", repertoire: "🎵", composition: "🎼", arrangement: "🎹", lyrics: "✍️", fullProduction: "💿" };
-
-/** Cuts before escaping, so that a tag or an entity is never cut in half. */
-const clip = (s: string, max: number) => escapeHtml(s.length > max ? `${s.slice(0, max - 1)}…` : s);
-
-const bookButton = (l: Locale, service?: string): Button => ({
-  text: texts[l].book,
-  url: `${siteUrl()}${localizedPath(l, "booking", service ? { query: { service } } : undefined)}`,
-  style: "primary",
-});
+const bookButton = (l: Locale, callback_data: string): Button => ({ text: texts[l].book, callback_data, style: "primary" });
 
 const isDraft = (services: ServiceItem[]) => services.some((s) => s.price.draft && s.price.type !== "individual");
 
@@ -136,10 +140,10 @@ async function pricesScreen(l: Locale): Promise<Screen> {
     if (!items.length) return [];
     const amounts = items.flatMap((s) => (s.price.type !== "individual" && s.price.amount != null ? [s.price.amount] : []));
     const from = amounts.length ? ` · ${dict.common.from} ${formatEuro(Math.min(...amounts), l)}` : "";
-    return [[{ text: `${icons[c.id]} ${c.title[l]}${from}`, callback_data: `cat:${c.id}` }]];
+    return [[{ text: `${categoryIcons[c.id]} ${c.title[l]}${from}`, callback_data: `cat:${c.id}` }]];
   });
   const note = isDraft(services) ? `\n\n<i>${dict.pricing.draftNote}</i>` : "";
-  return { text: `<b>${t.prices}</b>\n\n${t.pricesText}${note}`, buttons: [...rows, menuButton(l)], photo: "/og.jpg" };
+  return { text: `<b>${t.prices}</b>\n\n${t.pricesText}${note}`, buttons: [...rows, menuButton(l)], photo: "/images/scenes/mixing.jpg" };
 }
 
 async function categoryScreen(id: string, l: Locale): Promise<Screen | null> {
@@ -153,7 +157,7 @@ async function categoryScreen(id: string, l: Locale): Promise<Screen | null> {
   const samePrice = items.every((s) => price(s) === price(items[0]));
   const sameDuration = items.every((s) => s.duration[l] === items[0].duration[l]);
   const head = [
-    `${icons[category.id]} <b>${escapeHtml(category.title[l])}</b>`,
+    `${categoryIcons[category.id]} <b>${escapeHtml(category.title[l])}</b>`,
     escapeHtml(category.tagline[l]),
     "",
     samePrice && `💶 <b>${escapeHtml(price(items[0]))}</b>`,
@@ -169,9 +173,10 @@ async function categoryScreen(id: string, l: Locale): Promise<Screen | null> {
           .join("\n");
   const note = isDraft(items) ? `\n\n<i>${dict.pricing.draftNote}</i>` : "";
   return {
+    photo: scenes[category.id],
     text: `${head.join("\n").trim()}\n\n${list}${note}`,
     buttons: [
-      [bookButton(l, items[0].id)],
+      [bookButton(l, items.length === 1 ? `bs:${items[0].id}` : `bc:${category.id}`)],
       [{ text: t.details, url: `${siteUrl()}${localizedPath(l, "services", { slug: categorySlug(category.id, l) })}` }],
       [{ text: t.allPrices, callback_data: "prices" }, ...menuButton(l)],
     ],
@@ -179,14 +184,16 @@ async function categoryScreen(id: string, l: Locale): Promise<Screen | null> {
 }
 
 /** One screen of the menu, or null for an unknown button (e.g. a question deleted since). */
-async function screen(action: string, l: Locale): Promise<Screen | null> {
+async function screen(action: string, l: Locale, chatId: string, isOwner = false): Promise<Screen | null> {
   const t = texts[l];
   if (action === "menu") {
     return {
       text: t.hello.replace("{site}", escapeHtml(await siteName())),
-      photo: "/images/bot-menu.jpg",
+      photo: "/images/bot-hello.jpg",
       buttons: [
-        [{ text: t.book, callback_data: "book", style: "primary" }],
+        ...(isOwner ? [[{ text: ownerTexts.requests, callback_data: "o:list" }]] : []),
+        [bookButton(l, "book")],
+        ...((await hasRequests(chatId)) ? [[{ text: bookingTexts[l].mine, callback_data: "my" }]] : []),
         [{ text: t.prices, callback_data: "prices" }],
         [{ text: t.faq, callback_data: "faq" }, { text: t.contacts, callback_data: "contacts" }],
         [{ text: t.ask, callback_data: "ask" }, { text: t.language, callback_data: "lang" }],
@@ -195,7 +202,9 @@ async function screen(action: string, l: Locale): Promise<Screen | null> {
   }
   if (action === "lang") return { text: chooseLanguage, buttons: languageButtons() };
   if (action === "ask") return { text: t.askText, buttons: [menuButton(l)] };
-  if (action === "book") return { text: t.bookText, buttons: [[bookButton(l)], menuButton(l)] };
+  if (action === "book") return chooseCategory(l);
+  if (action.startsWith("bc:")) return chooseService(action.slice(3), l);
+  if (action === "my") return myRequests(chatId, l);
   if (action === "prices") return pricesScreen(l);
   if (action.startsWith("cat:")) return categoryScreen(action.slice(4), l);
   if (action === "contacts") {
@@ -227,28 +236,6 @@ async function screen(action: string, l: Locale): Promise<Screen | null> {
   return null;
 }
 
-/** A picture is shown as a large link preview: unlike a real photo it can come and go when the message is edited. */
-const content = (chatId: string, s: { text: string; buttons?: Button[][]; photo?: string }) => ({
-  chat_id: chatId,
-  text: s.text,
-  parse_mode: "HTML",
-  link_preview_options: s.photo ? { url: `${siteUrl()}${s.photo}`, prefer_large_media: true, show_above_text: true } : { is_disabled: true },
-  ...(s.buttons ? { reply_markup: { inline_keyboard: s.buttons } } : {}),
-});
-
-const send = (chatId: string, text: string, buttons?: Button[][], photo?: string) => telegram<{ message_id: number }>("sendMessage", content(chatId, { text, buttons, photo }));
-
-async function show(chatId: string, s: Screen, editMessageId?: number) {
-  if (!editMessageId) return void (await send(chatId, s.text, s.buttons, s.photo));
-  try {
-    await telegram("editMessageText", { ...content(chatId, s), message_id: editMessageId });
-  } catch (e) {
-    if (!(e instanceof TelegramError) || e.code !== 400) throw e;
-    // The same button twice changes nothing; a message too old to edit is sent anew.
-    if (!e.message.includes("not modified")) await send(chatId, s.text, s.buttons, s.photo);
-  }
-}
-
 /** Client → owner. Remembers which client the message came from. */
 async function passToOwner(m: Message, chatId: string, l: Locale) {
   const t = texts[l];
@@ -267,7 +254,7 @@ async function passToOwner(m: Message, chatId: string, l: Locale) {
     await db.telegramRelay.createMany({ data: ids.map((messageId) => ({ ownerChatId: owner, messageId, chatId })), skipDuplicates: true });
   } catch (e) {
     console.error("[telegram] question not passed on:", e instanceof Error ? e.message : e);
-    return void (await send(chatId, t.unavailable, [[bookButton(l)]]));
+    return void (await send(chatId, t.unavailable, [[{ text: bookingTexts[l].onSite, url: siteBooking(l) }]]));
   }
   // One confirmation for a question typed in several messages.
   if (await rateLimit(`tg:ack:${key}`, 1, 600)) await send(chatId, t.sent, [menuButton(l)]);
@@ -305,9 +292,16 @@ export async function handleUpdate(u: Update) {
       action = "menu";
       await db.telegramChat.upsert({ where: { id: chatId }, update: { locale }, create: { id: chatId, locale } });
     }
-    const s = (await screen(action, locale)) ?? (await screen("menu", locale));
-    if (s) await show(chatId, s, q.message?.message_id);
-    return;
+    const editId = q.message?.message_id;
+    if (action.startsWith("o:") && chatId === owner) return ownerAction(chatId, action, editId);
+    if (action.startsWith("b:")) return pressOption(chatId, locale, fullName(q.from), action.slice(2), editId);
+    if (action.startsWith("bs:") && (await startDraft(chatId, action.slice(3)))) return showStep(chatId, locale, fullName(q.from), editId);
+    // Any other section means that the unfinished request is dropped: messages are questions again.
+    await dropDraft(chatId, locale);
+    const isOwner = chatId === owner;
+    const s = (await screen(action, locale, chatId, isOwner)) ?? (await screen("menu", locale, chatId, isOwner));
+    if (s) await show(chatId, s, editId);
+    return refreshLook();
   }
 
   const m = u.message!;
@@ -316,7 +310,15 @@ export async function handleUpdate(u: Update) {
     return void (await send(chatId, (await linkOwner(command[2], m)) ? ownerTexts.linked : ownerTexts.badCode));
   }
   const { locale, chosen } = await chatLocale(chatId, m.from?.language_code);
-  if (command) return void (await show(chatId, (await screen(chosen ? "menu" : "lang", locale))!));
+  if (command) {
+    await dropDraft(chatId, locale);
+    const wanted = !chosen ? "lang" : command[1] === "book" || command[1] === "my" ? command[1] : "menu";
+    await show(chatId, (await screen(wanted, locale, chatId, chatId === owner))!);
+    return refreshLook();
+  }
+  // The owner's replies go to clients; anyone else may also "reply" to the bot's question.
+  if (!(chatId === owner && m.reply_to_message) && (await typedAnswer(chatId, locale, fullName(m.from), m))) return;
+  if (isKeyboardLabel(m.text)) return void (await show(chatId, (await screen("menu", locale, chatId, chatId === owner))!));
   if (chatId === owner) return passToClient(m, owner);
   return passToOwner(m, chatId, locale);
 }

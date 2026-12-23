@@ -5,7 +5,7 @@ import { googleBusy } from "./google-calendar";
 import type { Locale } from "@/i18n/config";
 import { toServiceItem } from "./content";
 import { addDaysISO, getAvailableSlots, overlaps, subtractInterval, zonedDateISO, zonedToUtc } from "@/domain/availability";
-import { bookingRequestSchema, calendarAnswers, orderAnswers, projectAnswers } from "@/domain/booking-schema";
+import { bookingRequestSchema, calendarAnswers, orderAnswers, projectAnswers, telegramRequestSchema } from "@/domain/booking-schema";
 import type { BookingStatus, ContactMethod, Prisma } from "@/generated/prisma/client";
 import { db, isOverlapError } from "./db";
 import { keyedHash } from "./crypto";
@@ -15,7 +15,7 @@ import { forgetSnapshot, loadSnapshot, type Snapshot } from "./availability-snap
 import { getBusy, getSchedule, mayHoldSlot, releaseExpiredHolds } from "./schedule";
 import { enqueue, ownerEmail } from "./notify";
 import { telegramOwner } from "./telegram-api";
-import { clientMessage, formatWhen, ownerNewBooking } from "./notify-templates";
+import { clientMessage, clientTelegram, formatWhen, ownerNewBooking, type ClientEvent } from "./notify-templates";
 
 /** Version of the privacy text the visitor agreed to. Bump when the policy changes. */
 export const CONSENT_VERSION = "privacy-draft-2026-12";
@@ -66,19 +66,32 @@ async function nextPublicRef(tx: Prisma.TransactionClient, year: number) {
 
 const contactMap: Record<string, ContactMethod> = { phone: "PHONE", email: "EMAIL", telegram: "TELEGRAM", whatsapp: "WHATSAPP" };
 
+/** What a client is told about a request: in Telegram if it came from there, by email if there is one. */
+export function clientNotices(b: { id: string; email: string | null; telegramChatId: string | null }, locale: Locale, event: ClientEvent, info: Parameters<typeof clientMessage>[2]) {
+  const msg = clientMessage(locale, event, info);
+  return [
+    ...(b.email ? [{ channel: "EMAIL" as const, kind: `booking.${event}.client`, bookingId: b.id, recipient: b.email, subject: msg.subject, body: msg.body }] : []),
+    ...(b.telegramChatId ? [{ channel: "TELEGRAM" as const, kind: `booking.${event}.client`, bookingId: b.id, recipient: b.telegramChatId, body: clientTelegram(locale, event, info) }] : []),
+  ];
+}
+
 // ——— Create ———
 
-export async function createBooking(raw: unknown, ip: string, now = new Date()): Promise<CreateBookingResult> {
-  const parsed = bookingRequestSchema.safeParse(raw);
+/**
+ * `ip` identifies the sender for the hourly limit. `telegram`: the request was filled in inside the bot,
+ * where Telegram itself vouches for the sender, so the bot checks of the website's form don't apply.
+ */
+export async function createBooking(raw: unknown, ip: string, now = new Date(), telegram?: { chatId: string }): Promise<CreateBookingResult> {
+  const parsed = (telegram ? telegramRequestSchema : bookingRequestSchema).safeParse(raw);
   if (!parsed.success) {
     // Honeypot filled → looks like a bot; answer the same way as other spam.
     if (typeof raw === "object" && raw && "website" in raw && (raw as { website?: unknown }).website) return { ok: false, error: "spam" };
     return { ok: false, error: "invalid", fields: [...new Set(parsed.error.issues.map((i) => i.path.join(".")))] };
   }
   const req = parsed.data;
-  if (now.getTime() - req.startedAt < MIN_FILL_MS) return { ok: false, error: "spam" };
+  if (!telegram && now.getTime() - req.startedAt < MIN_FILL_MS) return { ok: false, error: "spam" };
 
-  if (!(await verifyTurnstile(req.turnstileToken, ip))) return { ok: false, error: "spam" };
+  if (!telegram && !(await verifyTurnstile(req.turnstileToken, ip))) return { ok: false, error: "spam" };
 
   // Read directly (not from the page cache): a service switched off a second ago must not be bookable.
   const row = await db.service.findFirst({ where: { id: req.serviceId, isActive: true } });
@@ -91,12 +104,12 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
   if (!answers.success) return { ok: false, error: "invalid", fields: answers.error.issues.map((i) => `answers.${i.path.join(".")}`) };
 
   const ipHash = keyedHash(ip);
-  const email = req.contact.email.toLowerCase();
+  const email = req.contact.email?.toLowerCase() ?? null;
   // Defaults: 5 requests/hour per IP, 3 per email. Override with BOOKING_RATE_LIMIT_PER_HOUR (e.g. for automated tests).
   const perHour = Number(process.env.BOOKING_RATE_LIMIT_PER_HOUR) || 5;
   const allowed =
     (await rateLimit(`booking:ip:${ipHash}`, perHour, 3600)) &&
-    (await rateLimit(`booking:email:${keyedHash(email)}`, Math.max(3, Math.ceil(perHour / 2)), 3600));
+    (!email || (await rateLimit(`booking:email:${keyedHash(email)}`, Math.max(3, Math.ceil(perHour / 2)), 3600)));
   if (!allowed) return { ok: false, error: "rate_limited" };
 
   const schedule = await getSchedule();
@@ -146,6 +159,7 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
           holdExpiresAt: startsAt ? new Date(now.getTime() + (hold ? schedule.pendingHoldHours * 3_600_000 : 0)) : null,
           name: req.contact.name,
           email,
+          telegramChatId: telegram?.chatId ?? null,
           phone: req.contact.phone || null,
           preferredContact: contactMap[req.contact.preferredContact],
           comment: req.contact.comment || null,
@@ -168,14 +182,14 @@ export async function createBooking(raw: unknown, ip: string, now = new Date()):
         adminUrl: `${siteUrl()}/admin/bookings/${b.id}`,
       };
       const owner = ownerNewBooking(ownerInfo);
-      const toClient = clientMessage(locale, "created", info);
       const to = ownerEmail();
       await enqueue(tx, [
         ...(to ? [{ channel: "EMAIL" as const, kind: "booking.created.owner", bookingId: b.id, recipient: to, subject: owner.subject, body: owner.body }] : []),
         ...(telegramChat
           ? [{ channel: "TELEGRAM" as const, kind: "booking.created.owner", bookingId: b.id, recipient: telegramChat, body: owner.telegram }]
           : []),
-        { channel: "EMAIL" as const, kind: "booking.created.client", bookingId: b.id, recipient: email, subject: toClient.subject, body: toClient.body },
+        // The bot itself shows that the request has been sent.
+        ...(telegram ? [] : clientNotices(b, locale, "created", info)),
       ]);
       return b;
     });
@@ -206,7 +220,8 @@ export function allowedTransitions(status: BookingStatus) {
 export type ChangeStatusInput = {
   bookingId: string;
   to: BookingStatus;
-  byUserId: string;
+  /** Null: the owner, from the linked Telegram chat. */
+  byUserId: string | null;
   note?: string;
   notifyClient: boolean;
   /** New start (ISO): confirm at a different time, or move a session that is already confirmed (to = CONFIRMED). */
@@ -266,21 +281,21 @@ export async function changeStatus(input: ChangeStatusInput): Promise<ChangeStat
         data: { bookingId: b.id, from: b.status, to: input.to, byUserId: input.byUserId, note: input.note || null, notifiedClient: notify },
       });
       await tx.auditLog.create({
-        data: { userId: input.byUserId, action: moving ? "booking.reschedule" : `booking.status.${input.to}`, entity: "Booking", entityId: b.id, diff: { from: b.status, to: input.to, rescheduled, ...(rescheduled ? { oldStart: b.startsAt?.toISOString(), newStart: startsAt?.toISOString() } : {}) } },
+        data: { userId: input.byUserId, action: moving ? "booking.reschedule" : `booking.status.${input.to}`, entity: "Booking", entityId: b.id, diff: { from: b.status, to: input.to, rescheduled, ...(input.byUserId ? {} : { via: "telegram" }), ...(rescheduled ? { oldStart: b.startsAt?.toISOString(), newStart: startsAt?.toISOString() } : {}) } },
       });
 
       if (notify) {
         const locale = (["ru", "lv", "en"].includes(b.locale) ? b.locale : "ru") as Locale;
         const event = input.to === "CONFIRMED" ? (rescheduled ? "rescheduled" : "confirmed") : input.to === "REJECTED" ? "rejected" : "cancelled";
-        const msg = clientMessage(locale, event, {
+        const info = {
           site,
           ref: b.publicRef,
           service: ((await tx.service.findUnique({ where: { id: b.serviceId }, select: { title: true } }))?.title as Record<string, string> | undefined)?.[locale] ?? b.serviceTitle,
           name: b.name,
           when: startsAt && endsAt ? formatWhen(startsAt, endsAt, locale, schedule.timezone) : undefined,
           note: input.note,
-        });
-        await enqueue(tx, [{ channel: "EMAIL", kind: `booking.${event}.client`, bookingId: b.id, recipient: b.email, subject: msg.subject, body: msg.body }]);
+        };
+        await enqueue(tx, clientNotices(b, locale, event, info));
       }
       return { ok: true } as const;
     });

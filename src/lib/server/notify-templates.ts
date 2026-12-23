@@ -112,13 +112,88 @@ export function clientMessage(locale: Locale, event: ClientEvent, b: BookingInfo
   return { subject: t[`${event}Subject`](b), body: t[event](b) };
 }
 
-export function ownerNewBooking(b: BookingInfo & { email: string; phone?: string | null; contact: string; adminUrl: string }) {
+/** The same events for a client who booked through the bot. The first line becomes the heading. */
+const telegramClient: Record<Locale, { title: Record<ClientEvent, (ref: string) => string>; tail: Record<ClientEvent, string>; riga: string }> = {
+  ru: {
+    title: {
+      created: (r) => `Заявка ${r} отправлена`,
+      confirmed: (r) => `✅ Заявка ${r} подтверждена`,
+      rejected: (r) => `Не получилось принять заявку ${r}`,
+      cancelled: (r) => `Заявка ${r} отменена`,
+      rescheduled: (r) => `🔁 Новое время по заявке ${r}`,
+      reminder: (r) => `⏰ Завтра ваша запись ${r}`,
+    },
+    tail: {
+      created: "",
+      confirmed: "До встречи! Если планы изменятся, просто напишите сюда.",
+      rejected: "Можно выбрать другое время или написать нам сюда.",
+      cancelled: "Если это ошибка, просто напишите сюда.",
+      rescheduled: "Если время не подходит, просто напишите сюда.",
+      reminder: "Если планы изменились, пожалуйста, напишите сюда заранее.",
+    },
+    riga: "время Риги",
+  },
+  lv: {
+    title: {
+      created: (r) => `Pieteikums ${r} nosūtīts`,
+      confirmed: (r) => `✅ Pieteikums ${r} apstiprināts`,
+      rejected: (r) => `Neizdevās pieņemt pieteikumu ${r}`,
+      cancelled: (r) => `Pieteikums ${r} atcelts`,
+      rescheduled: (r) => `🔁 Jauns laiks pieteikumam ${r}`,
+      reminder: (r) => `⏰ Rīt jūsu pieraksts ${r}`,
+    },
+    tail: {
+      created: "",
+      confirmed: "Uz tikšanos! Ja plāni mainās, vienkārši uzrakstiet šeit.",
+      rejected: "Varat izvēlēties citu laiku vai uzrakstīt mums šeit.",
+      cancelled: "Ja tā ir kļūda, vienkārši uzrakstiet šeit.",
+      rescheduled: "Ja laiks neder, vienkārši uzrakstiet šeit.",
+      reminder: "Ja plāni ir mainījušies, lūdzu, savlaicīgi uzrakstiet šeit.",
+    },
+    riga: "Rīgas laiks",
+  },
+  en: {
+    title: {
+      created: (r) => `Request ${r} sent`,
+      confirmed: (r) => `✅ Request ${r} is confirmed`,
+      rejected: (r) => `We couldn't accept request ${r}`,
+      cancelled: (r) => `Request ${r} has been cancelled`,
+      rescheduled: (r) => `🔁 New time for request ${r}`,
+      reminder: (r) => `⏰ Your session ${r} is tomorrow`,
+    },
+    tail: {
+      created: "",
+      confirmed: "See you soon! If your plans change, just write here.",
+      rejected: "You can pick another time or write to us here.",
+      cancelled: "If this is a mistake, just write here.",
+      rescheduled: "If the time doesn't suit you, just write here.",
+      reminder: "If your plans have changed, please write here in advance.",
+    },
+    riga: "Riga time",
+  },
+};
+
+export function clientTelegram(locale: Locale, event: ClientEvent, b: BookingInfo) {
+  const t = telegramClient[locale] ?? telegramClient.ru;
+  const showTime = b.when && event !== "rejected" && event !== "cancelled";
+  return [
+    t.title[event](b.ref),
+    [b.service, showTime && `🕒 ${b.when} (${t.riga})`].filter(Boolean).join("\n"),
+    b.note && `💬 ${b.note}`,
+    t.tail[event],
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+export function ownerNewBooking(b: BookingInfo & { email: string | null; phone?: string | null; contact: string; adminUrl: string }) {
   const subject = `Новая заявка ${b.ref}: ${b.service}`;
   const body =
     `Новая заявка ${b.ref}\n` +
     `Услуга: ${b.service}\n` +
     (b.when ? `Время: ${b.when} (Рига)\n` : "") +
-    `Имя: ${b.name}\nEmail: ${b.email}\n` +
+    `Имя: ${b.name}\n` +
+    (b.email ? `Email: ${b.email}\n` : "Заявка из Telegram-бота\n") +
     (b.phone ? `Телефон: ${b.phone}\n` : "") +
     `Связь: ${b.contact}\n\n` +
     `Заявка НЕ подтверждена автоматически. Открыть: ${b.adminUrl}`;
@@ -131,10 +206,10 @@ export function ownerNewBooking(b: BookingInfo & { email: string; phone?: string
     "",
     `👤 ${b.name}`,
     b.phone ? `📞 ${b.phone}` : null,
-    `✉️ ${b.email}`,
-    `💬 Связь: ${b.contact}`,
+    b.email ? `✉️ ${b.email}` : null,
+    b.email ? `💬 Связь: ${b.contact}` : "✈️ Из Telegram: ответьте на это сообщение, и клиент получит ваш ответ",
     "",
-    "Заявка ждёт вашего подтверждения.",
+    "Заявка ждёт вашего решения.",
   ]
     .filter((x) => x != null)
     .join("\n");

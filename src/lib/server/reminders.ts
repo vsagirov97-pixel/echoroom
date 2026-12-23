@@ -2,20 +2,22 @@ import "server-only";
 import type { Locale } from "@/i18n/config";
 import { zonedDateISO } from "@/domain/availability";
 import { db } from "./db";
+import { clientNotices } from "./bookings";
 import { channels, enqueue } from "./notify";
-import { clientMessage, formatWhen } from "./notify-templates";
+import { formatWhen } from "./notify-templates";
 import { getSchedule } from "./schedule";
 import { siteName } from "./site-name";
 
 const HOUR = 3_600_000;
 
 /**
- * Queues "your session is tomorrow" emails for confirmed sessions (tomorrow = studio time zone).
+ * Queues "your session is tomorrow" messages for confirmed sessions (tomorrow = studio time zone).
  * Works with a scheduler that runs every few minutes or once a day: one reminder per session time.
- * Nothing is queued while email isn't connected, so no stale reminders go out once it is.
+ * Nothing is queued for a channel that isn't connected, so no stale reminders go out once it is.
  */
 export async function queueReminders(now = new Date()): Promise<number> {
-  if (!channels.email()) return 0;
+  const reachable = [...(channels.email() ? [{ email: { not: null } }] : []), ...(channels.telegram() ? [{ telegramChatId: { not: null } }] : [])];
+  if (!reachable.length) return 0;
   const { timezone: tz } = await getSchedule();
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: tz }).format(now));
   if (hour < 8 || hour >= 21) return 0; // nobody wants this email at night
@@ -26,6 +28,7 @@ export async function queueReminders(now = new Date()): Promise<number> {
     where: {
       status: "CONFIRMED",
       anonymizedAt: null,
+      OR: reachable,
       startsAt: { gt: now, lt: new Date(now.getTime() + 50 * HOUR) },
       // Just confirmed or moved: that email already names the time.
       statusChanges: { none: { to: "CONFIRMED", createdAt: { gt: new Date(now.getTime() - 12 * HOUR) } } },
@@ -39,7 +42,7 @@ export async function queueReminders(now = new Date()): Promise<number> {
   let queued = 0;
   for (const b of due) {
     const locale = (["ru", "lv", "en"].includes(b.locale) ? b.locale : "ru") as Locale;
-    const msg = clientMessage(locale, "reminder", {
+    const messages = clientNotices(b, locale, "reminder", {
       site,
       ref: b.publicRef,
       service: services.get(b.serviceId)?.[locale] ?? b.serviceTitle,
@@ -53,7 +56,7 @@ export async function queueReminders(now = new Date()): Promise<number> {
         data: { remindedFor: b.startsAt },
       });
       if (!count) return;
-      await enqueue(tx, [{ channel: "EMAIL", kind: "booking.reminder.client", bookingId: b.id, recipient: b.email, subject: msg.subject, body: msg.body }]);
+      await enqueue(tx, messages);
       queued++;
     });
   }
