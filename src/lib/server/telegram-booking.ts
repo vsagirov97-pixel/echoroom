@@ -98,8 +98,8 @@ export async function startDraft(chatId: string, serviceId: string): Promise<boo
 
 // ——— Steps ———
 
-const dayLabel = (iso: string, l: Locale) => new Intl.DateTimeFormat(loc(l), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`)).replace(/\.$/, "");
-const timeLabel = (iso: string, tz: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: tz }).format(new Date(iso));
+export const dayLabel = (iso: string, l: Locale) => new Intl.DateTimeFormat(loc(l), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`)).replace(/\.$/, "");
+export const timeLabel = (iso: string, tz: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: tz }).format(new Date(iso));
 const hoursLabel = (min: number, l: Locale, unit: string) => `${new Intl.NumberFormat(loc(l)).format(min / 60)} ${unit}`;
 
 async function when(d: Data, l: Locale): Promise<string | undefined> {

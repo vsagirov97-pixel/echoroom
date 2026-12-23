@@ -239,7 +239,79 @@ it("books a session in the chat; the owner confirms with a button and the client
   await press(CLIENT, "my");
   expect(said(CLIENT).at(-1)).toContain("✅ Подтверждена");
   await press(OWNER, "o:list");
-  expect(said(OWNER).at(-1)).toContain("Анна");
+  expect(buttonsOf(last(OWNER)).some((x) => x.callback_data?.startsWith("o:card:"))).toBe(true);
+});
+
+const booked = async () => {
+  await link();
+  await toReview();
+  await msg(CLIENT, "Без телефона, ответьте здесь");
+  await tap(CLIENT, "b:send");
+  return theBooking();
+};
+
+it("the owner opens a confirmed session from the list, moves it and then cancels it", async () => {
+  const b = await booked();
+  await press(OWNER, `o:yes:${b.id}`);
+  let found = false;
+  for (let page = 0; page < 30 && !found; page++) {
+    await db.rateLimitBucket.deleteMany({ where: { key: { startsWith: "tg:" } } });
+    await press(OWNER, `o:list:${page}`);
+    found = buttonsOf(last(OWNER)).some((x) => x.callback_data === `o:card:${b.id}`);
+  }
+  expect(found).toBe(true);
+
+  // A stranger can't move or cancel anything.
+  await press(CLIENT, `o:off:${b.id}`);
+  await press(CLIENT, `o:move:${b.id}:${(b.startsAt!.getTime() + 86_400_000 * 7) / 60_000}`);
+  expect(await theBooking()).toMatchObject({ status: "CONFIRMED", startsAt: b.startsAt });
+
+  await press(OWNER, `o:card:${b.id}`);
+  await tap(OWNER, "o:day:");
+  const own = new Date(b.startsAt!).toISOString().slice(0, 10);
+  const day = buttonsOf(last(OWNER)).find((x) => x.callback_data?.startsWith("o:time:") && !x.callback_data.endsWith(own))!;
+  await press(OWNER, day.callback_data!);
+  const at = await tap(OWNER, "o:at:");
+  expect((await theBooking()).startsAt).toEqual(b.startsAt); // asks first
+  for (const c of to(OWNER)) {
+    expectValidHtml(String(c.p.text));
+    for (const x of buttonsOf(c)) expect(Buffer.byteLength(x.callback_data ?? "")).toBeLessThanOrEqual(64);
+  }
+  const told = to(CLIENT).length;
+  await Promise.all([press(OWNER, at.replace("o:at:", "o:move:")), press(OWNER, at.replace("o:at:", "o:move:"))]);
+  const moved = await theBooking();
+  expect(moved).toMatchObject({ status: "CONFIRMED", holdsSlot: true });
+  expect(moved.startsAt!.getTime() / 60_000).toBe(Number(at.split(":")[3]));
+  expect(moved.endsAt!.getTime() - moved.startsAt!.getTime()).toBe(b.endsAt!.getTime() - b.startsAt!.getTime());
+  expect(to(CLIENT)).toHaveLength(told + 1); // told once
+  expect(said(CLIENT).at(-1)).toContain("Новое время");
+
+  await press(OWNER, `o:card:${b.id}`);
+  await tap(OWNER, "o:cancel:");
+  expect((await theBooking()).status).toBe("CONFIRMED"); // asks first
+  await tap(OWNER, "o:off:");
+  expect(await theBooking()).toMatchObject({ status: "CANCELLED", holdsSlot: false });
+  expect(said(CLIENT).at(-1)).toContain("отменена");
+  await press(OWNER, at.replace("o:at:", "o:move:")); // an old button
+  expect((await theBooking()).status).toBe("CANCELLED");
+});
+
+it("confirms a new request for another time, and offers others when that one is blocked", async () => {
+  const b = await booked();
+  await press(OWNER, `o:day:${b.id}`);
+  await tap(OWNER, "o:time:");
+  const start = Number((await tap(OWNER, "o:at:")).split(":")[3]);
+  const block = await db.blockedPeriod.create({ data: { startsAt: new Date(start * 60_000), endsAt: new Date((start + 30) * 60_000), reason: "test" } });
+  try {
+    await press(OWNER, `o:move:${b.id}:${start}`);
+    expect((await theBooking()).status).toBe("NEW");
+    expect(said(OWNER).at(-1)).toContain("⚠️");
+  } finally {
+    await db.blockedPeriod.delete({ where: { id: block.id } });
+  }
+  await press(OWNER, `o:move:${b.id}:${start}`);
+  expect((await theBooking()).status).toBe("CONFIRMED");
+  expect(said(CLIENT).at(-1)).toContain("подтверждена на это время");
 });
 
 it("rejects a request on the owner's second tap only", async () => {

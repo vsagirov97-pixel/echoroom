@@ -782,6 +782,8 @@ test("telegram bot: switch on, link the owner, answer a client, pass a question 
   await waitForTelegram((c) => c.payload.chat_id === String(OWNER) && JSON.stringify(c.payload.reply_markup ?? "").includes(`o:ok:${viaBot.id}`));
   await press(OWNER, `o:yes:${viaBot.id}`);
   await waitForTelegram((c) => c.payload.chat_id === String(CLIENT) && String(c.payload.text).includes(`${viaBot.publicRef} apstiprināts`));
+  await press(OWNER, `o:off:${viaBot.id}`);
+  await waitForTelegram((c) => c.payload.chat_id === String(CLIENT) && String(c.payload.text).includes(`${viaBot.publicRef} atcelts`));
   await page.goto(`/admin/bookings/${viaBot.id}`);
   await expect(page.getByText("Telegram-бот. Чтобы написать клиенту")).toBeVisible();
   await expect(page.getByText("mailto")).toHaveCount(0);
