@@ -9,7 +9,7 @@ import { getEquipment, getPortfolio, getServices, getStudioPhotos, getTestimonia
 import { EquipmentCards } from "@/components/sections/EquipmentCards";
 import type { Price, ServiceItem } from "@/content/types";
 import { VocalShape } from "@/components/sections/VocalShape";
-import { Badge, ButtonLink, Container, Section, CtaHeading, SectionHeading } from "@/components/ui";
+import { ButtonLink, Container, Section, CtaHeading, SectionHeading } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { Hero } from "@/components/sections/Hero";
 import { ContactsBlock, Faq, FaqJsonLd, FinalCta, Steps } from "@/components/sections/Blocks";
@@ -143,19 +143,15 @@ export default async function HomePage() {
           />
           <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
             {pricePreview.map((s) => (
-              <div key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 border-t border-line-strong py-5 sm:row-span-3 sm:grid-cols-1 sm:grid-rows-subgrid sm:content-start sm:gap-0 sm:pt-6 sm:pb-10 lg:pb-0">
+              <div key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 border-t border-line-strong py-5 sm:row-span-2 sm:grid-cols-1 sm:grid-rows-subgrid sm:content-start sm:gap-0 sm:pt-6 sm:pb-10 lg:pb-0">
                 <h3 className="font-sans text-xl leading-snug font-semibold text-balance lg:text-[1.375rem]">{s.title[locale]}</h3>
                 <div className="row-span-2 -mt-1.5 sm:row-span-1 sm:mt-8">
                   <PriceTag price={s.price} dict={dict} locale={locale} size="lg" />
                 </div>
-                {s.price.draft && (
-                  <div className="mt-3 sm:mt-6">
-                    <Badge>{dict.common.preliminary}</Badge>
-                  </div>
-                )}
               </div>
             ))}
           </div>
+          {pricePreview.some((x) => x.price.draft) && <p className="mt-6 text-base text-muted">{dict.pricing.draftNote}</p>}
         </Container>
       </Section>
 
@@ -220,8 +216,8 @@ export default async function HomePage() {
         </Section>
       )}
 
-      <FinalCta dict={dict} locale={locale} />
       <Faq dict={dict} locale={locale} />
+      <FinalCta dict={dict} locale={locale} />
       <ContactsBlock dict={dict} locale={locale} />
     </>
   );

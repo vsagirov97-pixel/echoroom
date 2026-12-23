@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Check, Clock, Info } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, Check, Clock, Info } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { categoryIdBySlug, categorySlug, isLocale, localizedPath, locales, type Locale } from "@/i18n/config";
@@ -73,6 +74,9 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
   const items = (await getServices()).filter((s) => s.categoryId === category.id);
   const works = (await getPortfolio()).filter((t) => portfolioFor[category.id]?.includes(t.category));
   const showBeforeAfter = category.id === "mixing";
+  // Formats that differ only in name are listed once, with their common terms beside them.
+  const terms = (s: ServiceItem) => JSON.stringify([s.price, s.includes, s.duration, s.bookingMode]);
+  const uniform = items.length > 2 && items.every((s) => terms(s) === terms(items[0]));
 
   return (
     <>
@@ -153,6 +157,36 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       <Section>
         <Container>
           {items.length > 1 && <h2 className={`mb-8 ${sectionTitle}`}>{dict.services.servicesInCategory}</h2>}
+          {uniform ? (
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
+              <ul className="rounded-sm bg-surface px-5 py-2 md:px-8">
+                {items.map((s) => (
+                  <li key={s.id} id={s.id} className="scroll-mt-28 border-b border-line-strong/50 last:border-b-0">
+                    <Link href={localizedPath(locale, "booking", { query: { service: s.id } })} className="group flex items-center justify-between gap-6 py-4">
+                      <span>
+                        <span className="block font-display text-2xl leading-tight group-hover:text-accent-ink">{s.title[locale]}</span>
+                        <span className="mt-1 block text-base text-pretty text-muted">{nb(s.description[locale])}</span>
+                      </span>
+                      <ArrowUpRight className="size-5 shrink-0 text-subtle group-hover:text-accent" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <aside className="card flex flex-col p-6 md:p-8">
+                <PriceTag price={items[0].price} dict={dict} locale={locale} size="lg" />
+                <h3 className="mt-6 mb-3 font-sans text-lg font-semibold">{dict.common.included}</h3>
+                <CheckList items={items[0].includes.map((x) => x[locale])} />
+                <Duration text={items[0].duration[locale]} />
+                <ButtonLink href={localizedPath(locale, "booking", { query: { service: items[0].id } })} className="mt-6 w-full">
+                  {ctaFor(items[0].bookingMode, dict)}
+                </ButtonLink>
+                {/* The photo takes the height that is left, so both columns end on one line. */}
+                <div className="relative mt-6 hidden min-h-56 flex-1 overflow-hidden rounded-sm lg:block">
+                  <Image src="/images/studio-mic-tall.jpg" alt="" fill sizes="(min-width: 1024px) 35vw, 1px" className="object-cover object-[20%_70%]" />
+                </div>
+              </aside>
+            </div>
+          ) : (
           <div className="grid gap-4 lg:grid-cols-2">
             {items.map((s, i) =>
               i === items.length - 1 && i % 2 === 0 ? (
@@ -181,6 +215,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
               ),
             )}
           </div>
+          )}
           <p className="mt-6 max-w-3xl text-base text-muted">{dict.common.priceDisclaimer}</p>
         </Container>
       </Section>

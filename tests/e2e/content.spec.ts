@@ -73,11 +73,11 @@ test("price change and 'preliminary' flag show up on the public site", async ({ 
   await page.goto(localizedPath("ru", "pricing"));
   const row = page.getByRole("link", { name: /Запись вокала под готовый минус/ });
   await expect(row).toContainText(/35\s€/);
-  // Home price preview: the card for this service no longer says "preliminary".
+  // Home price preview: the new price is there; one note covers the prices that are still preliminary.
   await page.goto("/ru");
   const card = page.locator("div", { has: page.getByRole("heading", { name: "Запись вокала под готовый минус", level: 3 }) }).last();
   await expect(card).toContainText(/35\s€/);
-  await expect(card).not.toContainText(ru.common.preliminary);
+  await expect(page.getByText(ru.pricing.draftNote).filter({ visible: true })).toBeVisible();
 
   // Validation: a non-numeric price is refused with a message.
   await page.goto("/admin/services/vocal-backing-track");
@@ -92,11 +92,18 @@ test("price change and 'preliminary' flag show up on the public site", async ({ 
   await page.getByRole("button", { name: "Сохранить" }).click();
   await saved(page);
   await page.goto(localizedPath("ru", "pricing"));
-  await expect(page.getByRole("link", { name: /Запись вокала под готовый минус/ })).toContainText(/30\s€/);
+  // All vocal formats cost the same again, so the price stands once, in the card's heading.
+  const vocalCard = page.locator("div.card").filter({ has: page.getByRole("link", { name: /Запись вокала под готовый минус/ }) }).filter({ visible: true });
+  await expect(vocalCard).toContainText(/30\s€/);
 });
 
 test("hiding a service removes it from the site and booking; the API refuses it", async ({ page, request }) => {
   await adminLogin(page);
+  // Groups with several services are folded in the form until the visitor opens them.
+  const openVocalGroup = async () => {
+    await page.getByRole("button", { name: "Запись вокала" }).filter({ visible: true }).click();
+    await expect(page.getByRole("radio", { name: "Запись сольного вокала" })).toBeVisible();
+  };
   await page.goto("/admin/services/vocal-duet");
   await page.getByLabel("Показывать на сайте").uncheck();
   await page.getByRole("button", { name: "Сохранить" }).click();
@@ -105,6 +112,7 @@ test("hiding a service removes it from the site and booking; the API refuses it"
   await page.goto(localizedPath("ru", "services", { slug: categorySlug("vocal", "ru") }));
   await expect(page.getByText("Запись дуэта")).toHaveCount(0);
   await page.goto(localizedPath("ru", "booking"));
+  await openVocalGroup();
   await expect(page.getByRole("radio", { name: "Запись дуэта" })).toHaveCount(0);
   const res = await createBookingViaApi(request, { serviceId: "vocal-duet" });
   expect(res.status).toBe(400);
@@ -115,6 +123,7 @@ test("hiding a service removes it from the site and booking; the API refuses it"
   await page.getByRole("button", { name: "Сохранить" }).click();
   await saved(page);
   await page.goto(localizedPath("ru", "booking"));
+  await openVocalGroup();
   await expect(page.getByRole("radio", { name: "Запись дуэта" })).toBeVisible();
 });
 

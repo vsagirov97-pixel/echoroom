@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Info } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categorySlug, localizedPath } from "@/i18n/config";
 import { categories } from "@/content/services";
@@ -29,42 +28,39 @@ export default async function PricingPage() {
     <>
       <PageHeader title={dict.pricing.title} subtitle={dict.pricing.subtitle} />
 
-      <Container className="pt-10">
-        <div role="note" className="flex gap-4 rounded-2xl border border-accent/30 bg-accent/5 p-5 md:p-6">
-          <Info className="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden />
-          <p className="text-fg/90">{dict.common.priceDisclaimer}</p>
-        </div>
-      </Container>
-
-      <Section className="pt-12">
+      <Section>
         <Container>
           <h2 className={`mb-8 ${sectionTitle}`}>{dict.pricing.fixedTitle}</h2>
           <div className="grid gap-6 lg:grid-cols-2">
-            {pricedCats.map((c) => (
-              <div key={c.id} className="card overflow-hidden">
-                <div className="flex items-center gap-3 border-b border-line px-6 py-5">
+            {pricedCats.map((c) => {
+              const list = services.filter((s) => s.categoryId === c.id);
+              // One price for every format is said once, in the card's heading.
+              const same = list.every((s) => JSON.stringify(s.price) === JSON.stringify(list[0].price));
+              return (
+              <div key={c.id} className="card flex flex-col overflow-hidden">
+                <div className="flex flex-wrap items-center gap-3 border-b border-line px-6 py-5">
                   <CategoryIcon name={c.icon} className="size-5 text-accent-ink" />
-                  <h3 className="text-2xl">{c.title[locale]}</h3>
+                  <h3 className="mr-auto text-2xl">{c.title[locale]}</h3>
+                  {same && <PriceTag price={list[0].price} dict={dict} locale={locale} />}
                 </div>
-                <ul className="divide-y divide-line">
-                  {services
-                    .filter((s) => s.categoryId === c.id)
-                    .map((s) => (
-                      <li key={s.id}>
+                <ul className="flex flex-1 flex-col divide-y divide-line">
+                  {list.map((s) => (
+                      <li key={s.id} className="flex flex-1 flex-col">
                         <Link
                           href={localizedPath(locale, "services", { slug: categorySlug(c.id, locale), hash: s.id })}
-                          className="flex flex-col gap-1 px-6 py-4 transition-colors hover:bg-fg/[0.02] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                          className="flex flex-1 flex-col justify-center gap-1 px-6 py-4 transition-colors hover:bg-fg/[0.02] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                         >
                           <span className="text-lg">{s.title[locale]}</span>
-                          <PriceTag price={s.price} dict={dict} locale={locale} />
+                          {!same && <PriceTag price={s.price} dict={dict} locale={locale} />}
                         </Link>
                       </li>
                     ))}
                 </ul>
               </div>
-            ))}
+              );
+            })}
           </div>
-          <p className="mt-4 text-base text-subtle">{dict.pricing.draftNote}</p>
+          <p className="mt-4 max-w-3xl text-base text-muted">{dict.pricing.draftNote} {dict.common.priceDisclaimer}</p>
         </Container>
       </Section>
 
