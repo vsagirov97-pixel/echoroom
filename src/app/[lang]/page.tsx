@@ -56,20 +56,25 @@ export default async function HomePage() {
             <div className="flex flex-col items-start gap-6 xl:gap-8">
             <h2 className="text-[2.5rem] text-balance max-[359px]:text-[2rem] md:text-5xl lg:text-[2.75rem] xl:text-[3.25rem]">{nb(dict.home.servicesTitle)}</h2>
             <p className="max-w-2xl text-base text-pretty text-muted md:text-lg">{nb(dict.home.servicesText)}</p>
-            <ButtonLink href={localizedPath(locale, "services")} variant="secondary">{dict.common.allServices}</ButtonLink>
             </div>
             {/* The photo takes the height that is left, so it ends on one line with the panel. */}
             <div className="relative aspect-video w-full overflow-hidden rounded-sm md:aspect-auto md:min-h-56 xl:flex-1">
-              <Image src="/images/studio-mic.jpg" alt="" fill sizes="(min-width: 1280px) 30vw, (min-width: 768px) 50vw, 100vw" className="object-cover object-[30%_70%]" />
+              <Image src="/images/studio-mic.jpg" alt="" fill sizes="(min-width: 1280px) 30vw, (min-width: 768px) 50vw, 100vw" className="object-cover object-[10%_70%]" />
             </div>
           </div>
-          <ul className="flex flex-col divide-y divide-line-strong/50 rounded-sm bg-surface px-5 py-2 md:px-8 xl:px-10">
+          <div className="flex flex-col rounded-sm bg-surface px-5 py-2 md:px-8 xl:px-10">
+          <ul className="flex flex-1 flex-col divide-y divide-line-strong/50">
             {categories.map((c) => (
               <ServiceRow key={c.id} locale={locale} href={localizedPath(locale, "services", { slug: categorySlug(c.id, locale) })}
                 title={c.title[locale]} tagline={c.tagline[locale]}
                 price={minPrice(services, c.id)} dict={dict} />
             ))}
           </ul>
+          {/* The link to the full list closes the list itself. */}
+          <div className="border-t border-line-strong/50 pt-5 pb-3">
+            <ButtonLink href={localizedPath(locale, "services")} variant="secondary">{dict.common.allServices}</ButtonLink>
+          </div>
+          </div>
         </Container>
       </Section>
 
