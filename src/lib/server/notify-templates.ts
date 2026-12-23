@@ -59,7 +59,7 @@ const client = {
       `\n\nUz tikšanos!\n${b.site}`,
     rejectedSubject: (b: BookingInfo) => `Pieteikums ${b.ref}`,
     rejected: (b: BookingInfo) =>
-      `Labdien, ${b.name}!\n\nDiemžēl mēs nevaram pieņemt pieteikumu ${b.ref} (${b.service}) šādā veidā.` +
+      `Labdien, ${b.name}!\n\nDiemžēl nevaram pieņemt pieteikumu ${b.ref} (${b.service}).` +
       (b.note ? `\n\nStudijas komentārs: ${b.note}` : "") +
       `\n\nVarat izvēlēties citu laiku vai atbildēt uz šo vēstuli.\n${b.site}`,
     cancelledSubject: (b: BookingInfo) => `Pieteikums ${b.ref} atcelts`,
@@ -137,7 +137,7 @@ const telegramClient: Record<Locale, { title: Record<ClientEvent, (ref: string) 
     title: {
       created: (r) => `Pieteikums ${r} nosūtīts`,
       confirmed: (r) => `✅ Pieteikums ${r} apstiprināts`,
-      rejected: (r) => `Neizdevās pieņemt pieteikumu ${r}`,
+      rejected: (r) => `Diemžēl nevaram pieņemt pieteikumu ${r}`,
       cancelled: (r) => `Pieteikums ${r} atcelts`,
       rescheduled: (r) => `🔁 Jauns laiks pieteikumam ${r}`,
       reminder: (r) => `⏰ Rīt jūsu pieraksts ${r}`,

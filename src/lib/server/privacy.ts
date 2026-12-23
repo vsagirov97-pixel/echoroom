@@ -31,7 +31,7 @@ const texts = {
     rejected: (site: string, kind: string, note?: string | null) => `Здравствуйте!\n\nМы не можем выполнить запрос (${kind}).${note ? `\n\nПричина: ${note}` : ""}\n\n${site}`,
   },
   lv: {
-    subject: "Apstipriniet pieprasījumu par personas datiem",
+    subject: "Apstipriniet personas datu pieprasījumu",
     body: (site: string, kind: string, link: string) =>
       `Labdien!\n\nKāds (cerams, jūs) ${site} vietnē nosūtīja pieprasījumu: ${kind}.\nLai apstiprinātu, atveriet saiti un nospiediet pogu „Apstiprināt” (saite ir derīga 48 stundas):\n${link}\n\nJa tas nebijāt jūs, vienkārši ignorējiet šo vēstuli.\n${site}`,
     access: "saņemt jūsu datu kopiju",

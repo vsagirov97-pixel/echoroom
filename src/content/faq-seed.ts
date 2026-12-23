@@ -37,7 +37,7 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Да. Для обработки, сведения и мастеринга календарь не нужен — оформите заказ на странице бронирования и пришлите ссылку на файлы.",
-      "lv": "Jā. Apstrādei, miksēšanai un masteringam kalendārs nav vajadzīgs — noformējiet pasūtījumu rezervācijas lapā un atsūtiet saiti uz failiem.",
+      "lv": "Jā. Apstrādei, miksēšanai un masteringam laiks nav jārezervē — aizpildiet pieteikumu vietnē un pievienojiet saiti uz failiem.",
       "en": "Yes. Processing, mixing and mastering don't need a calendar slot — place an order on the booking page and send a link to your files."
     }
   },
@@ -49,7 +49,7 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Стартовые цены указаны на странице «Цены». Итоговая стоимость зависит от объёма работы и согласовывается до начала.",
-      "lv": "Sākuma cenas ir norādītas lapā „Cenas”. Gala cena ir atkarīga no darba apjoma un tiek saskaņota pirms sākuma.",
+      "lv": "Sākuma cenas ir norādītas lapā „Cenas”. Gala cena ir atkarīga no darba apjoma, un par to vienojamies pirms darba sākuma.",
       "en": "Starting prices are listed on the Pricing page. The final price depends on the scope and is agreed before we start."
     }
   },
@@ -73,7 +73,7 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Запись кавера для себя или в подарок — без проблем. Для публикации или коммерческого использования нужны разрешения правообладателей, этот вопрос решается отдельно.",
-      "lv": "Ieraksts sev vai dāvanai — bez problēmām. Publicēšanai vai komerciālai izmantošanai nepieciešamas tiesību īpašnieku atļaujas; šis jautājums tiek risināts atsevišķi.",
+      "lv": "Ierakstīt sev vai dāvanai var bez problēmām. Lai ierakstu publicētu vai izmantotu komerciāli, vajadzīgas tiesību īpašnieku atļaujas, un par tām jāvienojas atsevišķi.",
       "en": "Recording a cover for yourself or as a gift is fine. Publishing or commercial use requires permission from the rights holders, which is arranged separately."
     }
   },
@@ -85,7 +85,7 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Минус (если он у вас есть), текст песни и воду. Перед записью лучше выспаться и не перегружать голос.",
-      "lv": "Mīnusu (ja jums tāds ir), dziesmas tekstu un ūdeni. Pirms ieraksta labāk izgulēties un nepārslogot balsi.",
+      "lv": "Mīnusu (ja jums tāds ir), dziesmas tekstu un ūdeni. Pirms ieraksta labi izgulieties un nepārslogojiet balsi.",
       "en": "Your backing track (if you have one), the lyrics and some water. Get a good night's sleep and try not to strain your voice beforehand."
     }
   }

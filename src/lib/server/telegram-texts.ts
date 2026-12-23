@@ -41,7 +41,7 @@ export const texts: Record<Locale, Texts> = {
     about: "Цены, запись и ответы на вопросы студии {site}",
   },
   lv: {
-    hello: "<b>Studija {site}</b>\n\nIzvēlieties pakalpojumu un brīvu laiku, nosūtiet pieteikumu, un apstiprinājums pienāks tieši šeit. Ja ir jautājums, vienkārši uzrakstiet to.",
+    hello: "<b>Studija {site}</b>\n\nIzvēlieties pakalpojumu un brīvu laiku, nosūtiet pieteikumu, un apstiprinājumu saņemsiet šeit pat. Ja ir kāds jautājums, vienkārši uzrakstiet to.",
     prices: "💶 Pakalpojumi un cenas",
     book: "🎙 Pieteikties",
     faq: "💡 Jautājumi",
@@ -51,13 +51,13 @@ export const texts: Record<Locale, Texts> = {
     back: "‹ Uz izvēlni",
     faqTitle: "Nospiediet jautājuma numuru:",
     faqEmpty: "Šeit vēl nav atbilžu. Uzrakstiet savu jautājumu, un mēs atbildēsim.",
-    contactsEmpty: "Kontakti vēl nav aizpildīti. Rakstiet tieši šeit, un mēs atbildēsim.",
+    contactsEmpty: "Kontaktinformācija vēl nav pievienota. Rakstiet tieši šeit, un mēs atbildēsim.",
     bookCommand: "Pieteikties",
     myCommand: "Mani pieteikumi",
     askText: "<b>Uzdodiet jautājumu</b>\n\nRakstiet tieši šeit. Varat sūtīt arī balss ziņu vai failu.\n\n<i>Ziņu un jūsu vārdu Telegram redzēs studijas darbinieks. Atbilde pienāks šajā čatā.</i>",
     sent: "✅ <b>Jautājums nodots studijai</b>\nAtbilde pienāks šajā čatā.",
     tooMany: "Pārāk daudz ziņu pēc kārtas. Lūdzu, nedaudz uzgaidiet un rakstiet vēlreiz.",
-    unavailable: "Šobrīd neizdevās nodot jautājumu. Lūdzu, atstājiet pieteikumu vietnē.",
+    unavailable: "Pašlaik neizdevās nosūtīt jautājumu. Lūdzu, nosūtiet pieteikumu vietnē.",
     menuCommand: "Galvenā izvēlne",
     description: "Studijas {site} cenas, pieteikšanās un atbildes uz jautājumiem. Nospiediet „Sākt”.",
     pricesText: "Izvēlieties sadaļu, lai redzētu, kas iekļauts un cik tas maksā.",
@@ -129,7 +129,7 @@ export const bookingTexts: Record<Locale, BookingTexts> = {
     change: "Нужно перенести или отменить? Просто напишите сюда.",
   },
   lv: {
-    intro: "<b>Pieteikšanās studijā</b>\n\nKo darīsim? Tālāk būs daži īsi jautājumi.",
+    intro: "<b>Pieteikšanās studijā</b>\n\nKas jūs interesē? Pēc tam uzdosim dažus īsus jautājumus.",
     service: "Izvēlieties pakalpojumu:",
     onSite: "Pieteikties vietnē",
     back: "‹ Atpakaļ",
@@ -138,10 +138,10 @@ export const bookingTexts: Record<Locale, BookingTexts> = {
     later: "Vēlāk ›",
     freeOnly: "Redzamas tikai brīvās dienas.",
     taskHint: "Atbildiet ar vienu ziņu. Pietiks ar pāris teikumiem.",
-    textOnly: "Lūdzu, aprakstiet uzdevumu rakstiski. Failus un balss ziņas varēsiet atsūtīt šeit pēc pieteikuma.",
+    textOnly: "Lūdzu, aprakstiet savu ieceri rakstiski. Failus un balss ziņas varēsiet atsūtīt šeit pēc pieteikuma.",
     tooLong: "Pieteikumam tas ir par garu. Lūdzu, iekļaujieties 2000 zīmēs, pārējo varēsiet atsūtīt vēlāk.",
     phone: "Jūsu tālrunis?",
-    phoneHint: "Nospiediet pogu apakšā vai uzrakstiet numuru. Var arī bez tālruņa, tad atbildēsim šeit.",
+    phoneHint: "Nospiediet pogu apakšā vai uzrakstiet numuru. Ja nevēlaties norādīt tālruni, atbildēsim šeit.",
     sharePhone: "📱 Nosūtīt manu numuru",
     noPhone: "Bez tālruņa, atbildiet šeit",
     phoneSaved: "📞 Numurs saglabāts",
@@ -152,7 +152,7 @@ export const bookingTexts: Record<Locale, BookingTexts> = {
     stopped: "Pieteikums atcelts, nekas netika nosūtīts.",
     mine: "🗂 Mani pieteikumi",
     mineEmpty: "No šī čata pieteikumu vēl nav.",
-    change: "Vajag pārcelt vai atcelt? Vienkārši uzrakstiet šeit.",
+    change: "Vēlaties pārcelt vai atcelt? Vienkārši uzrakstiet šeit.",
   },
   en: {
     intro: "<b>Book a session</b>\n\nWhat are we working on? A few short questions will follow.",
@@ -184,7 +184,7 @@ export const bookingTexts: Record<Locale, BookingTexts> = {
 
 export const statusTexts: Record<Locale, Record<BookingStatus, string>> = {
   ru: { NEW: "⏳ Ждёт ответа студии", IN_REVIEW: "👀 Студия рассматривает", CONFIRMED: "✅ Подтверждена", REJECTED: "✖️ Не получилось принять", CANCELLED: "✖️ Отменена", COMPLETED: "🏁 Завершена" },
-  lv: { NEW: "⏳ Gaida studijas atbildi", IN_REVIEW: "👀 Studija izskata", CONFIRMED: "✅ Apstiprināts", REJECTED: "✖️ Neizdevās pieņemt", CANCELLED: "✖️ Atcelts", COMPLETED: "🏁 Pabeigts" },
+  lv: { NEW: "⏳ Gaida studijas atbildi", IN_REVIEW: "👀 Studija izskata", CONFIRMED: "✅ Apstiprināts", REJECTED: "✖️ Diemžēl nevaram pieņemt", CANCELLED: "✖️ Atcelts", COMPLETED: "🏁 Pabeigts" },
   en: { NEW: "⏳ Waiting for the studio", IN_REVIEW: "👀 Under review", CONFIRMED: "✅ Confirmed", REJECTED: "✖️ Not accepted", CANCELLED: "✖️ Cancelled", COMPLETED: "🏁 Completed" },
 };
 

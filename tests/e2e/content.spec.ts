@@ -631,7 +631,7 @@ test("GDPR: request by email link, owner exports, anonymizes and closes it; clie
   const visitor = await browser.newContext();
   const v = await visitor.newPage();
   await v.goto(localizedPath("lv", "privacy"));
-  await v.locator("main").getByRole("link", { name: "Pieprasījums par saviem datiem" }).click();
+  await v.locator("main").getByRole("link", { name: "Personas datu pieprasījums" }).click();
   await expect(v).toHaveURL(localizedPath("lv", "dataRequest"));
   const opened = Date.now();
   await v.getByLabel("E-pasts, ko norādījāt pieteikumos").fill(email);
