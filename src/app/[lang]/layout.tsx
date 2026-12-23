@@ -7,7 +7,6 @@ import { siteSettings } from "@/content/site";
 import { getSettings } from "@/lib/server/content";
 import { Header, HeaderFallback } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { MobileCtaBar } from "@/components/site/MobileCtaBar";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { Analytics } from "@/components/site/Analytics";
 import { GA_ID } from "@/lib/ga";
@@ -48,16 +47,13 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         >
           {dict.nav.skipToContent}
         </a>
-        {/* Header/CTA read the URL (active link, language switch): Suspense lets pages that are
+        {/* The header reads the URL (active link, language switch): Suspense lets pages that are
             built without a known URL (e.g. on background regeneration) still prerender. */}
         <Suspense fallback={<HeaderFallback siteName={siteName} />}>
           <Header locale={locale} siteName={siteName} labels={dict.nav} />
         </Suspense>
         <main id="main" className="grow">{children}</main>
         <Footer locale={locale} dict={dict} />
-        <Suspense fallback={null}>
-          <MobileCtaBar locale={locale} label={dict.nav.book} />
-        </Suspense>
         {/* The banner asks about analytics; without analytics only necessary cookies exist and no question is needed. */}
         {GA_ID && (
           <>

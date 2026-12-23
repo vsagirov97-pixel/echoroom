@@ -18,11 +18,14 @@ test("header navigation goes to every section and marks it current", async ({ pa
   await expect(page).toHaveURL("/ru");
 });
 
-test("phones show one book button at a time", async ({ page }, info) => {
-  test.skip(info.project.name !== "mobile", "the bottom bar exists on phones only");
+test("booking button in the bar on wide screens; nothing sticks to the bottom on phones", async ({ page }, info) => {
   await page.goto("/ru");
   await settle(page);
-  await expect(page.getByRole("link", { name: ru.nav.book, exact: true }).filter({ visible: true }).and(page.locator("header a, .fixed a"))).toHaveCount(1);
+  const book = page.getByRole("link", { name: ru.nav.book, exact: true }).filter({ visible: true });
+  await expect(book.and(page.locator("header a"))).toHaveCount(info.project.name === "mobile" ? 0 : 1);
+  await expect(book.and(page.locator(".fixed.bottom-0 a"))).toHaveCount(0);
+  // Phones keep the large button on the first screen.
+  await expect(page.locator("main").getByRole("link", { name: ru.hero.primary }).first()).toBeInViewport();
 });
 
 test("the footer reaches the bottom of a tall screen on a short page", async ({ page }) => {
