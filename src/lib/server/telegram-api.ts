@@ -18,7 +18,7 @@ export class TelegramError extends Error {
 export const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export const telegram = <T = unknown>(method: string, payload: Record<string, unknown> = {}) =>
-  call<T>(method, { headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+  call<T>(method, { headers: { "content-type": "application/json" }, body: JSON.stringify(keepTimes(payload)) });
 
 /** With files: a payload refers to them as "attach://<name>". */
 export function telegramUpload<T = unknown>(method: string, payload: Record<string, unknown>, files: Record<string, Blob>) {
@@ -27,6 +27,9 @@ export function telegramUpload<T = unknown>(method: string, payload: Record<stri
   for (const [k, v] of Object.entries(files)) form.append(k, v, `${k}.jpg`);
   return call<T>(method, { body: form });
 }
+
+/** "16:00–18:00" stays on one line: Telegram would break it after the dash. */
+const keepTimes = (p: Record<string, unknown>) => (typeof p.text === "string" ? { ...p, text: p.text.replace(/(\d\d:\d\d)–(?=\d\d:\d\d)/g, "$1\u2060–\u2060") } : p);
 
 async function call<T>(method: string, init: RequestInit): Promise<T> {
   const base = process.env.TELEGRAM_API_URL ?? "https://api.telegram.org";
