@@ -20,12 +20,12 @@ export const seedFaq: { question: L; answer: L }[] = [
   {
     "question": {
       "ru": "Можно прийти без минусовки?",
-      "lv": "Vai var nākt bez mīnusa?",
+      "lv": "Vai var nākt bez fonogrammas?",
       "en": "Can I come without a backing track?"
     },
     "answer": {
       "ru": "Да. Мы поможем выбрать песню и найти подходящий минус, а при необходимости создадим аранжировку или оригинальную музыку.",
-      "lv": "Jā. Palīdzēsim izvēlēties dziesmu un atrast piemērotu mīnusu, un vajadzības gadījumā izveidosim aranžējumu vai oriģinālu mūziku.",
+      "lv": "Jā. Palīdzēsim izvēlēties dziesmu un atrast piemērotu fonogrammu, un vajadzības gadījumā izveidosim aranžējumu vai oriģinālu mūziku.",
       "en": "Yes. We'll help you choose a song and find a suitable backing track, or create an arrangement or original music if needed."
     }
   },
@@ -85,7 +85,7 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Минус (если он у вас есть), текст песни и воду. Перед записью лучше выспаться и не перегружать голос.",
-      "lv": "Mīnusu (ja jums tāds ir), dziesmas tekstu un ūdeni. Pirms ieraksta labi izgulieties un nepārslogojiet balsi.",
+      "lv": "Fonogrammu (ja jums tāda ir), dziesmas tekstu un ūdeni. Pirms ieraksta labi izgulieties un nepārslogojiet balsi.",
       "en": "Your backing track (if you have one), the lyrics and some water. Get a good night's sleep and try not to strain your voice beforehand."
     }
   }

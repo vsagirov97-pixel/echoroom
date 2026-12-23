@@ -82,7 +82,7 @@
     "fromScratchTitle": "Dziesma no idejas līdz izdošanai",
     "fromScratchText": "Pietiek ar melodiju galvā, dažām rindām piezīmēs vai vienkārši vēlmi radīt dziesmu. Pārējo izveidosim mēs un iepazīstināsim jūs ar katru posmu.",
     "vocalTitle": "Ierakstiet savu balsi profesionālā studijā",
-    "vocalText": "Dziesma ar gatavu mīnusu, kaverversija, duets vai ieraksts dāvanai. Piemeklēsim mikrofonu jūsu balsij, palīdzēsim ar padomu un ierakstīsim tik dubļu, cik vajadzēs.",
+    "vocalText": "Dziesma ar gatavu fonogrammu, kaverversija, duets vai ieraksts dāvanai. Piemeklēsim mikrofonu jūsu balsij, palīdzēsim ar padomu un ierakstīsim tik reižu, cik vajadzēs.",
     "vocalPoints": [
       "Pieredze nav vajadzīga",
       "Palīdzēsim izvēlēties dziesmu",
@@ -244,7 +244,7 @@
     "reviewTitle": "Pārbaudiet pieteikumu",
     "fields": {
       "task": "Ar ko varam palīdzēt?",
-      "hasBackingTrack": "Vai jums ir gatavs mīnuss?",
+      "hasBackingTrack": "Vai jums ir gatava fonogramma (pavadījums bez balss)?",
       "hasVocals": "Vai vokāls jau ir ierakstīts?",
       "needsProcessing": "Vai pēc ieraksta būs vajadzīga apstrāde?",
       "needsArrangement": "Vai vajadzīgs aranžējums?",

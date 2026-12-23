@@ -31,7 +31,7 @@ const agreedDuration = {
 const recordingIncludes = [
   { ru: "Время в записывающей комнате со звукорежиссёром", lv: "Laiks ierakstu telpā kopā ar skaņu režisoru", en: "Time in the live room with an engineer" },
   { ru: "Подготовка микрофона и наушников под ваш голос", lv: "Jūsu balsij piemeklēts mikrofons un ērta skaņa austiņās", en: "Microphone and headphone setup for your voice" },
-  { ru: "Несколько дублей и подсказки по исполнению", lv: "Vairāki dubļi un padomi par izpildījumu", en: "Multiple takes and performance guidance" },
+  { ru: "Несколько дублей и подсказки по исполнению", lv: "Vairāki ieraksta varianti un padomi par izpildījumu", en: "Multiple takes and performance guidance" },
   { ru: "Передача исходных дорожек после сессии", lv: "Neapstrādātie celiņi pēc sesijas", en: "Raw tracks delivered after the session" },
 ];
 
@@ -43,12 +43,12 @@ export const categories: ServiceCategory[] = [
     title: { ru: "Запись вокала", lv: "Vokāla ierakstīšana", en: "Vocal recording" },
     tagline: {
       ru: "Под готовый минус, соло, дуэтом или с бэк-вокалом",
-      lv: "Ar gatavu mīnusu, solo, duetā vai ar pavadvokālu",
+      lv: "Ar gatavu fonogrammu, solo, duetā vai ar pavadvokālu",
       en: "Over a backing track, solo, as a duet or with backing vocals",
     },
     intro: {
       ru: "Приходите с минусом или с идеей — мы поможем раскрыться у микрофона, подскажем по подаче и запишем столько дублей, сколько нужно для живого и уверенного результата.",
-      lv: "Nāciet ar mīnusu vai ideju — palīdzēsim brīvi justies pie mikrofona, dosim padomus un ierakstīsim tik dubļu, cik vajadzīgs dzīvam un pārliecinošam rezultātam.",
+      lv: "Nāciet ar fonogrammu vai ideju — palīdzēsim brīvi justies pie mikrofona, dosim padomus un ierakstīsim tik reižu, cik vajadzīgs dzīvam un pārliecinošam rezultātam.",
       en: "Bring a backing track or just an idea — we'll help you feel at ease at the mic, guide your delivery and record as many takes as it takes to get a confident, living performance.",
     },
     note: {
@@ -176,10 +176,10 @@ export const seedServices: ServiceItem[] = [
     bookingMode: "calendar",
     price: RECORDING_HOURLY,
     duration: sessionDuration,
-    title: { ru: "Запись вокала под готовый минус", lv: "Vokāla ieraksts ar gatavu mīnusu", en: "Vocals over your backing track" },
+    title: { ru: "Запись вокала под готовый минус", lv: "Vokāla ieraksts ar gatavu fonogrammu", en: "Vocals over your backing track" },
     description: {
       ru: "Самый частый формат: вы приносите минусовку, мы записываем ваш голос в акустически подготовленной комнате.",
-      lv: "Populārākais variants: jūs atnesat mīnusu, un mēs ierakstām jūsu balsi akustiski sagatavotā telpā.",
+      lv: "Populārākais variants: jūs atnesat fonogrammu, un mēs ierakstām jūsu balsi akustiski sagatavotā telpā.",
       en: "Our most common format: you bring the instrumental, we record your voice in an acoustically treated room.",
     },
     includes: recordingIncludes,
@@ -207,7 +207,7 @@ export const seedServices: ServiceItem[] = [
     title: { ru: "Запись нескольких вокальных партий", lv: "Vairāku vokālo partiju ieraksts", en: "Multiple vocal parts" },
     description: {
       ru: "Даблы, гармонии, подголоски — записываем слои, которые делают вокал объёмным.",
-      lv: "Dubļi, harmonijas, pavadbalsis — ierakstām slāņus, kas piešķir vokālam apjomu.",
+      lv: "Dublējumi, harmonijas, pavadbalsis — ierakstām slāņus, kas piešķir vokālam apjomu.",
       en: "Doubles, harmonies and ad-libs — we record the layers that make a vocal sound full.",
     },
     includes: recordingIncludes,
@@ -335,7 +335,7 @@ export const seedServices: ServiceItem[] = [
     },
     includes: [
       { ru: "Выравнивание фраз по сетке", lv: "Frāžu izlīdzināšana pēc ritma", en: "Phrase alignment to the beat" },
-      { ru: "Синхронизация даблов и бэков", lv: "Dubļu un pavadvokāla sinhronizācija", en: "Doubles and backing vocals synced" },
+      { ru: "Синхронизация даблов и бэков", lv: "Dublējumu un pavadvokāla sinhronizācija", en: "Doubles and backing vocals synced" },
     ],
   }),
   s({
@@ -362,15 +362,15 @@ export const seedServices: ServiceItem[] = [
     bookingMode: "order",
     price: MIXING_FROM,
     duration: agreedDuration,
-    title: { ru: "Сведение вокала с минусом", lv: "Vokāla miksēšana ar mīnusu", en: "Vocal + backing track mix" },
+    title: { ru: "Сведение вокала с минусом", lv: "Vokāla miksēšana ar fonogrammu", en: "Vocal + backing track mix" },
     description: {
       ru: "Соединяем голос и минус так, чтобы они звучали как одна песня: баланс, частоты, пространство.",
-      lv: "Apvienojam balsi un mīnusu tā, lai tie skanētu kā viena dziesma: līdzsvars, frekvences, telpa.",
+      lv: "Apvienojam balsi un fonogrammu tā, lai tās skanētu kā viena dziesma: līdzsvars, frekvences, telpa.",
       en: "We blend vocal and instrumental so they sound like one song: balance, frequencies and space.",
     },
     includes: [
       { ru: "Обработка вокала в контексте трека", lv: "Vokāla apstrāde dziesmas kontekstā", en: "Vocal processing in the context of the track" },
-      { ru: "Балансировка с минусом", lv: "Līdzsvarošana ar mīnusu", en: "Balancing with the instrumental" },
+      { ru: "Балансировка с минусом", lv: "Līdzsvarošana ar fonogrammu", en: "Balancing with the instrumental" },
       { ru: "Готовый файл WAV и MP3", lv: "Gatavi WAV un MP3 faili", en: "Final WAV and MP3 files" },
     ],
   }),
