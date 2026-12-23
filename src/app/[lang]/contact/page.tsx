@@ -28,7 +28,7 @@ export default async function ContactPage() {
   return (
     <>
       <LocalBusinessJsonLd locale={locale} />
-      <PhotoHero image="/images/scenes/lyrics.jpg" title={dict.contact.title} text={items.length ? (s.phone ? dict.contact.subtitle : dict.contact.subtitleWrite) : undefined}>
+      <PhotoHero image="/images/scenes/lyrics.jpg" title={dict.contact.title} text={s.telegram ? dict.contact.subtitleTelegram : items.length ? (s.phone ? dict.contact.subtitle : dict.contact.subtitleWrite) : undefined}>
         <ContactButtons settings={s} />
       </PhotoHero>
       {(nothing || s.address || s.openingHours || s.geo) && <Section>

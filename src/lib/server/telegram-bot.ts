@@ -40,7 +40,7 @@ export type Update = {
 };
 const LINK_MINUTES = 30;
 /** Raise after changing the commands, descriptions or the picture: see refreshLook. */
-const LOOK = 1;
+const LOOK = 2;
 
 /** Telegram repeats this value in a header, which proves that a call to our webhook comes from Telegram. */
 export const webhookSecret = () => createHmac("sha256", process.env.APP_SECRET ?? "").update("telegram-webhook").digest("hex");

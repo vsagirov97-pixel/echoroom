@@ -172,6 +172,15 @@ test("contacts filled in admin appear on the site; clearing hides them again", a
   await expect(page.locator("main").getByText("Рига, улица Тестовая 1")).toBeVisible();
   await expect(page.locator("footer").getByRole("link", { name: "+371 20 000 000" })).toHaveAttribute("href", "tel:+37120000000");
   await expect(page.locator("footer").getByRole("link", { name: "Telegram" })).toHaveAttribute("href", "https://t.me/echoroom_test");
+  // Visitors are told they can book in Telegram; no page speaks of a bot.
+  for (const [l, text] of [["ru", "Вы можете записаться в нашем Telegram"], ["lv", "Varat pieteikties pie mums Telegram"], ["en", "You can book a session in our Telegram"]] as const) {
+    await page.goto(localizedPath(l, "contact"));
+    await expect(page.locator("main")).toContainText(text);
+    for (const route of ["contact", "privacy"] as const) {
+      await page.goto(localizedPath(l, route));
+      expect(await page.locator("body").innerText()).not.toMatch(/(^|[^\p{L}_])(бот(а|у|ом|е)?|bot(am|u|s|ā)?)(?![\p{L}_])/iu);
+    }
+  }
   // The home page gets its contacts section, and questions go to the contacts page.
   await page.goto("/ru");
   await expect(page.getByRole("heading", { name: ru.home.contactsTitle })).toBeVisible();
@@ -785,7 +794,7 @@ test("telegram bot: switch on, link the owner, answer a client, pass a question 
   await press(OWNER, `o:off:${viaBot.id}`);
   await waitForTelegram((c) => c.payload.chat_id === String(CLIENT) && String(c.payload.text).includes(`${viaBot.publicRef} atcelts`));
   await page.goto(`/admin/bookings/${viaBot.id}`);
-  await expect(page.getByText("Telegram-бот. Чтобы написать клиенту")).toBeVisible();
+  await expect(page.getByText("Telegram. Чтобы написать клиенту")).toBeVisible();
   await expect(page.getByText("mailto")).toHaveCount(0);
   await page.goto("/admin/integrations");
 

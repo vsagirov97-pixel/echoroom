@@ -67,7 +67,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[200px_1fr]">
               <dt className="text-sm text-subtle">Имя</dt><dd>{b.name}</dd>
               {b.email && (<><dt className="text-sm text-subtle">Email</dt><dd className="break-all">{b.email}</dd></>)}
-              {b.telegramChatId && (<><dt className="text-sm text-subtle">Откуда</dt><dd>Telegram-бот. Чтобы написать клиенту, ответьте в Telegram на сообщение о заявке.</dd></>)}
+              {b.telegramChatId && (<><dt className="text-sm text-subtle">Откуда</dt><dd>Telegram. Чтобы написать клиенту, ответьте в Telegram на сообщение о заявке.</dd></>)}
               {b.phone && (<><dt className="text-sm text-subtle">Телефон</dt><dd>{b.phone}</dd></>)}
               <dt className="text-sm text-subtle">Предпочитает</dt><dd>{contactLabel[b.preferredContact]}</dd>
               {b.comment && (<><dt className="text-sm text-subtle">Комментарий</dt><dd className="whitespace-pre-line">{b.comment}</dd></>)}
@@ -88,7 +88,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               {b.statusChanges.map((c) => (
                 <li key={c.id} className="text-sm">
                   <span className="font-semibold">{c.from === c.to ? "Время изменено" : `${c.from ? `${statusLabel[c.from]} → ` : ""}${statusLabel[c.to]}`}</span>
-                  <span className="text-muted"> · {fmtDateTime(c.createdAt)} · {c.byUser?.name ?? (c.from ? "Telegram" : b.telegramChatId ? "бот" : "сайт")}{c.notifiedClient ? " · клиент уведомлён" : ""}</span>
+                  <span className="text-muted"> · {fmtDateTime(c.createdAt)} · {c.byUser?.name ?? (c.from || b.telegramChatId ? "Telegram" : "сайт")}{c.notifiedClient ? " · клиент уведомлён" : ""}</span>
                   {c.note && <p className="mt-1 whitespace-pre-line text-muted">«{c.note}»</p>}
                 </li>
               ))}

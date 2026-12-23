@@ -24,7 +24,7 @@ const sessionDuration = {
 };
 const agreedDuration = {
   ru: "Срок согласовывается после обсуждения",
-  lv: "Par termiņu vienojamies pēc sarunas",
+  lv: "Par termiņu vienojamies individuāli",
   en: "Timeline agreed after a consultation",
 };
 
@@ -32,7 +32,7 @@ const recordingIncludes = [
   { ru: "Время в записывающей комнате со звукорежиссёром", lv: "Laiks ierakstu telpā kopā ar skaņu režisoru", en: "Time in the live room with an engineer" },
   { ru: "Подготовка микрофона и наушников под ваш голос", lv: "Jūsu balsij piemeklēts mikrofons un ērta skaņa austiņās", en: "Microphone and headphone setup for your voice" },
   { ru: "Несколько дублей и подсказки по исполнению", lv: "Vairāki ieraksta varianti un padomi par izpildījumu", en: "Multiple takes and performance guidance" },
-  { ru: "Передача исходных дорожек после сессии", lv: "Neapstrādātie celiņi pēc sesijas", en: "Raw tracks delivered after the session" },
+  { ru: "Передача исходных дорожек после сессии", lv: "Neapstrādāti ieraksta celiņi pēc sesijas", en: "Raw tracks delivered after the session" },
 ];
 
 export const categories: ServiceCategory[] = [
@@ -53,7 +53,7 @@ export const categories: ServiceCategory[] = [
     },
     note: {
       ru: "Профессиональный вокальный опыт не нужен. Можно прийти и впервые: режиссёр сессии подскажет, как дышать, где взять паузу и как звучать увереннее.",
-      lv: "Dziedātāja pieredze nav vajadzīga, droši nāciet arī pirmo reizi: skaņu režisors palīdzēs ar elpošanu, pauzēm un pārliecinošāku skanējumu.",
+      lv: "Dziedātāja pieredze nav vajadzīga, droši nāciet arī pirmo reizi: skaņu režisors pastāstīs, kā elpot, kur ieturēt pauzi un kā skanēt pārliecinošāk.",
       en: "No professional singing experience needed. First-timers are welcome: the session producer will help with breathing, phrasing and sounding more confident.",
     },
   },
@@ -90,7 +90,7 @@ export const categories: ServiceCategory[] = [
     },
     intro: {
       ru: "Хотите записать песню, но не знаете какую? Подберём композиции под тембр и диапазон голоса, жанр, язык и настроение — для подарка, конкурса или первого релиза.",
-      lv: "Gribat ierakstīt dziesmu, bet nezināt, kuru? Piemeklēsim kompozīcijas atbilstoši balss tembram un diapazonam, žanram, valodai un noskaņai — dāvanai, konkursam vai pirmajam publicētajam ierakstam.",
+      lv: "Gribat ierakstīt dziesmu, bet nezināt, kuru? Piemeklēsim dziesmas atbilstoši balss tembram un diapazonam, žanram, valodai un noskaņai — dāvanai, konkursam vai pirmajam publicētajam ierakstam.",
       en: "Want to record a song but not sure which one? We'll suggest songs that fit your timbre and range, genre, language and mood — for a gift, a contest or your first release.",
     },
     note: {
@@ -111,7 +111,7 @@ export const categories: ServiceCategory[] = [
     },
     intro: {
       ru: "Опишите настроение, стиль и пару референсов — мы предложим мелодию и музыкальную основу, а затем доведём идею до законченной композиции.",
-      lv: "Aprakstiet noskaņu un stilu un atsūtiet dažu dziesmu paraugus — piedāvāsim melodiju un muzikālo pamatu, ko attīstīsim līdz gatavai kompozīcijai.",
+      lv: "Aprakstiet noskaņu un stilu un atsūtiet dažas dziesmas kā piemērus — piedāvāsim melodiju un muzikālo pamatu, ko attīstīsim līdz gatavai kompozīcijai.",
       en: "Describe the mood, style and a couple of references — we'll propose a melody and a musical foundation, then develop the idea into a finished composition.",
     },
   },
@@ -122,7 +122,7 @@ export const categories: ServiceCategory[] = [
     title: { ru: "Аранжировки", lv: "Aranžējumi", en: "Arrangements" },
     tagline: {
       ru: "Полноценное звучание в нужном жанре",
-      lv: "Pilnvērtīgs skanējums vajadzīgajā žanrā",
+      lv: "Pilnvērtīgs skanējums izvēlētajā žanrā",
       en: "A full production in the genre you need",
     },
     intro: {
@@ -193,7 +193,7 @@ export const seedServices: ServiceItem[] = [
     title: { ru: "Запись сольного вокала", lv: "Solo vokāla ieraksts", en: "Solo vocal recording" },
     description: {
       ru: "Запись основной вокальной партии для вашей песни — с вниманием к интонации, дикции и эмоции.",
-      lv: "Galvenās vokālās partijas ieraksts jūsu dziesmai — ar uzmanību intonācijai, dikcijai un emocijām.",
+      lv: "Ierakstām jūsu dziesmas galveno vokāla partiju, pievēršot uzmanību intonācijai, dikcijai un emocijām.",
       en: "Recording the lead vocal for your song, with attention to pitch, diction and emotion.",
     },
     includes: recordingIncludes,
@@ -221,7 +221,7 @@ export const seedServices: ServiceItem[] = [
     title: { ru: "Запись бэк-вокала", lv: "Pavadvokāla ieraksts", en: "Backing vocals" },
     description: {
       ru: "Бэк-вокал для вашего трека: от лёгкой поддержки в припеве до плотного хорового звучания.",
-      lv: "Pavadvokāls jūsu dziesmai: no vieglas piedziedājuma atbalsta līdz blīvam kora skanējumam.",
+      lv: "Pavadvokāls jūsu dziesmai: no viegla atbalsta piedziedājumā līdz blīvam kora skanējumam.",
       en: "Backing vocals for your track, from a light lift in the chorus to a dense choir-like sound.",
     },
     includes: recordingIncludes,
@@ -235,7 +235,7 @@ export const seedServices: ServiceItem[] = [
     title: { ru: "Запись дуэта", lv: "Dueta ieraksts", en: "Duet recording" },
     description: {
       ru: "Запись двух исполнителей — по очереди или вместе — с балансом голосов в финальном треке.",
-      lv: "Divu izpildītāju ieraksts — pēc kārtas vai kopā — ar balsu līdzsvaru gala dziesmā.",
+      lv: "Ierakstām divus izpildītājus kopā vai pēc kārtas un līdzsvarojam balsis gatavajā dziesmā.",
       en: "Recording two singers — one after another or together — balanced in the final track.",
     },
     includes: recordingIncludes,
@@ -295,7 +295,7 @@ export const seedServices: ServiceItem[] = [
     title: { ru: "Обработка вокала", lv: "Vokāla apstrāde", en: "Vocal processing" },
     description: {
       ru: "Убираем шумы, вдохи и щелчки, выравниваем громкость и тембр — голос звучит чисто и собранно.",
-      lv: "Noņemam troksni, ieelpas un klikšķus, izlīdzinām skaļumu un tembru — balss skan tīri un līdzsvaroti.",
+      lv: "Noņemam trokšņus, ieelpas un klikšķus, izlīdzinām skaļumu un tembru — balss skan tīri un līdzsvaroti.",
       en: "We remove noise, breaths and clicks and even out level and tone, so the voice sounds clean and focused.",
     },
     includes: [
@@ -330,7 +330,7 @@ export const seedServices: ServiceItem[] = [
     title: { ru: "Коррекция тайминга", lv: "Ritma korekcija", en: "Timing correction" },
     description: {
       ru: "Попадаем в ритм: выравниваем фразы и слоги относительно музыки, чтобы вокал «сидел» в треке.",
-      lv: "Precizējam ritmu: izlīdzinām frāzes un zilbes attiecībā pret mūziku, lai vokāls „sēdētu” dziesmā.",
+      lv: "Saskaņojam frāzes un zilbes ar mūziku, lai vokāls precīzi iekļautos dziesmas ritmā.",
       en: "We line up phrases and syllables with the music so the vocal sits tightly in the groove.",
     },
     includes: [
@@ -347,7 +347,7 @@ export const seedServices: ServiceItem[] = [
     title: { ru: "Вокальные эффекты", lv: "Vokāla efekti", en: "Vocal effects" },
     description: {
       ru: "Реверберация, дилэй, сатурация и творческие эффекты — создаём пространство и характер голоса.",
-      lv: "Reverberācija, atbalss, saturācija un radoši efekti — veidojam balss telpu un raksturu.",
+      lv: "Reverberācija, atbalss, saturācija un radoši efekti — piešķiram balsij telpiskumu un raksturu.",
       en: "Reverb, delay, saturation and creative effects that give the voice space and character.",
     },
     includes: [
@@ -365,12 +365,12 @@ export const seedServices: ServiceItem[] = [
     title: { ru: "Сведение вокала с минусом", lv: "Vokāla miksēšana ar fonogrammu", en: "Vocal + backing track mix" },
     description: {
       ru: "Соединяем голос и минус так, чтобы они звучали как одна песня: баланс, частоты, пространство.",
-      lv: "Apvienojam balsi un fonogrammu tā, lai tās skanētu kā viena dziesma: līdzsvars, frekvences, telpa.",
+      lv: "Saskaņojam balss un fonogrammas skaļumu, frekvences un telpiskumu, lai tās skanētu kā viena dziesma.",
       en: "We blend vocal and instrumental so they sound like one song: balance, frequencies and space.",
     },
     includes: [
       { ru: "Обработка вокала в контексте трека", lv: "Vokāla apstrāde dziesmas kontekstā", en: "Vocal processing in the context of the track" },
-      { ru: "Балансировка с минусом", lv: "Līdzsvarošana ar fonogrammu", en: "Balancing with the instrumental" },
+      { ru: "Балансировка с минусом", lv: "Balss un fonogrammas līdzsvarošana", en: "Balancing with the instrumental" },
       { ru: "Готовый файл WAV и MP3", lv: "Gatavi WAV un MP3 faili", en: "Final WAV and MP3 files" },
     ],
   }),
@@ -434,7 +434,7 @@ export const seedServices: ServiceItem[] = [
     bookingMode: "project",
     price: INDIVIDUAL,
     duration: agreedDuration,
-    title: { ru: "Подбор песни под голос", lv: "Dziesmas izvēle balsij", en: "Song matched to your voice" },
+    title: { ru: "Подбор песни под голос", lv: "Dziesmas izvēle jūsu balsij", en: "Song matched to your voice" },
     description: {
       ru: "Слушаем ваш голос, определяем комфортный диапазон и предлагаем несколько подходящих песен с учётом жанра, языка и настроения.",
       lv: "Noklausāmies jūsu balsi, nosakām ērto diapazonu un piedāvājam vairākas piemērotas dziesmas atbilstoši žanram, valodai un noskaņai.",
@@ -457,7 +457,7 @@ export const seedServices: ServiceItem[] = [
     title: { ru: "Музыкальная композиция с нуля", lv: "Oriģināla kompozīcija", en: "Original composition" },
     description: {
       ru: "Мелодия, гармония и музыкальная основа по вашему описанию и референсам.",
-      lv: "Melodija, harmonija un muzikālais pamats pēc jūsu apraksta un dziesmu paraugiem.",
+      lv: "Melodija, harmonija un muzikālais pamats pēc jūsu apraksta un dziesmu piemēriem.",
       en: "Melody, harmony and a musical foundation based on your brief and references.",
     },
     includes: [

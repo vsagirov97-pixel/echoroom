@@ -97,7 +97,7 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
                       {fmtRange(b.startsAt, b.endsAt)}
                       {expired && <span className="block text-xs text-warning">Время не удерживается</span>}
                     </td>
-                    <td className="min-w-0 max-lg:order-4 max-lg:col-span-2 lg:px-4 lg:py-3">{b.name}<span className="block text-xs break-all text-subtle">{b.email ?? "Telegram-бот"}</span></td>
+                    <td className="min-w-0 max-lg:order-4 max-lg:col-span-2 lg:px-4 lg:py-3">{b.name}<span className="block text-xs break-all text-subtle">{b.email ?? "Telegram"}</span></td>
                     <td className="max-lg:order-1 lg:px-4 lg:py-3"><StatusBadge status={b.status} /></td>
                     <td className="whitespace-nowrap text-muted max-lg:order-5 max-lg:col-span-2 max-lg:text-xs lg:px-4 lg:py-3"><span className="lg:hidden">Получена </span>{fmtDateTime(b.createdAt)}</td>
                   </tr>

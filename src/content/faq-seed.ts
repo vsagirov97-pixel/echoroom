@@ -73,7 +73,7 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Запись кавера для себя или в подарок — без проблем. Для публикации или коммерческого использования нужны разрешения правообладателей, этот вопрос решается отдельно.",
-      "lv": "Ierakstīt sev vai dāvanai var bez problēmām. Lai ierakstu publicētu vai izmantotu komerciāli, vajadzīgas tiesību īpašnieku atļaujas, un par tām jāvienojas atsevišķi.",
+      "lv": "Dziesmu sev vai dāvanai varat ierakstīt bez problēmām. Lai ierakstu publicētu vai izmantotu komerciāli, vajadzīgas tiesību īpašnieku atļaujas, un par tām jāvienojas atsevišķi.",
       "en": "Recording a cover for yourself or as a gift is fine. Publishing or commercial use requires permission from the rights holders, which is arranged separately."
     }
   },

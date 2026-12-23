@@ -69,9 +69,9 @@ const client = {
     rescheduled: (b: BookingInfo) =>
       `Labdien, ${b.name}!\n\nPieteikuma ${b.ref} (${b.service}) laiks ir mainīts: ${b.when} (Rīgas laiks).` +
       (b.note ? `\n\nStudijas komentārs: ${b.note}` : "") + `\n\n${b.site}`,
-    reminderSubject: (b: BookingInfo) => `Atgādinājums: rīt jūsu pieraksts ${b.ref}`,
+    reminderSubject: (b: BookingInfo) => `Atgādinājums: rīt jūsu sesija studijā ${b.ref}`,
     reminder: (b: BookingInfo) =>
-      `Labdien, ${b.name}!\n\nAtgādinām par jūsu pierakstu ${b.ref}: ${b.service}.\nDatums un laiks: ${b.when} (Rīgas laiks).` +
+      `Labdien, ${b.name}!\n\nAtgādinām par jūsu sesiju studijā ${b.ref}: ${b.service}.\nDatums un laiks: ${b.when} (Rīgas laiks).` +
       `\n\nJa plāni ir mainījušies, lūdzu, informējiet mūs savlaicīgi.\n\nUz tikšanos!\n${b.site}`,
   },
   en: {
@@ -140,14 +140,14 @@ const telegramClient: Record<Locale, { title: Record<ClientEvent, (ref: string) 
       rejected: (r) => `Diemžēl nevaram pieņemt pieteikumu ${r}`,
       cancelled: (r) => `Pieteikums ${r} atcelts`,
       rescheduled: (r) => `🔁 Jauns laiks pieteikumam ${r}`,
-      reminder: (r) => `⏰ Rīt jūsu pieraksts ${r}`,
+      reminder: (r) => `⏰ Rīt jūsu sesija studijā ${r}`,
     },
     tail: {
       created: "",
       confirmed: "Uz tikšanos! Ja plāni mainās, vienkārši uzrakstiet šeit.",
       rejected: "Varat izvēlēties citu laiku vai uzrakstīt mums šeit.",
       cancelled: "Ja tā ir kļūda, vienkārši uzrakstiet šeit.",
-      rescheduled: "Pieraksts ir apstiprināts uz šo laiku. Ja tas neder, vienkārši uzrakstiet šeit.",
+      rescheduled: "Sesija ir apstiprināta šajā laikā. Ja tas jums neder, vienkārši uzrakstiet šeit.",
       reminder: "Ja plāni ir mainījušies, lūdzu, savlaicīgi uzrakstiet šeit.",
     },
     riga: "Rīgas laiks",

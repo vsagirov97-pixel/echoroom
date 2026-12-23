@@ -13,7 +13,7 @@
     "bookingTitle": "Pieteikties studijā",
     "bookingDescription": "Izvēlieties pakalpojumu, pastāstiet par savu ieceri un norādiet sev ērtu laiku. Rezervāciju apstiprināsim personīgi.",
     "contactTitle": "Kontakti",
-    "contactDescription": "Skaņu ierakstu studijas Rīgā adrese, tālrunis, saziņas lietotnes un darba laiks.",
+    "contactDescription": "Skaņu ierakstu studija Rīgā: adrese, tālrunis, saziņas lietotnes un darba laiks.",
     "privacyTitle": "Privātuma politika",
     "cookiesTitle": "Sīkdatņu politika"
   },
@@ -66,7 +66,7 @@
       },
       {
         "title": "Pieredze nav obligāta",
-        "text": "Palīdzēsim justies brīvi pie mikrofona arī tad, ja ierakstāties pirmo reizi."
+        "text": "Palīdzēsim brīvi justies pie mikrofona arī tad, ja ierakstāties pirmo reizi."
       },
       {
         "title": "Skaidras cenas",
@@ -74,13 +74,13 @@
       },
       {
         "title": "Personiska pieeja",
-        "text": "Katru pieteikumu un rezervāciju izskatām un apstiprinām paši, nevis automātiski."
+        "text": "Katru pieteikumu izskata un rezervāciju apstiprina cilvēks, nevis automātiska sistēma."
       }
     ],
     "popularTitle": "Populārākie pakalpojumi",
     "popularSubtitle": "Ar ko visbiežāk sāk mūsu klienti",
     "fromScratchTitle": "Dziesma no idejas līdz izdošanai",
-    "fromScratchText": "Pietiek ar melodiju galvā, dažām rindām piezīmēs vai vienkārši vēlmi radīt dziesmu. Pārējo izveidosim mēs un iepazīstināsim jūs ar katru posmu.",
+    "fromScratchText": "Pietiek ar melodiju galvā, dažām rindām piezīmēs vai vienkārši vēlmi radīt dziesmu. Pārējo paveiksim mēs un katru posmu saskaņosim ar jums.",
     "vocalTitle": "Ierakstiet savu balsi profesionālā studijā",
     "vocalText": "Dziesma ar gatavu fonogrammu, kaverversija, duets vai ieraksts dāvanai. Piemeklēsim mikrofonu jūsu balsij, palīdzēsim ar padomu un ierakstīsim tik reižu, cik vajadzēs.",
     "vocalPoints": [
@@ -120,7 +120,7 @@
     "faqTitle": "Biežāk uzdotie jautājumi",
     "contactsTitle": "Kā mūs atrast",
     "finalTitle": "Gatavi ierakstīt savu dziesmu?",
-    "finalText": "Izvēlieties pakalpojumu un laiku un nosūtiet pieteikumu. Pārbaudīsim grafiku un personīgi apstiprināsim laiku.",
+    "finalText": "Izvēlieties pakalpojumu un laiku un nosūtiet pieteikumu. Mēs pārbaudīsim grafiku un sazināsimies ar jums, lai apstiprinātu laiku.",
     "finalCta": "Pieteikties studijā",
     "servicesTitle": "Ko mēs darām",
     "servicesText": "Septiņi pakalpojumu veidi — no vienas vokāla partijas līdz pilnībā producētai dziesmai. Cenas ir provizoriskas, un tās precizējam pirms darba sākuma.",
@@ -154,7 +154,7 @@
     "individualTitle": "Individuāls aprēķins",
     "individualText": "Cena ir atkarīga no ieceres, žanra un darba apjoma. Pastāstiet par savu projektu, un piedāvāsim risinājumu jūsu budžetam.",
     "packagesTitle": "Pakalpojumu komplekti",
-    "draftNote": "Cenas ir provizoriskas un var tikt precizētas."
+    "draftNote": "Cenas ir provizoriskas un vēl var mainīties."
   },
   "portfolio": {
     "title": "Portfolio",
@@ -203,6 +203,7 @@
     "title": "Kontakti",
     "subtitle": "Rakstiet vai zvaniet — atbildēsim uz jautājumiem un palīdzēsim izvēlēties pakalpojumu.",
     "subtitleWrite": "Rakstiet mums — atbildēsim uz jautājumiem un palīdzēsim izvēlēties pakalpojumu.",
+    "subtitleTelegram": "Varat pieteikties pie mums Telegram lietotnē. Tur arī atbildēsim uz jautājumiem un palīdzēsim izvēlēties pakalpojumu.",
     "address": "Adrese",
     "phone": "Tālrunis",
     "email": "E-pasts",
@@ -215,7 +216,7 @@
   },
   "booking": {
     "title": "Pieteikšanās un rezervācija",
-    "subtitle": "Daži soļi, un mums būs viss, lai sagatavotos. Katru rezervāciju apstiprinām personīgi.",
+    "subtitle": "Atbildiet uz dažiem jautājumiem, lai mēs varētu sagatavoties. Katru rezervāciju apstiprinām personīgi.",
     "steps": [
       "Pakalpojums",
       "Iecere",
@@ -254,7 +255,7 @@
       "genre": "Žanrs",
       "mood": "Noskaņa un stils",
       "language": "Dziesmas valoda",
-      "references": "Dziesmu paraugi (saites uz dziesmām, kas patīk)",
+      "references": "Dziesmas, kas jums patīk (saites)",
       "stages": "Kuri posmi vajadzīgi?",
       "budget": "Aptuvenais budžets (nav obligāti jānorāda)",
       "wishes": "Papildu vēlmes",
@@ -311,7 +312,7 @@
     "customize": "Pielāgot",
     "save": "Saglabāt izvēli",
     "necessary": "Nepieciešamās",
-    "necessaryText": "Nodrošina vietnes un veidlapu darbību. Nevar atslēgt.",
+    "necessaryText": "Nodrošina vietnes un veidlapu darbību. Tās nevar izslēgt.",
     "analytics": "Analītika",
     "analyticsText": "Palīdz saprast, kuras lapas ir noderīgas. Dati ir anonimizēti."
   },
@@ -336,7 +337,7 @@
     "confirmTitle": "Apstipriniet pieprasījumu",
     "confirmText": "Nospiediet pogu, lai apstiprinātu pieprasījumu. Pēc tam studija to izskatīs mēneša laikā, kā to prasa VDAR.",
     "confirm": "Apstiprināt",
-    "confirmed": "Pieprasījums apstiprināts. Mēs atbildēsim uz pieprasījumā norādīto e-pastu.",
+    "confirmed": "Pieprasījums apstiprināts. Atbildi nosūtīsim uz pieprasījumā norādīto e-pastu.",
     "invalid": "Saite nav derīga. Nosūtiet pieprasījumu vēlreiz.",
     "expired": "Saites derīguma termiņš ir beidzies. Nosūtiet pieprasījumu vēlreiz.",
     "done": "Šis pieprasījums jau ir apstiprināts.",
