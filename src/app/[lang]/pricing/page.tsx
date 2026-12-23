@@ -7,6 +7,7 @@ import { ButtonLink, Container, PageHeader, Section, sectionTitle } from "@/comp
 import { PriceTag } from "@/components/ui/PriceTag";
 import { CategoryIcon } from "@/components/ui/Icon";
 import { FinalCta } from "@/components/sections/Blocks";
+import { Estimator } from "@/components/sections/Estimator";
 import { nb } from "@/lib/typography";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
@@ -24,9 +25,31 @@ export default async function PricingPage() {
   const pricedCats = categories.filter((c) => services.some((s) => s.categoryId === c.id && s.price.type !== "individual"));
   const individualCats = categories.filter((c) => !pricedCats.includes(c));
 
+  const line = (id: string) => {
+    const s = services.find((x) => x.id === id && x.price.amount != null);
+    return s ? { id: s.id, title: s.title[locale], amount: s.price.amount! } : undefined;
+  };
+  const hourly = line("vocal-backing-track");
+
   return (
     <>
       <PageHeader title={dict.pricing.title} subtitle={dict.pricing.subtitle} />
+
+      {hourly && (
+        <Section>
+          <Container>
+            <Estimator
+              locale={locale}
+              hourly={hourly}
+              lines={["vocal-processing", "vocal-mix", "mastering"].map(line).filter((l) => !!l)}
+              initial={["vocal-mix", "mastering"]}
+              note={dict.common.priceDisclaimer}
+              cta={dict.hero.primary}
+              href={localizedPath(locale, "booking")}
+            />
+          </Container>
+        </Section>
+      )}
 
       <Section>
         <Container>
@@ -60,7 +83,7 @@ export default async function PricingPage() {
               );
             })}
           </div>
-          <p className="mt-4 max-w-3xl text-base text-muted">{dict.pricing.draftNote} {dict.common.priceDisclaimer}</p>
+          <p className="mt-4 max-w-3xl text-base text-muted">{dict.pricing.draftNote}</p>
         </Container>
       </Section>
 

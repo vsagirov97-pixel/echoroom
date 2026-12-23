@@ -11,7 +11,7 @@ import type { Price, ServiceItem } from "@/content/types";
 import { VocalShape } from "@/components/sections/VocalShape";
 import { ButtonLink, Container, Section, CtaHeading, SectionHeading } from "@/components/ui";
 import { PriceTag } from "@/components/ui/PriceTag";
-import { Hero } from "@/components/sections/Hero";
+import { PhotoHero } from "@/components/sections/PhotoHero";
 import { ContactsBlock, Faq, FaqJsonLd, FinalCta, Steps } from "@/components/sections/Blocks";
 import { PortfolioGrid } from "@/components/sections/PortfolioGrid";
 import { LocalBusinessJsonLd } from "@/components/seo/JsonLd";
@@ -45,7 +45,12 @@ export default async function HomePage() {
     <>
       <LocalBusinessJsonLd locale={locale} />
       <FaqJsonLd locale={locale} />
-      <Hero dict={dict} locale={locale} imageUrl={heroPhoto?.url ?? "/images/hero-microphone.jpg"} imageAlt={heroPhoto ? heroPhoto.alt[locale] || heroPhoto.alt.ru : dict.hero.imageAlt} />
+      <PhotoHero size="home" image={heroPhoto?.url ?? "/images/scenes/hero.jpg"} alt={heroPhoto ? heroPhoto.alt[locale] || heroPhoto.alt.ru : dict.hero.imageAlt} title={dict.hero.headline} text={dict.hero.subtitle}>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <ButtonLink href={localizedPath(locale, "booking")} size="lg" data-analytics="cta_booking_hero">{dict.hero.primary}</ButtonLink>
+          <ButtonLink href={localizedPath(locale, "booking", { query: { service: "full-production" } })} size="lg" variant="outline-light">{dict.common.discussProject}</ButtonLink>
+        </div>
+      </PhotoHero>
       <VocalShape labels={{ ...dict.home.shape, before: dict.player.before, after: dict.player.after }} />
 
       {/* Services index: intro and photo on the left, all services in one panel on the right */}
@@ -157,33 +162,22 @@ export default async function HomePage() {
 
       <Steps dict={dict} />
 
-      {/* About */}
-      <Section>
-        <Container>
-          <SectionHeading
-            title={dict.home.aboutTitle}
-            action={<ButtonLink href={localizedPath(locale, "about")} variant="secondary">{dict.common.learnMore}</ButtonLink>}
-          />
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-sm photo-placeholder lg:aspect-auto lg:h-full">
-                <Image src={aboutPhoto?.url ?? "/images/studio-control-room.jpg"} alt={aboutPhoto ? aboutPhoto.alt[locale] || aboutPhoto.alt.ru || "" : dict.home.aboutImageAlt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+      {/* About: a full-width picture breaks the row of light blocks */}
+      <div className="inverse">
+        <PhotoHero size="band" as="h2" image={aboutPhoto?.url ?? "/images/scenes/fullProduction.jpg"} title={dict.home.aboutTitle} text={dict.home.aboutText}>
+          <ButtonLink href={localizedPath(locale, "about")} variant="outline-light" size="lg">{dict.common.learnMore}</ButtonLink>
+        </PhotoHero>
+        <Container className="pb-14 md:pb-20">
+          <dl className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+            {dict.home.advantages.map((a) => (
+              <div key={a.title} className="border-t border-line-strong py-6 lg:pb-0">
+                <dt className="text-xl font-semibold">{a.title}</dt>
+                <dd className="mt-2 text-base text-pretty text-muted">{nb(a.text)}</dd>
               </div>
-            </div>
-            <div className="lg:col-span-7">
-              <p className="text-lg text-pretty text-muted lg:text-xl">{nb(dict.home.aboutText)}</p>
-              <dl className="mt-8 grid gap-x-8 sm:grid-cols-2">
-                {dict.home.advantages.map((a) => (
-                  <div key={a.title} className="border-t border-line pt-5 pb-7 last:pb-0 sm:nth-last-2:pb-0">
-                    <dt className="text-xl font-semibold">{a.title}</dt>
-                    <dd className="mt-2 text-base text-pretty text-muted">{nb(a.text)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
+            ))}
+          </dl>
         </Container>
-      </Section>
+      </div>
 
       {/* Equipment — only what the owner listed in the admin panel; hidden while empty */}
       {equipment.length > 0 && (
@@ -217,8 +211,8 @@ export default async function HomePage() {
       )}
 
       <Faq dict={dict} locale={locale} />
-      <FinalCta dict={dict} locale={locale} />
       <ContactsBlock dict={dict} locale={locale} />
+      <FinalCta dict={dict} locale={locale} />
     </>
   );
 }

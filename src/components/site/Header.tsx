@@ -56,9 +56,15 @@ export function Header({ locale, labels, siteName }: { locale: Locale; labels: N
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  // Pages that open with a photograph: the bar is light until the page is scrolled.
+  const services = `${localizedPath(locale, "services")}/`;
+  const overPhoto = !scrolled && !open && (pathname === localizedPath(locale, "home") || pathname.startsWith(services) || isActive("about") || isActive("contact"));
+
   return (
     <header
+      style={overPhoto ? ({ "--color-fg": "var(--color-canvas)", "--color-muted": "rgb(244 238 228 / 0.82)" } as React.CSSProperties) : undefined}
       className={clsx(
+        overPhoto && "text-canvas",
         "fixed inset-x-0 top-0 z-40 transition-[background,border-color,backdrop-filter] duration-300",
         scrolled || open ? "border-b border-line bg-canvas/90 backdrop-blur-md" : "border-b border-transparent",
       )}

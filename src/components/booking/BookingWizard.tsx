@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -13,7 +14,7 @@ import { calendarAnswers, contactSchema, invalidFields, orderAnswers, projectAns
 import { track } from "@/lib/analytics";
 import { Turnstile, turnstileOn } from "@/components/site/Turnstile";
 
-export type WizardService = { id: string; title: string; group: string; mode: BookingMode; fullProduction?: boolean };
+export type WizardService = { id: string; title: string; group: string; mode: BookingMode; price: string; fullProduction?: boolean };
 
 type Props = {
   locale: Locale;
@@ -22,7 +23,16 @@ type Props = {
   stages: string[];
   genres: string[];
   privacyHref: string;
+  /** What happens after sending, and the honest note about prices: shown in the summary. */
+  nextText: string;
+  priceNote: string;
 };
+
+const summaryWords = {
+  ru: { title: "Ваша заявка", empty: "Выберите услугу — здесь появятся цена и время.", next: "Что дальше" },
+  lv: { title: "Jūsu pieteikums", empty: "Izvēlieties pakalpojumu — šeit parādīsies cena un laiks.", next: "Kas notiks tālāk" },
+  en: { title: "Your request", empty: "Choose a service — its price and time will appear here.", next: "What happens next" },
+} as const;
 
 type StepKey = "service" | "task" | "time" | "contacts" | "review";
 type Answers = Record<string, string | number[] | undefined>;
@@ -32,7 +42,7 @@ const tz = "Europe/Riga";
 type Availability = { timezone: string; allowedDurations: number[]; days: string[]; slots: string[]; forDate: string | null; forDuration: number };
 type SubmitState = { kind: "idle" } | { kind: "sending" } | { kind: "done"; ref: string } | { kind: "error"; message: string };
 
-export function BookingWizard({ locale, t, services, stages, genres, privacyHref }: Props) {
+export function BookingWizard({ locale, t, services, stages, genres, privacyHref, nextText, priceNote }: Props) {
   const params = useSearchParams();
   const initial = services.find((s) => s.id === params.get("service"))?.id ?? "";
   const [serviceId, setServiceId] = useState(initial);
@@ -238,6 +248,7 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
         {stepIndex + 1} / {steps.length}. {stepLabels[stepIndex]}
       </p>
 
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]">
       <div className="card p-5 sm:p-8">
         {step === "service" && (
           <fieldset>
@@ -293,7 +304,8 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
                           }}
                           className="accent-accent"
                         />
-                        <span className="text-sm">{s.title}</span>
+                        <span className="flex-1 text-base">{s.title}</span>
+                        {s.price.includes("€") && <span className="text-right text-sm text-muted">{s.price}</span>}
                       </label>
                     ))}
                   </div>
@@ -610,6 +622,27 @@ export function BookingWizard({ locale, t, services, stages, genres, privacyHref
             </Button>
           )}
         </div>
+      </div>
+      <aside className="inverse flex flex-col rounded-lg p-6 sm:p-8" aria-live="polite">
+        <h2 className="text-2xl">{summaryWords[locale].title}</h2>
+        {service ? (
+          <div className="mt-6 border-t border-line pt-5">
+            <p className="text-lg leading-snug font-semibold">{service.title}</p>
+            <p className="mt-2 font-display text-3xl text-accent-soft">{service.price}</p>
+            {slot && <p className="mt-4 text-base text-muted">{fmtFull(slot)}, {duration / 60} {t.hours}</p>}
+            <p className="mt-4 text-base text-pretty text-muted">{priceNote}</p>
+          </div>
+        ) : (
+          <p className="mt-4 text-base text-pretty text-muted">{summaryWords[locale].empty}</p>
+        )}
+        <div className="relative mt-7 hidden min-h-40 flex-1 overflow-hidden rounded-sm lg:block">
+          <Image src="/images/scenes/hero.jpg" alt="" fill sizes="20rem" className="object-cover object-[79%_50%]" />
+        </div>
+        <div className="pt-7">
+          <h3 className="font-sans text-base font-semibold">{summaryWords[locale].next}</h3>
+          <p className="mt-2 text-base text-pretty text-muted">{nextText}</p>
+        </div>
+      </aside>
       </div>
     </div>
   );

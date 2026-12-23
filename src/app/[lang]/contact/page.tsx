@@ -5,7 +5,9 @@ import { localizedPath } from "@/i18n/config";
 import { contactItems } from "@/components/site/ContactLinks";
 import { ContactButtons, PlaceRows } from "@/components/site/ContactRows";
 import { getSettings } from "@/lib/server/content";
-import { ButtonLink, Container, PageHeader, Section } from "@/components/ui";
+import { ButtonLink, Container, Section } from "@/components/ui";
+import { PhotoHero } from "@/components/sections/PhotoHero";
+import { Faq } from "@/components/sections/Blocks";
 import { MapEmbed } from "@/components/site/MapEmbed";
 import { LocalBusinessJsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata } from "@/lib/seo";
@@ -26,11 +28,9 @@ export default async function ContactPage() {
   return (
     <>
       <LocalBusinessJsonLd locale={locale} />
-      <PageHeader
-        title={dict.contact.title}
-        subtitle={items.length ? (s.phone ? dict.contact.subtitle : dict.contact.subtitleWrite) : undefined}
-        action={<ContactButtons settings={s} />}
-      />
+      <PhotoHero image="/images/scenes/lyrics.jpg" title={dict.contact.title} text={items.length ? (s.phone ? dict.contact.subtitle : dict.contact.subtitleWrite) : undefined}>
+        <ContactButtons settings={s} />
+      </PhotoHero>
       {(nothing || s.address || s.openingHours || s.geo) && <Section>
         <Container className={clsx("grid gap-8 lg:gap-12", s.geo && "lg:grid-cols-[1fr_1.3fr]")}>
           <div className="flex flex-col gap-4">
@@ -56,6 +56,8 @@ export default async function ContactPage() {
           </div>}
         </Container>
       </Section>}
+      {/* Answers first: many questions are the same ones. */}
+      <Faq dict={dict} locale={locale} />
     </>
   );
 }

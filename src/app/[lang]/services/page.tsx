@@ -3,22 +3,15 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { categories } from "@/content/services";
 import { getServices } from "@/lib/server/content";
 import { Container, PageHeader, Section } from "@/components/ui";
-import { CategoryCard } from "@/components/sections/ServiceCards";
+import { ServiceTile } from "@/components/sections/ServiceTile";
 import { FinalCta } from "@/components/sections/Blocks";
 import { pageMetadata } from "@/lib/seo";
-import type { Price, ServiceItem } from "@/content/types";
+import { minPrice } from "@/lib/min-price";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
   return pageMetadata({ locale, route: "services", title: dict.meta.servicesTitle, description: dict.meta.servicesDescription });
-}
-
-/** Lowest numeric price in a category, or "individual" when none is priced. */
-function minPrice(services: ServiceItem[], categoryId: string): Price {
-  const priced = services.filter((s) => s.categoryId === categoryId).filter((s) => s.price.amount != null);
-  if (!priced.length) return { type: "individual", draft: true };
-  return priced.reduce((a, b) => (a.price.amount! <= b.price.amount! ? a : b)).price;
 }
 
 export default async function ServicesPage() {
@@ -30,9 +23,10 @@ export default async function ServicesPage() {
       <PageHeader title={dict.services.title} subtitle={dict.services.subtitle} />
       <Section>
         <Container>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Two wide, three equal, two wide: every row ends on one line. */}
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
             {categories.map((c, i) => (
-              <CategoryCard key={c.id} category={c} locale={locale} dict={dict} minPrice={minPrice(services, c.id)} wide={i === categories.length - 1 && i % 3 === 0} />
+              <ServiceTile key={c.id} category={c} locale={locale} dict={dict} price={minPrice(services, c.id)} className={["lg:col-span-7", "lg:col-span-5", "lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-5", "md:col-span-2 lg:col-span-7"][i]} />
             ))}
           </div>
         </Container>

@@ -4,8 +4,9 @@ import { nb } from "@/lib/typography";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getEquipment, getStudioPhotos } from "@/lib/server/content";
 import { EquipmentCards } from "@/components/sections/EquipmentCards";
-import { Container, PageHeader, Section, sectionTitle } from "@/components/ui";
+import { Container, Section, sectionTitle } from "@/components/ui";
 import { FinalCta, Steps } from "@/components/sections/Blocks";
+import { PhotoHero } from "@/components/sections/PhotoHero";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,20 +21,12 @@ export default async function AboutPage() {
   const [studioPhotos, equipment] = await Promise.all([getStudioPhotos(), getEquipment()]);
   return (
     <>
-      <PageHeader title={dict.about.title} subtitle={dict.about.subtitle} />
+      <PhotoHero image="/images/scenes/fullProduction.jpg" alt={dict.home.aboutImageAlt} title={dict.about.title} text={dict.about.subtitle} />
 
       <Section>
-        <Container className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-          <div>
-            <h2 className={sectionTitle}>{dict.about.approachTitle}</h2>
-            <p className="mt-5 max-w-xl text-lg text-pretty text-muted md:text-xl">{nb(dict.about.approachText)}</p>
-          </div>
-          {/* The same picture as on the home page, until the owner's own photos fill the gallery below. */}
-          {studioPhotos.length === 0 && (
-            <div className="relative aspect-[3/2] overflow-hidden rounded-sm photo-placeholder">
-              <Image src="/images/studio-control-room.jpg" alt={dict.home.aboutImageAlt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-            </div>
-          )}
+        <Container className="grid gap-6 lg:grid-cols-[2fr_3fr] lg:gap-12">
+          <h2 className={sectionTitle}>{dict.about.approachTitle}</h2>
+          <p className="font-display text-[1.75rem] leading-[1.35] text-pretty md:text-4xl md:leading-[1.35]">{nb(dict.about.approachText)}</p>
         </Container>
       </Section>
 
