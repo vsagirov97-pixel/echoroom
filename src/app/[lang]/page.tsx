@@ -59,7 +59,9 @@ export default async function HomePage() {
             </div>
             {/* The photo takes the height that is left, so it ends on one line with the panel. */}
             <div className="relative aspect-video w-full overflow-hidden rounded-sm md:aspect-auto md:min-h-56 xl:flex-1">
-              <Image src="/images/studio-mic.jpg" alt="" fill sizes="(min-width: 1280px) 30vw, (min-width: 768px) 50vw, 100vw" className="object-cover object-[10%_70%]" />
+              {/* The column is tall on wide screens and wide below them, so each gets its own cut of the photo. */}
+              <Image src="/images/studio-mic.jpg" alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-[30%_70%] xl:hidden" />
+              <Image src="/images/studio-mic-tall.jpg" alt="" fill sizes="(min-width: 1280px) 40vw, 1px" className="hidden object-cover object-[20%_70%] xl:block" />
             </div>
           </div>
           <div className="flex flex-col rounded-sm bg-surface px-5 py-2 md:px-8 xl:px-10">
@@ -72,7 +74,7 @@ export default async function HomePage() {
           </ul>
           {/* The link to the full list closes the list itself. */}
           <div className="border-t border-line-strong/50 pt-5 pb-3">
-            <ButtonLink href={localizedPath(locale, "services")} variant="secondary">{dict.common.allServices}</ButtonLink>
+            <ButtonLink href={localizedPath(locale, "services")} variant="secondary" className="w-full">{dict.common.allServices}</ButtonLink>
           </div>
           </div>
         </Container>
