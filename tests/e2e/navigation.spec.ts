@@ -59,6 +59,15 @@ test("mobile menu opens, navigates, closes on Escape", async ({ page }, info) =>
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
 });
 
+test("language list is dark on light over the home photograph", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "phones and tablets use the menu");
+  await page.goto("/ru");
+  const header = page.locator("header");
+  await header.getByRole("button", { name: new RegExp(`^${ru.nav.language}`) }).click();
+  await expect(header.getByRole("link", { name: /Русский/ })).toHaveCSS("color", "rgb(28, 25, 23)");
+  await expect(header.getByRole("link", { name: /Latviešu/ })).toHaveCSS("color", "rgb(74, 67, 61)");
+});
+
 test("language switcher keeps the current page and translates the slug", async ({ page }, info) => {
   await page.goto(localizedPath("ru", "pricing"));
   await settle(page);

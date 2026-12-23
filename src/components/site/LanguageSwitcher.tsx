@@ -77,7 +77,11 @@ export function LanguageSwitcher({
         <ChevronDown className={clsx("size-3.5 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
-        <ul className="card absolute right-0 mt-2 w-44 overflow-hidden p-1 shadow-2xl">
+        // The list is a light card even when the bar over a photograph is light on dark.
+        <ul
+          style={{ "--color-fg": "#1c1917", "--color-muted": "#4a433d" } as React.CSSProperties}
+          className="card absolute right-0 mt-2 w-44 overflow-hidden p-1 text-fg shadow-2xl"
+        >
           {locales.map((l) => (
             <li key={l}>
               <Link
