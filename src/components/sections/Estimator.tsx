@@ -10,7 +10,7 @@ export type EstimatorLine = { id: string; title: string; amount: number };
 
 const words = {
   ru: { title: "Прикиньте стоимость", hours: "Запись в студии", hour: "ч", less: "Меньше часов", more: "Больше часов", total: "Ориентир для одной песни", from: "от", none: "Выберите, что нужно", perHour: "/ час", perTrack: "/ трек" },
-  lv: { title: "Aprēķiniet izmaksas", hours: "Ieraksts studijā", hour: "h", less: "Mazāk stundu", more: "Vairāk stundu", total: "Aptuveni vienai dziesmai", from: "no", none: "Izvēlieties nepieciešamo", perHour: "/ stundā", perTrack: "/ celiņš" },
+  lv: { title: "Aprēķiniet izmaksas", hours: "Ieraksts studijā", hour: "h", less: "Mazāk stundu", more: "Vairāk stundu", total: "Aptuveni vienai dziesmai", from: "no", none: "Izvēlieties nepieciešamo", perHour: "/ stundā", perTrack: "/ dziesma" },
   en: { title: "Estimate your cost", hours: "Studio recording", hour: "h", less: "Fewer hours", more: "More hours", total: "Guide price for one song", from: "from", none: "Choose what you need", perHour: "/ hour", perTrack: "/ track" },
 } as const;
 

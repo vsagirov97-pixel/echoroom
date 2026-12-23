@@ -33,7 +33,7 @@ const texts = {
   lv: {
     subject: "Apstipriniet pieprasījumu par personas datiem",
     body: (site: string, kind: string, link: string) =>
-      `Labdien!\n\nKāds (cerams, jūs) ${site} vietnē nosūtīja pieprasījumu: ${kind}.\nLai apstiprinātu, atveriet saiti un nospiediet pogu “Apstiprināt” (saite derīga 48 stundas):\n${link}\n\nJa tas nebijāt jūs, vienkārši ignorējiet šo vēstuli.\n${site}`,
+      `Labdien!\n\nKāds (cerams, jūs) ${site} vietnē nosūtīja pieprasījumu: ${kind}.\nLai apstiprinātu, atveriet saiti un nospiediet pogu „Apstiprināt” (saite ir derīga 48 stundas):\n${link}\n\nJa tas nebijāt jūs, vienkārši ignorējiet šo vēstuli.\n${site}`,
     access: "saņemt jūsu datu kopiju",
     delete: "dzēst jūsu datus",
     doneSubject: "Jūsu pieprasījums par personas datiem ir izpildīts",

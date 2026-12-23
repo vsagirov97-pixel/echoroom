@@ -49,7 +49,7 @@ export const cookiePolicy: Doc = {
   lv: [
     { h: "Nepieciešamās sīkdatnes", p: ["consent — saglabā jūsu sīkdatņu izvēli (6 mēneši).", "locale — atceras izvēlēto valodu (12 mēneši).", "Administratora sesijas sīkdatne — tikai vadības panelī."] },
     { h: "Analītikas sīkdatnes", p: [analytics("Tiek ielādētas tikai pēc jūsu piekrišanas. Izmantotais pakalpojums: Google Analytics 4 (_ga, _ga_*, līdz 2 gadiem).", "Pašlaik vietnē analītika nav pieslēgta, šādas sīkdatnes netiek izmantotas.")] },
-    ...onlyWithAnalytics({ h: "Kā mainīt izvēli", p: ["Noklikšķiniet uz “Sīkdatņu iestatījumi” jebkuras lapas apakšā."] }),
+    ...onlyWithAnalytics({ h: "Kā mainīt izvēli", p: ["Noklikšķiniet uz „Sīkdatņu iestatījumi” jebkuras lapas apakšā."] }),
   ],
   en: [
     { h: "Necessary cookies", p: ["consent — stores your cookie choice (6 months).", "locale — remembers your language (12 months).", "Administrator session cookie — admin panel only."] },

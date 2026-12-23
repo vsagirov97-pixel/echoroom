@@ -51,18 +51,18 @@
   },
   "hero": {
     "title": "Tava mūzika sākas šeit",
-    "subtitle": "Skaņu ierakstu studija Rīgā. Vokāla ierakstīšana, miksēšana, māsterings un dziesmas pēc pasūtījuma: no pirmā demo līdz gatavam izdevumam.",
+    "subtitle": "Skaņu ierakstu studija Rīgā. Vokāla ierakstīšana, miksēšana, masterings un dziesmas pēc pasūtījuma: no pirmā demo līdz gatavai dziesmai.",
     "primary": "Pieteikties studijā",
     "secondary": "Mūsu darbi",
     "imageAlt": "Studijas mikrofons",
-    "headline": "Skaņa, kurā dzirdams tu."
+    "headline": "Skaņa, kurā dzirdi sevi."
   },
   "home": {
     "advantagesTitle": "Kāpēc ar mums ir ērti",
     "advantages": [
       {
         "title": "No idejas līdz gatavai dziesmai",
-        "text": "Ieraksts, mūzika, teksti, aranžējums, miksēšana un masterings — viss ceļš ar vienu komandu."
+        "text": "Ieraksts, mūzika, teksti, aranžējums, miksēšana un masterings — visu paveic viena komanda."
       },
       {
         "title": "Pieredze nav obligāta",
@@ -79,17 +79,17 @@
     ],
     "popularTitle": "Populārākie pakalpojumi",
     "popularSubtitle": "Ar ko visbiežāk sāk mūsu klienti",
-    "fromScratchTitle": "Dziesma no idejas līdz izdevumam",
+    "fromScratchTitle": "Dziesma no idejas līdz izdošanai",
     "fromScratchText": "Jūs atnākat ar melodiju galvā, rindu piezīmēs vai vienkārši ar vēlmi. Mēs izveidojam visu dziesmu un parādām katru posmu.",
     "vocalTitle": "Ierakstiet savu balsi profesionālā studijā",
-    "vocalText": "Ar gatavu minusu, kaverversija, duets vai dziesma dāvanā. Pielāgosim mikrofonu jūsu balsij, ieteiksim izpildījumā un ierakstīsim tik dubļu, cik vajag.",
+    "vocalText": "Dziesma ar gatavu mīnusu, kaverversija, duets vai ieraksts dāvanā. Pielāgosim mikrofonu jūsu balsij, palīdzēsim ar padomu izpildījumā un ierakstīsim tik dubļu, cik vajag.",
     "vocalPoints": [
       "Var nākt bez pieredzes",
       "Palīdzēsim izvēlēties dziesmu",
       "Apstrāde un miksēšana pēc ieraksta"
     ],
     "worksTitle": "Mūsu darbi",
-    "worksSubtitle": "Studijas darbi ar pārslēgu «pirms / pēc». Vienlaikus skan tikai viens ieraksts.",
+    "worksSubtitle": "Studijas darbi ar pārslēgu „pirms / pēc”. Vienlaikus skan tikai viens ieraksts.",
     "pricesTitle": "Cenas",
     "pricesSubtitle": "Pamata likmes. Gala cena ir atkarīga no uzdevuma un tiek saskaņota ar jums pirms darba sākuma.",
     "pricesAll": "Visas cenas",
@@ -125,7 +125,7 @@
     "servicesTitle": "Ko mēs darām",
     "servicesText": "Septiņi virzieni — no vienas vokāla partijas līdz pilnībā producētai dziesmai. Cenas ir provizoriskas un tiek precizētas pirms darba sākuma.",
     "aboutTitle": "Vieta, kur jūs sadzirdēs",
-    "aboutText": "EchoRoom ir studija vokālistiem, autoriem un māksliniekiem Rīgā. Šeit nesteidzina: sesijā ir laiks iesildīties, izmēģināt un atrast savu skanējumu.",
+    "aboutText": "EchoRoom ir studija vokālistiem, autoriem un izpildītājiem Rīgā. Šeit nesteidzina: sesijā ir laiks iesildīties, izmēģināt un atrast savu skanējumu.",
     "finalSecondary": "Uzdot jautājumu",
     "equipmentTitle": "Ar ko mēs strādājam",
     "aboutImageAlt": "Skaņu ierakstu studijas vadības telpa",
@@ -152,7 +152,7 @@
     "subtitle": "Sākuma cenas galvenajiem pakalpojumiem un individuāls aprēķins radošiem projektiem.",
     "fixedTitle": "Sākuma cenas",
     "individualTitle": "Individuāls aprēķins",
-    "individualText": "Cena atkarīga no uzdevuma, žanra un darba apjoma. Aprakstiet projektu — un mēs piedāvāsim variantu jūsu budžetam.",
+    "individualText": "Cena ir atkarīga no uzdevuma, žanra un darba apjoma. Aprakstiet projektu — un mēs piedāvāsim variantu jūsu budžetam.",
     "packagesTitle": "Paketes",
     "draftNote": "Cenas ir provizoriskas un var tikt precizētas."
   },
@@ -244,7 +244,7 @@
     "reviewTitle": "Pārbaudiet pieteikumu",
     "fields": {
       "task": "Kas jāizdara?",
-      "hasBackingTrack": "Vai ir gatavs minuss?",
+      "hasBackingTrack": "Vai ir gatavs mīnuss?",
       "hasVocals": "Vai ir gatavs vokāls?",
       "needsProcessing": "Vai pēc ieraksta vajadzīga apstrāde?",
       "needsArrangement": "Vai vajadzīgs aranžējums?",
@@ -254,16 +254,16 @@
       "genre": "Žanrs",
       "mood": "Noskaņa un stils",
       "language": "Dziesmas valoda",
-      "references": "References (saites uz dziesmām, kas patīk)",
+      "references": "Dziesmu paraugi (saites uz dziesmām, kas patīk)",
       "stages": "Kuri posmi vajadzīgi?",
-      "budget": "Aptuvenais budžets (nav obligāti)",
+      "budget": "Aptuvenais budžets (nav obligāti jānorāda)",
       "wishes": "Papildu vēlmes",
       "name": "Vārds",
       "phone": "Tālrunis",
       "email": "E-pasts",
       "preferredContact": "Vēlamais saziņas veids",
       "comment": "Komentārs",
-      "consent": "Piekrītu savu personas datu apstrādei, lai saņemtu atbildi uz pieteikumu saskaņā ar privātuma politiku."
+      "consent": "Piekrītu savu personas datu apstrādei, lai saņemtu atbildi uz pieteikumu, saskaņā ar privātuma politiku."
     },
     "yes": "Jā",
     "no": "Nē",
@@ -316,7 +316,7 @@
     "analyticsText": "Palīdz saprast, kuras lapas ir noderīgas. Dati ir anonimizēti."
   },
   "legal": {
-    "draftNotice": "Melnraksts. Tekstam jābūt sagatavotam un juristam pārbaudītam pirms vietnes publicēšanas.",
+    "draftNotice": "Melnraksts. Pirms vietnes publicēšanas teksts ir jāpabeidz un jāpārbauda juristam.",
     "updated": "Pēdējo reizi atjaunināts"
   },
   "notFound": {
@@ -326,13 +326,13 @@
   },
   "dataRequest": {
     "title": "Pieprasījums par personas datiem",
-    "subtitle": "Jūs varat saņemt kopiju datiem, ko studija glabā par jums, vai lūgt tos dzēst.",
+    "subtitle": "Jūs varat saņemt to datu kopiju, ko studija glabā par jums, vai lūgt šos datus dzēst.",
     "email": "E-pasts, ko norādījāt pieteikumos",
     "kind": "Ko vēlaties darīt?",
     "access": "Saņemt manu datu kopiju",
     "delete": "Dzēst manus datus",
     "submit": "Nosūtīt pieprasījumu",
-    "sent": "Pārbaudiet e-pastu. Ja par šo adresi ir dati, jūs saņemsiet vēstuli ar saiti pieprasījuma apstiprināšanai. Saite derīga 48 stundas.",
+    "sent": "Pārbaudiet e-pastu. Ja par šo adresi ir dati, jūs saņemsiet vēstuli ar saiti pieprasījuma apstiprināšanai. Saite ir derīga 48 stundas.",
     "confirmTitle": "Apstipriniet pieprasījumu",
     "confirmText": "Nospiediet pogu, lai apstiprinātu pieprasījumu. Pēc tam studija to izskatīs mēneša laikā, kā to prasa VDAR.",
     "confirm": "Apstiprināt",

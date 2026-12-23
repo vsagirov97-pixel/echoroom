@@ -13,19 +13,19 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Нет. Мы работаем и с начинающими исполнителями: подскажем, как подготовиться, как держаться у микрофона, и не будем торопить.",
-      "lv": "Nē. Mēs strādājam arī ar iesācējiem: ieteiksim, kā sagatavoties un kā justies pie mikrofona, un nesteidzināsim.",
+      "lv": "Nē. Mēs strādājam arī ar iesācējiem: ieteiksim, kā sagatavoties un kā brīvāk justies pie mikrofona, un nesteidzināsim.",
       "en": "No. We work with beginners too: we'll help you prepare, get comfortable at the mic, and never rush you."
     }
   },
   {
     "question": {
       "ru": "Можно прийти без минусовки?",
-      "lv": "Vai var nākt bez minusa?",
+      "lv": "Vai var nākt bez mīnusa?",
       "en": "Can I come without a backing track?"
     },
     "answer": {
       "ru": "Да. Мы поможем выбрать песню и найти подходящий минус, а при необходимости создадим аранжировку или оригинальную музыку.",
-      "lv": "Jā. Palīdzēsim izvēlēties dziesmu un atrast piemērotu minusu, un vajadzības gadījumā izveidosim aranžējumu vai oriģinālu mūziku.",
+      "lv": "Jā. Palīdzēsim izvēlēties dziesmu un atrast piemērotu mīnusu, un vajadzības gadījumā izveidosim aranžējumu vai oriģinālu mūziku.",
       "en": "Yes. We'll help you choose a song and find a suitable backing track, or create an arrangement or original music if needed."
     }
   },
@@ -49,7 +49,7 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Стартовые цены указаны на странице «Цены». Итоговая стоимость зависит от объёма работы и согласовывается до начала.",
-      "lv": "Sākuma cenas ir norādītas lapā “Cenas”. Gala cena ir atkarīga no darba apjoma un tiek saskaņota pirms sākuma.",
+      "lv": "Sākuma cenas ir norādītas lapā „Cenas”. Gala cena ir atkarīga no darba apjoma un tiek saskaņota pirms sākuma.",
       "en": "Starting prices are listed on the Pricing page. The final price depends on the scope and is agreed before we start."
     }
   },
@@ -73,7 +73,7 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Запись кавера для себя или в подарок — без проблем. Для публикации или коммерческого использования нужны разрешения правообладателей, этот вопрос решается отдельно.",
-      "lv": "Ieraksts sev vai dāvanai — bez problēmām. Publicēšanai vai komerciālai izmantošanai nepieciešamas tiesību īpašnieku atļaujas, šis jautājums tiek risināts atsevišķi.",
+      "lv": "Ieraksts sev vai dāvanai — bez problēmām. Publicēšanai vai komerciālai izmantošanai nepieciešamas tiesību īpašnieku atļaujas; šis jautājums tiek risināts atsevišķi.",
       "en": "Recording a cover for yourself or as a gift is fine. Publishing or commercial use requires permission from the rights holders, which is arranged separately."
     }
   },
@@ -85,7 +85,7 @@ export const seedFaq: { question: L; answer: L }[] = [
     },
     "answer": {
       "ru": "Минус (если он у вас есть), текст песни и воду. Перед записью лучше выспаться и не перегружать голос.",
-      "lv": "Minusu (ja jums tāds ir), dziesmas tekstu un ūdeni. Pirms ieraksta labāk izgulēties un nepārslogot balsi.",
+      "lv": "Mīnusu (ja jums tāds ir), dziesmas tekstu un ūdeni. Pirms ieraksta labāk izgulēties un nepārslogot balsi.",
       "en": "Your backing track (if you have one), the lyrics and some water. Get a good night's sleep and try not to strain your voice beforehand."
     }
   }
