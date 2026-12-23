@@ -83,4 +83,6 @@ export async function expectNoHorizontalOverflow(page: Page) {
 /** Turns off entrance animations so screenshots and clicks are stable. */
 export async function settle(page: Page) {
   await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}" });
+  // A transition that has already started keeps its old duration: let it end, or colours are measured halfway.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished)));
 }

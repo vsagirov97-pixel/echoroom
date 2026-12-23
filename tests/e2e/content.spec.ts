@@ -167,6 +167,9 @@ test("contacts filled in admin appear on the site; clearing hides them again", a
   await page.goto("/ru");
   await expect(page.getByRole("heading", { name: ru.home.contactsTitle })).toBeVisible();
   await expect(page.getByRole("link", { name: ru.home.finalSecondary })).toHaveAttribute("href", localizedPath("ru", "contact"));
+  // Telegram is a button with the service's name; the account name is not shown.
+  await expect(page.locator("main").getByRole("link", { name: "Telegram", exact: true })).toHaveAttribute("href", "https://t.me/echoroom_test");
+  await expect(page.getByText("@echoroom_test")).toHaveCount(0);
   await page.goto("/en");
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(ld.join("")).toContain('"telephone":"+371 20 000 000"');

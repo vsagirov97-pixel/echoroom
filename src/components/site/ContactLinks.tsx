@@ -3,15 +3,15 @@ import { Camera, Mail, MessageCircle, Phone, Send } from "lucide-react";
 import type { SiteSettings } from "@/content/site";
 import { getSettings } from "@/lib/server/content";
 
-type Item = { key: string; href: string; label: string; value: string; icon: React.ReactNode; external?: boolean; event: string };
+type Item = { key: string; href: string; label: string; icon: React.ReactNode; external?: boolean; event: string };
 
 export function contactItems(s: SiteSettings): Item[] {
   const items: Item[] = [];
-  if (s.phone) items.push({ key: "phone", href: `tel:${s.phone.replace(/\s/g, "")}`, label: s.phone, value: s.phone, icon: <Phone className="size-4" />, event: "contact_phone" });
-  if (s.email) items.push({ key: "email", href: `mailto:${s.email}`, label: s.email, value: s.email, icon: <Mail className="size-4" />, event: "contact_email" });
-  if (s.telegram) items.push({ key: "telegram", href: `https://t.me/${s.telegram}`, label: "Telegram", value: `@${s.telegram}`, icon: <Send className="size-4" />, external: true, event: "messenger_telegram" });
-  if (s.whatsapp) items.push({ key: "whatsapp", href: `https://wa.me/${s.whatsapp}`, label: "WhatsApp", value: s.whatsapp.startsWith("+") ? s.whatsapp : `+${s.whatsapp}`, icon: <MessageCircle className="size-4" />, external: true, event: "messenger_whatsapp" });
-  if (s.instagram) items.push({ key: "instagram", href: `https://instagram.com/${s.instagram}`, label: "Instagram", value: `@${s.instagram}`, icon: <Camera className="size-4" />, external: true, event: "social_instagram" });
+  if (s.phone) items.push({ key: "phone", href: `tel:${s.phone.replace(/\s/g, "")}`, label: s.phone, icon: <Phone className="size-4" />, event: "contact_phone" });
+  if (s.email) items.push({ key: "email", href: `mailto:${s.email}`, label: s.email, icon: <Mail className="size-4" />, event: "contact_email" });
+  if (s.telegram) items.push({ key: "telegram", href: `https://t.me/${s.telegram}`, label: "Telegram", icon: <Send className="size-4" />, external: true, event: "messenger_telegram" });
+  if (s.whatsapp) items.push({ key: "whatsapp", href: `https://wa.me/${s.whatsapp}`, label: "WhatsApp", icon: <MessageCircle className="size-4" />, external: true, event: "messenger_whatsapp" });
+  if (s.instagram) items.push({ key: "instagram", href: `https://instagram.com/${s.instagram}`, label: "Instagram", icon: <Camera className="size-4" />, external: true, event: "social_instagram" });
   return items;
 }
 

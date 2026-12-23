@@ -202,6 +202,7 @@
   "contact": {
     "title": "Contact",
     "subtitle": "Write or call — we'll answer your questions and help you choose a service.",
+    "subtitleWrite": "Write to us — we'll answer your questions and help you choose a service.",
     "address": "Address",
     "phone": "Phone",
     "email": "Email",

@@ -1,7 +1,7 @@
 import { Check, Plus } from "lucide-react";
 import { ButtonLink, Container, CtaHeading, Section, SectionHeading } from "@/components/ui";
 import { contactItems } from "@/components/site/ContactLinks";
-import { ContactRows } from "@/components/site/ContactRows";
+import { ContactButtons, PlaceRows } from "@/components/site/ContactRows";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { nb } from "@/lib/typography";
@@ -90,9 +90,10 @@ export async function ContactsBlock({ dict, locale }: { dict: Dictionary; locale
       <Container>
         <SectionHeading
           title={s.address ? dict.home.contactsTitle : dict.nav.contact}
-          action={s.geo && <ButtonLink href={localizedPath(locale, "contact")} variant="secondary">{dict.contact.map}</ButtonLink>}
+          action={<ContactButtons settings={s} />}
+          className={s.address || s.openingHours ? undefined : ""}
         />
-        <ContactRows settings={s} dict={dict} locale={locale} />
+        <PlaceRows settings={s} dict={dict} locale={locale} />
       </Container>
     </Section>
   );

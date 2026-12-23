@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/config";
 import { contactItems } from "@/components/site/ContactLinks";
-import { ContactRows } from "@/components/site/ContactRows";
+import { ContactButtons, PlaceRows } from "@/components/site/ContactRows";
 import { getSettings } from "@/lib/server/content";
 import { ButtonLink, Container, PageHeader, Section } from "@/components/ui";
 import { MapEmbed } from "@/components/site/MapEmbed";
@@ -26,8 +26,12 @@ export default async function ContactPage() {
   return (
     <>
       <LocalBusinessJsonLd locale={locale} />
-      <PageHeader title={dict.contact.title} subtitle={items.length ? dict.contact.subtitle : undefined} />
-      <Section>
+      <PageHeader
+        title={dict.contact.title}
+        subtitle={items.length ? (s.phone ? dict.contact.subtitle : dict.contact.subtitleWrite) : undefined}
+        action={<ContactButtons settings={s} className="md:max-lg:justify-start lg:max-w-[50%] lg:shrink-0" />}
+      />
+      {(nothing || s.address || s.openingHours || s.geo) && <Section>
         <Container className={clsx("grid gap-8 lg:gap-12", s.geo && "lg:grid-cols-[1fr_1.3fr]")}>
           <div className="flex flex-col gap-4">
             {nothing && (
@@ -38,7 +42,7 @@ export default async function ContactPage() {
                 </ButtonLink>
               </div>
             )}
-            {!nothing && <ContactRows settings={s} dict={dict} locale={locale} narrow={!!s.geo} />}
+            <PlaceRows settings={s} dict={dict} locale={locale} narrow={!!s.geo} />
           </div>
           {/* No map until the owner sets the address: an empty frame would only repeat the text on the left. */}
           {s.geo && <div className="min-h-80">
@@ -51,7 +55,7 @@ export default async function ContactPage() {
             />
           </div>}
         </Container>
-      </Section>
+      </Section>}
     </>
   );
 }
